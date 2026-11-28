@@ -44,10 +44,6 @@ n'ont pas besoin de cursor-pointer tu sais non ?
 -- on enleve l'email du modal de modification de profil. ca va maintenant se dans 
 la partie securite de parametres
 
--- plus de demande de plus de precision.
+-- plus de demande de plus de precision pour un signalement.
 
--- ecoute moi tres bien. c'est bien ce que tu viens de faire mais pourquoi tu n'utilises pas les 
-composants qui sont deja la (recherche et les selects) avec leur design et tu recree d'autres? 
-je n'aime pas cette facon de travailler. tu vas faire il va y avoir des incoherences dans le 
-projet et ne veux pas de doublons ni des trucs fait deux fois qui vont me rendre la maintenance 
-difficile. fais moi un bon plan pour corriger tout ca.
+
