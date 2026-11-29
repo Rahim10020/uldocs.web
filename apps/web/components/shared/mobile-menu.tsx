@@ -16,7 +16,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { ButtonLink } from "@/components/ui/button";
+import {
+  ContributeButtonLink,
+  ContributeLink,
+} from "@/components/shared/contribute-link";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useLogout } from "@/hooks/use-logout";
 import { useSession } from "@/hooks/use-session";
@@ -152,13 +155,12 @@ export function MobileMenu() {
                         {roleLabel}
                       </span>
                     ) : null}
-                    <ButtonLink
-                      href={routes.newDocument}
+                    <ContributeButtonLink
                       onClick={closeMenu}
                       className="w-full"
                     >
                       Contribuer
-                    </ButtonLink>
+                    </ContributeButtonLink>
                     <Link
                       href={routes.profile}
                       onClick={closeMenu}
@@ -214,13 +216,12 @@ export function MobileMenu() {
                   </>
                 ) : (
                   <>
-                    <ButtonLink
-                      href={routes.newDocument}
+                    <ContributeButtonLink
                       onClick={closeMenu}
                       className="w-full"
                     >
                       Contribuer
-                    </ButtonLink>
+                    </ContributeButtonLink>
                     <Link
                       href={routes.login}
                       onClick={closeMenu}
@@ -244,14 +245,13 @@ export function MobileMenu() {
                     {item.label}
                   </Link>
                 ))}
-                <Link
-                  href={routes.newDocument}
+                <ContributeLink
                   onClick={closeMenu}
                   className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
                 >
                   <Upload aria-hidden className="size-5" />
                   Importer
-                </Link>
+                </ContributeLink>
                 <Link
                   href={routes.favorites}
                   onClick={closeMenu}

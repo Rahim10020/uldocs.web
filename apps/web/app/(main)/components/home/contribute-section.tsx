@@ -1,8 +1,7 @@
 import { UploadCloud } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
+import { ContributeButtonLink } from "@/components/shared/contribute-link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { routes } from "@/lib/routes";
 
 export function ContributeSection() {
   return (
@@ -17,9 +16,9 @@ export function ContributeSection() {
           <span className="flex size-14 items-center justify-center text-primary">
             <UploadCloud aria-hidden className="size-8" />
           </span>
-          <ButtonLink href={routes.newDocument} className="mt-5">
+          <ContributeButtonLink className="mt-5">
             Téléverser un document
-          </ButtonLink>
+          </ContributeButtonLink>
         </div>
 
         <p className="mt-4 text-xs text-black-50">

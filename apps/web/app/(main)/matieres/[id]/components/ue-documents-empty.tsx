@@ -1,5 +1,5 @@
-import { Button, ButtonLink } from "@/components/ui/button";
-import { routes } from "@/lib/routes";
+import { ContributeButtonLink } from "@/components/shared/contribute-link";
+import { Button } from "@/components/ui/button";
 
 /** État vide de la page UE. */
 export function UeDocumentsEmpty({
@@ -28,7 +28,7 @@ export function UeDocumentsEmpty({
             Réinitialiser les filtres
           </Button>
         ) : null}
-        <ButtonLink href={routes.newDocument}>Contribuer</ButtonLink>
+        <ContributeButtonLink>Contribuer</ContributeButtonLink>
       </div>
     </div>
   );

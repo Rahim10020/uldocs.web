@@ -1,4 +1,5 @@
 import { AlertTriangle, ArrowRight, Flag } from "lucide-react";
+import { ContributeButtonLink } from "@/components/shared/contribute-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { routes } from "@/lib/routes";
@@ -88,10 +89,10 @@ export function CharterContent() {
           Dernière mise à jour : novembre 2026
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <ButtonLink href={routes.newDocument} className="w-full sm:w-auto">
+          <ContributeButtonLink className="w-full sm:w-auto">
             Commencer à contribuer
             <ArrowRight aria-hidden className="size-4" />
-          </ButtonLink>
+          </ContributeButtonLink>
           <ButtonLink
             href={routes.report}
             variant="secondary"
