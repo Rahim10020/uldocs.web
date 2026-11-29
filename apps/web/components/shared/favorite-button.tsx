@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark } from "lucide-react";
-import { useFavoriteDocument } from "@/hooks/use-favorite-document";
+import { useFavoriteToggle } from "@/hooks/use-favorite-document";
 import { cn } from "@/lib/utils";
 
 /** Bouton favori autonome : gère l'appel API et l'état optimiste. */
@@ -14,7 +14,7 @@ export function FavoriteButton({
   estFavori: boolean;
   className?: string;
 }) {
-  const mutation = useFavoriteDocument();
+  const { toggle, isPending } = useFavoriteToggle(documentId, estFavori);
   const label = estFavori
     ? "Retirer des documents enregistrés"
     : "Enregistrer le document";
@@ -25,8 +25,8 @@ export function FavoriteButton({
       aria-label={label}
       aria-pressed={estFavori}
       title={label}
-      disabled={mutation.isPending}
-      onClick={() => mutation.mutate({ id: documentId, estFavori: !estFavori })}
+      disabled={isPending}
+      onClick={toggle}
       className={cn(
         "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-wait disabled:opacity-60",
         estFavori ? "text-black-80" : "text-black-60 hover:text-black-60",

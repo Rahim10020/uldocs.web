@@ -1,9 +1,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import type { DocumentDetail, DocumentListItem, Paginated } from "shared";
 import { addFavorite, removeFavorite } from "@/lib/api/documents";
+import { withNextPath } from "@/lib/next-path";
 import { queryKeys } from "@/lib/query-keys";
+import { routes } from "@/lib/routes";
+import { useSession } from "./use-session";
 
 type DocumentsCache = Paginated<DocumentListItem> | DocumentDetail;
 
@@ -92,4 +96,41 @@ export function useFavoriteDocument() {
 			void queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
 		},
 	});
+}
+
+/**
+ * Gère le basculement favori avec vérification d'authentification :
+ * redirige vers la connexion si la session n'est pas authentifiée.
+ */
+export function useFavoriteToggle(
+	documentId: number,
+	estFavori: boolean,
+	options?: { onRequireAuth?: () => void },
+) {
+	const router = useRouter();
+	const { isAuthenticated, isLoading } = useSession();
+	const mutation = useFavoriteDocument();
+
+	function toggle() {
+		if (isLoading) {
+			return;
+		}
+
+		if (!isAuthenticated) {
+			options?.onRequireAuth?.();
+			const nextPath =
+				typeof window !== "undefined"
+					? `${window.location.pathname}${window.location.search}`
+					: routes.documents;
+			router.push(withNextPath(routes.login, nextPath));
+			return;
+		}
+
+		mutation.mutate({ id: documentId, estFavori: !estFavori });
+	}
+
+	return {
+		toggle,
+		isPending: mutation.isPending || isLoading,
+	};
 }

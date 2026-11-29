@@ -139,6 +139,7 @@ export function DocumentOptionsSheet({
             <DocumentFavoriteRow
               documentId={doc.id}
               estFavori={doc.estFavori}
+              onRequireAuth={onClose}
             />
           )}
           <DocumentDownloadButton
