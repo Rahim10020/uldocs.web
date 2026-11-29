@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { SignalementDetail } from "shared";
-import { MODERATION_DECISION_LABELS } from "@/lib/reports";
+import {
+  getModerationReasonFieldCopy,
+  MODERATION_DECISION_LABELS,
+} from "@/lib/reports";
 import { routes } from "@/lib/routes";
 
 /** Résumé en lecture seule d'un signalement déjà traité. */
@@ -13,6 +16,7 @@ export function ReportDecisionSummary({
   const decisionLabel = action
     ? MODERATION_DECISION_LABELS[action.action]
     : "Aucune action enregistrée";
+  const reasonField = getModerationReasonFieldCopy(action?.action);
 
   return (
     <section className="mt-10">
@@ -52,7 +56,7 @@ export function ReportDecisionSummary({
 
       <div className="mt-8">
         <h2 className="text-base font-semibold text-black">
-          Raison (obligatoire)
+          {reasonField.summaryLabel}
         </h2>
         <p className="mt-2 whitespace-pre-line text-sm text-black-70">
           {action?.raison ?? "Aucune raison enregistrée."}
