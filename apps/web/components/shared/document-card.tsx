@@ -7,9 +7,9 @@ import { TYPE_DOCUMENT_LABELS } from "@/lib/document-labels";
 import { formatCount, formatDate, formatRating } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { DocumentCardAction } from "./document-card-action";
 import { DocumentStatusBadge } from "./document-status-badge";
 import { DownloadButton } from "./download-button";
-import { FavoriteButton } from "./favorite-button";
 
 type CardVariant = "home" | "search-grid" | "search-list";
 
@@ -74,7 +74,7 @@ export function DocumentCard({
 	return (
 		<article
 			className={cn(
-				"group relative overflow-hidden rounded-md border border-black-10 bg-white transition-colors hover:border-black-20 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-primary-40",
+				"group relative rounded-md border border-black-10 bg-white transition-colors hover:border-black-20 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-primary-40",
 				isList ? "flex min-h-44" : isHome ? "h-90" : "h-72",
 				className,
 			)}
@@ -123,7 +123,7 @@ function GridContent({
 		<div className="pointer-events-none relative z-10 flex h-full flex-col">
 			<div
 				className={cn(
-					"relative flex items-center justify-center border-b border-black-10 bg-surface",
+					"relative flex items-center justify-center overflow-hidden rounded-t-md border-b border-black-10 bg-surface",
 					home ? "h-55 p-6" : "h-42 p-4",
 				)}
 			>
@@ -165,10 +165,7 @@ function GridContent({
 						<>
 							<DocumentMeta document={document} meta={meta} />
 							<div className="pointer-events-auto">
-								<FavoriteButton
-									documentId={document.id}
-									estFavori={document.estFavori}
-								/>
+								<DocumentCardAction document={document} placement="up" />
 							</div>
 						</>
 					)}
@@ -206,10 +203,7 @@ function SearchListContent({ document }: { document: DocumentListItem }) {
 							documentId={document.id}
 							fileName={document.titre}
 						/>
-						<FavoriteButton
-							documentId={document.id}
-							estFavori={document.estFavori}
-						/>
+						<DocumentCardAction document={document} placement="down" />
 					</div>
 				</div>
 

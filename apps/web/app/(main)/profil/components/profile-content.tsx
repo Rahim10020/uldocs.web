@@ -1,6 +1,7 @@
 "use client";
 
 import type { Utilisateur } from "shared";
+import { ProfileLocked } from "@/components/shared/profile-locked";
 import { Container } from "@/components/ui/container";
 import { useProfileSummary } from "@/hooks/use-profile-summary";
 import { useSession } from "@/hooks/use-session";
@@ -8,7 +9,6 @@ import type { ProfileTab } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { ProfileBadges } from "./profile-badges";
 import { ProfileHeader } from "./profile-header";
-import { ProfileLocked } from "./profile-locked";
 import { ProfileSkeleton } from "./profile-skeleton";
 import { ProfileStats } from "./profile-stats";
 import { ProfileTabs } from "./profile-tabs";

@@ -14,10 +14,12 @@ export function DocumentTop({
   document,
   pageCount,
   onReport,
+  isOwner = false,
 }: {
   document: DocumentDetail;
   pageCount: number | null;
   onReport: () => void;
+  isOwner?: boolean;
 }) {
   const breadcrumb = buildDocumentBreadcrumb(document);
 
@@ -50,15 +52,17 @@ export function DocumentTop({
 
         <div className="hidden shrink-0 items-center gap-1 lg:flex">
           <DocumentReaction document={document} />
-          <button
-            type="button"
-            onClick={onReport}
-            aria-label="Signaler ce document"
-            title="Signaler ce document"
-            className="flex size-9 cursor-pointer items-center justify-center rounded text-black-60 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-          >
-            <Flag aria-hidden className="size-6" />
-          </button>
+          {isOwner ? null : (
+            <button
+              type="button"
+              onClick={onReport}
+              aria-label="Signaler ce document"
+              title="Signaler ce document"
+              className="flex size-9 cursor-pointer items-center justify-center rounded text-black-60 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+            >
+              <Flag aria-hidden className="size-6" />
+            </button>
+          )}
         </div>
       </div>
 

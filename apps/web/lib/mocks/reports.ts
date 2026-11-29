@@ -329,6 +329,15 @@ export function resetMockReports(): void {
 	nextActionId = seed.nextActionId;
 }
 
+/** Supprime les signalements rattachés à un document supprimé. */
+export function removeMockReportsForDocument(documentId: number): void {
+	for (let index = REPORTS.length - 1; index >= 0; index -= 1) {
+		if (REPORTS[index]?.documentId === documentId) {
+			REPORTS.splice(index, 1);
+		}
+	}
+}
+
 function getUserOrThrow(id: number) {
 	const user = MOCK_USERS.find((item) => item.id === id);
 

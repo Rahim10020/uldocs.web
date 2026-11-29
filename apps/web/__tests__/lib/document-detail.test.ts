@@ -4,6 +4,7 @@ import {
 	buildDocumentBreadcrumb,
 	canPreviewDocument,
 	clampPage,
+	isDocumentOwner,
 	nextReactionVote,
 	PREVIEW_PAGE_LIMIT,
 	previewPageCount,
@@ -121,5 +122,16 @@ describe("document detail", () => {
 		expect(formatFileSize(512)).toBe("512 Ko");
 		expect(formatFileSize(1024)).toBe("1 Mo");
 		expect(formatFileSize(2560)).toBe("2,5 Mo");
+	});
+
+	it("détecte si l'utilisateur connecté est l'auteur du document", () => {
+		const document = firstDocument();
+
+		expect(isDocumentOwner({ id: document.uploader.id }, document)).toBe(true);
+		expect(isDocumentOwner({ id: document.uploader.id + 1 }, document)).toBe(
+			false,
+		);
+		expect(isDocumentOwner(null, document)).toBe(false);
+		expect(isDocumentOwner({ id: 1 }, null)).toBe(false);
 	});
 });

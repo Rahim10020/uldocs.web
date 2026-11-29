@@ -14,6 +14,7 @@ export function DocumentMobileBar({
   onShare,
   onMore,
   isCopied,
+  isOwner = false,
   alwaysVisible = false,
 }: {
   document: DocumentDetail;
@@ -21,6 +22,7 @@ export function DocumentMobileBar({
   onShare: () => void;
   onMore: () => void;
   isCopied: boolean;
+  isOwner?: boolean;
   /** Visible en plein écran, sans attendre le scroll. */
   alwaysVisible?: boolean;
 }) {
@@ -57,18 +59,20 @@ export function DocumentMobileBar({
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-black-10 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-70 border-t border-black-10 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
       <div className="flex items-center gap-1.5">
         <DocumentDownloadButton
           documentId={document.id}
           fileName={document.titre}
           className="h-10 flex-1"
         />
-        <FavoriteButton
-          documentId={document.id}
-          estFavori={document.estFavori}
-          className="size-10"
-        />
+        {isOwner ? null : (
+          <FavoriteButton
+            documentId={document.id}
+            estFavori={document.estFavori}
+            className="size-10"
+          />
+        )}
         <DocumentShareButton onShare={onShare} isCopied={isCopied} />
         <button
           type="button"

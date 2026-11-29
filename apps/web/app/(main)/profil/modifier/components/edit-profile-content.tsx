@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import type { FaculteTree, Utilisateur } from "shared";
+import { ProfileLocked } from "@/components/shared/profile-locked";
 import { AuthSelect } from "@/components/ui/auth-select";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -23,7 +24,6 @@ import {
   editProfileSchema,
 } from "@/lib/profile-schema";
 import { routes } from "@/lib/routes";
-import { ProfileLocked } from "../../components/profile-locked";
 
 /** Écran de modification du profil. */
 export function EditProfileContent() {

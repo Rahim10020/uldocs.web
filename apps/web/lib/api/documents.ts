@@ -4,6 +4,7 @@ import type {
 	DocumentReaction,
 	DocumentReactionPayload,
 	DocumentSearchParams,
+	DocumentUpdatePayload,
 	Paginated,
 	ReportDocumentPayload,
 	Signalement,
@@ -70,6 +71,17 @@ export function createDocument(formData: FormData): Promise<DocumentDetail> {
 	return apiFetch<DocumentDetail>(endpoints.documents.create, {
 		method: "POST",
 		body: formData,
+	});
+}
+
+/** PATCH /documents/:id */
+export function updateDocument(
+	id: number,
+	payload: DocumentUpdatePayload,
+): Promise<DocumentDetail> {
+	return apiFetch<DocumentDetail>(endpoints.documents.byId(id), {
+		method: "PATCH",
+		body: JSON.stringify(payload),
 	});
 }
 

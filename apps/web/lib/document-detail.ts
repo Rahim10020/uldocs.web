@@ -1,7 +1,21 @@
 import type { Route } from "next";
-import type { DocumentDetail, DocumentReaction, VoteDocument } from "shared";
+import type {
+  DocumentDetail,
+  DocumentListItem,
+  DocumentReaction,
+  Utilisateur,
+  VoteDocument,
+} from "shared";
 import { TYPE_DOCUMENT_LABELS } from "./document-labels";
 import { routes } from "./routes";
+
+/** Indique si l'utilisateur connecté est l'auteur du document. */
+export function isDocumentOwner(
+  user: Pick<Utilisateur, "id"> | null | undefined,
+  document: Pick<DocumentListItem, "uploader"> | null | undefined,
+): boolean {
+  return Boolean(user && document && user.id === document.uploader.id);
+}
 
 export type BreadcrumbItem = {
   label: string;

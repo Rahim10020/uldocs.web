@@ -1,17 +1,20 @@
 "use client";
 
-import { FileQuestion, RefreshCw } from "lucide-react";
+import { FileQuestion, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { useDeleteDocument } from "@/hooks/use-delete-document";
 import { useDocument } from "@/hooks/use-document";
 import { useSession } from "@/hooks/use-session";
 import { useShareDocument } from "@/hooks/use-share-document";
 import { useSimilarDocuments } from "@/hooks/use-similar-documents";
 import { ApiError } from "@/lib/api/client";
-import { documentPageCount } from "@/lib/document-detail";
+import { documentPageCount, isDocumentOwner } from "@/lib/document-detail";
 import { withNextPath } from "@/lib/next-path";
+import { profileTabHref } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { DocumentActionBar } from "./document-action-bar";
 import { DocumentDetailSkeleton } from "./document-detail-skeleton";
@@ -27,15 +30,18 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
   const similar = useSimilarDocuments(query.data);
   const share = useShareDocument(query.data?.titre ?? "Document ulDocs");
   const router = useRouter();
-  const { isAuthenticated } = useSession();
+  const { user, isAuthenticated } = useSession();
+  const deleteMutation = useDeleteDocument();
   const [pdfPageCount, setPdfPageCount] = useState<number | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const closeOptions = useCallback(() => setOptionsOpen(false), []);
   const closeReport = useCallback(() => setReportOpen(false), []);
+  const closeDelete = useCallback(() => setDeleteOpen(false), []);
   const openReport = useCallback(() => {
     if (!isAuthenticated) {
       router.push(withNextPath(routes.login, routes.document(documentId)));
@@ -45,6 +51,11 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
     setOptionsOpen(false);
     setReportOpen(true);
   }, [isAuthenticated, router, documentId]);
+  const openDelete = useCallback(() => {
+    setOptionsOpen(false);
+    deleteMutation.reset();
+    setDeleteOpen(true);
+  }, [deleteMutation]);
 
   if (query.isPending) {
     return <DocumentDetailSkeleton />;
@@ -61,6 +72,7 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
 
   const doc = query.data;
   const pageCount = documentPageCount(doc, pdfPageCount);
+  const isOwner = isDocumentOwner(user, doc);
 
   return (
     <>
@@ -71,13 +83,16 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
               document={doc}
               pageCount={pageCount}
               onReport={openReport}
+              isOwner={isOwner}
             />
 
             <DocumentActionBar
               document={doc}
               onShare={share.share}
               onFullscreen={() => setFullscreen(true)}
+              onDelete={openDelete}
               isCopied={share.isCopied}
+              isOwner={isOwner}
               className="mt-4"
             />
 
@@ -107,6 +122,7 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
         onShare={share.share}
         onMore={() => setOptionsOpen(true)}
         isCopied={share.isCopied}
+        isOwner={isOwner}
         alwaysVisible={fullscreen}
       />
 
@@ -116,13 +132,38 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
         document={doc}
         onShare={share.share}
         onReport={openReport}
+        onDelete={openDelete}
         isCopied={share.isCopied}
+        isOwner={isOwner}
       />
 
       <DocumentReportDialog
         open={reportOpen}
         documentId={doc.id}
         onClose={closeReport}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        title="Supprimer ce document ?"
+        description={`« ${doc.titre} » sera définitivement supprimé. Cette action est irréversible.`}
+        confirmLabel="Supprimer"
+        pendingLabel="Suppression…"
+        tone="error"
+        icon={Trash2}
+        isPending={deleteMutation.isPending}
+        errorMessage={
+          deleteMutation.isError ? "Impossible de supprimer ce document." : null
+        }
+        onClose={closeDelete}
+        onConfirm={() => {
+          deleteMutation.mutate(doc.id, {
+            onSuccess: () => {
+              setDeleteOpen(false);
+              router.replace(profileTabHref("documents"));
+            },
+          });
+        }}
       />
     </>
   );

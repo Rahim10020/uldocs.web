@@ -242,6 +242,18 @@ export type DocumentCreatePayload = {
   fichier: File;
 };
 
+/** Corps JSON de PATCH /documents/:id. */
+export type DocumentUpdatePayload = {
+  titre?: string;
+  description?: string | null;
+  type?: TypeDocument;
+  ueId?: number;
+  enseignantId?: number | null;
+  anneeAcademique?: string;
+  langue?: string;
+  nbPages?: number | null;
+};
+
 /** Paramètres de GET /documents. */
 export type DocumentSearchParams = {
   q?: string;

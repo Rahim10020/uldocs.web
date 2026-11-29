@@ -3,6 +3,7 @@ import type {
 	DocumentListItem,
 	DocumentReaction,
 	DocumentSearchParams,
+	DocumentUpdatePayload,
 	FormatDocument,
 	Paginated,
 	StatutDocument,
@@ -497,6 +498,80 @@ export function setMockFavorite(id: number, estFavori: boolean): boolean {
 	} else {
 		FAVORITE_IDS.delete(id);
 	}
+
+	return true;
+}
+
+/** PATCH /documents/:id — met à jour les métadonnées d'un document mocké. */
+export function updateMockDocument(
+	id: number,
+	payload: DocumentUpdatePayload,
+): DocumentDetail | undefined {
+	const document = MOCK_DOCUMENTS.find((doc) => doc.id === id);
+
+	if (!document) {
+		return undefined;
+	}
+
+	if (payload.ueId !== undefined) {
+		const context = getUeContext(payload.ueId);
+
+		if (!context) {
+			throw new Error(`UE inconnue dans les mocks : ${payload.ueId}`);
+		}
+
+		document.ue = { id: context.ue.id, nom: context.ue.nom };
+		document.niveau = context.niveau.nom;
+		document.semestre = context.semestre.nom;
+		document.filiere = { id: context.filiere.id, nom: context.filiere.nom };
+		document.faculte = {
+			id: context.faculte.id,
+			nom: context.faculte.nom,
+			categorie: context.faculte.categorie,
+			code: context.faculte.code,
+		};
+	}
+
+	if (payload.titre !== undefined) {
+		document.titre = payload.titre.trim();
+	}
+
+	if (payload.description !== undefined) {
+		document.description = payload.description?.trim() || null;
+	}
+
+	if (payload.type !== undefined) {
+		document.type = payload.type;
+	}
+
+	if (payload.anneeAcademique !== undefined) {
+		document.anneeAcademique = payload.anneeAcademique;
+	}
+
+	if (payload.langue !== undefined) {
+		document.langue = payload.langue;
+	}
+
+	if (payload.nbPages !== undefined) {
+		document.nbPages = payload.nbPages;
+	}
+
+	document.dateMiseAJour = new Date().toISOString();
+
+	return getMockDocument(id);
+}
+
+/** DELETE /documents/:id — supprime un document mocké et son état associé. */
+export function deleteMockDocument(id: number): boolean {
+	const index = MOCK_DOCUMENTS.findIndex((doc) => doc.id === id);
+
+	if (index < 0) {
+		return false;
+	}
+
+	MOCK_DOCUMENTS.splice(index, 1);
+	FAVORITE_IDS.delete(id);
+	MOCK_REACTIONS.delete(id);
 
 	return true;
 }

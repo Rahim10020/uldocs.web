@@ -1,9 +1,11 @@
 "use client";
 
-import { Flag, X } from "lucide-react";
+import { Flag, Pencil, Trash2, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { DocumentDetail } from "shared";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
+import { routes } from "@/lib/routes";
 import { DocumentDownloadButton } from "./document-download-button";
 import { DocumentFavoriteRow } from "./document-favorite-row";
 import { DocumentReaction } from "./document-reaction";
@@ -15,14 +17,18 @@ export function DocumentOptionsSheet({
   document: doc,
   onShare,
   onReport,
+  onDelete,
   isCopied,
+  isOwner = false,
 }: {
   open: boolean;
   onClose: () => void;
   document: DocumentDetail;
   onShare: () => void;
   onReport: () => void;
+  onDelete: () => void;
   isCopied: boolean;
+  isOwner?: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = "document-options-title";
@@ -63,7 +69,7 @@ export function DocumentOptionsSheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[80] flex items-end lg:hidden"
+      className="fixed inset-0 z-80 flex items-end lg:hidden"
     >
       <button
         type="button"
@@ -90,17 +96,38 @@ export function DocumentOptionsSheet({
 
         <DocumentReaction document={doc} variant="sheet" />
 
-        <div className="border-t border-black-10">
-          <button
-            type="button"
-            onClick={onReport}
-            aria-label="Signaler ce document"
-            className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-md font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-          >
-            <Flag aria-hidden className="size-5" />
-            <span>Signaler ce document</span>
-          </button>
-        </div>
+        {isOwner ? (
+          <div className="divide-y divide-black-10 border-t border-black-10">
+            <Link
+              href={routes.documentEdit(doc.id)}
+              onClick={onClose}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left text-md font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+            >
+              <Pencil aria-hidden className="size-5 text-black-60" />
+              <span>Modifier ce document</span>
+            </Link>
+            <button
+              type="button"
+              onClick={onDelete}
+              className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-md font-medium text-error transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+            >
+              <Trash2 aria-hidden className="size-5" />
+              <span>Supprimer ce document</span>
+            </button>
+          </div>
+        ) : (
+          <div className="border-t border-black-10">
+            <button
+              type="button"
+              onClick={onReport}
+              aria-label="Signaler ce document"
+              className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-md font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+            >
+              <Flag aria-hidden className="size-5" />
+              <span>Signaler ce document</span>
+            </button>
+          </div>
+        )}
 
         <div className="divide-y divide-black-10 border-t border-black-10">
           <DocumentShareButton
@@ -108,7 +135,12 @@ export function DocumentOptionsSheet({
             isCopied={isCopied}
             variant="row"
           />
-          <DocumentFavoriteRow documentId={doc.id} estFavori={doc.estFavori} />
+          {isOwner ? null : (
+            <DocumentFavoriteRow
+              documentId={doc.id}
+              estFavori={doc.estFavori}
+            />
+          )}
           <DocumentDownloadButton
             documentId={doc.id}
             fileName={doc.titre}

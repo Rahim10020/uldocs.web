@@ -240,6 +240,99 @@ describe("routeur mock", () => {
 			}),
 		).rejects.toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
 	});
+
+	it("refuse de signaler son propre document", async () => {
+		// Le document 2 appartient à Akouvi (id 1).
+		await expect(
+			mockRequest("/documents/2/report", {
+				method: "POST",
+				body: JSON.stringify({ motif: "erreur" }),
+			}),
+		).rejects.toMatchObject({ status: 403, code: "FORBIDDEN" });
+	});
+
+	it("met à jour un document appartenant à l'utilisateur connecté", async () => {
+		const targetUe = getUeContextByName("Droit Pénal");
+
+		expect(targetUe).toBeDefined();
+
+		const updated = (await mockRequest("/documents/2", {
+			method: "PATCH",
+			body: JSON.stringify({
+				titre: "  Cours révisé de droit pénal  ",
+				description: "  Nouveau résumé du cours.  ",
+				type: "resume",
+				ueId: targetUe?.ue.id,
+				anneeAcademique: "2026-2027",
+			}),
+		})) as DocumentDetail;
+
+		expect(updated.titre).toBe("Cours révisé de droit pénal");
+		expect(updated.description).toBe("Nouveau résumé du cours.");
+		expect(updated.type).toBe("resume");
+		expect(updated.ue.id).toBe(targetUe?.ue.id);
+		expect(updated.anneeAcademique).toBe("2026-2027");
+	});
+
+	it("refuse la modification sans session, pour un non-auteur ou avec des données invalides", async () => {
+		await expect(
+			mockRequest("/documents/1", {
+				method: "PATCH",
+				body: JSON.stringify({ titre: "Tentative non autorisée" }),
+			}),
+		).rejects.toMatchObject({ status: 403, code: "FORBIDDEN" });
+
+		await expect(
+			mockRequest("/documents/2", {
+				method: "PATCH",
+				body: JSON.stringify({ titre: "   " }),
+			}),
+		).rejects.toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
+
+		resetMockAuth(null);
+
+		await expect(
+			mockRequest("/documents/2", {
+				method: "PATCH",
+				body: JSON.stringify({ titre: "Anonyme" }),
+			}),
+		).rejects.toMatchObject({ status: 401, code: "UNAUTHORIZED" });
+	});
+
+	it("supprime un document appartenant à l'utilisateur et nettoie les signalements liés", async () => {
+		await mockRequest("/documents/2", { method: "DELETE" });
+
+		await expect(mockRequest("/documents/2")).rejects.toMatchObject({
+			status: 404,
+			code: "NOT_FOUND",
+		});
+
+		const mine = (await mockRequest(
+			"/documents/mine?page=1&pageSize=50",
+		)) as Paginated<DocumentListItem>;
+
+		expect(mine.data.some((document) => document.id === 2)).toBe(false);
+
+		// La file de modération ne doit pas casser après suppression d'un doc signalé.
+		resetMockAuth(7);
+		const reports = (await mockRequest(
+			"/reports?page=1&pageSize=50",
+		)) as Paginated<SignalementListItem>;
+
+		expect(reports.data.some((report) => report.document.id === 2)).toBe(false);
+	});
+
+	it("refuse la suppression sans session ou par un autre utilisateur", async () => {
+		await expect(
+			mockRequest("/documents/1", { method: "DELETE" }),
+		).rejects.toMatchObject({ status: 403, code: "FORBIDDEN" });
+
+		resetMockAuth(null);
+
+		await expect(
+			mockRequest("/documents/2", { method: "DELETE" }),
+		).rejects.toMatchObject({ status: 401, code: "UNAUTHORIZED" });
+	});
 });
 
 describe("routeur mock — modération", () => {

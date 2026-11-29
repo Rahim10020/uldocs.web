@@ -11,6 +11,7 @@ import {
 	CATEGORIES_CONTRIBUTION,
 	type CategorieContribution,
 	type DocumentSearchParams,
+	type DocumentUpdatePayload,
 	FORMATS_DOCUMENT,
 	type FormatDocument,
 	type LoginPayload,
@@ -45,6 +46,7 @@ import {
 } from "./admin";
 import {
 	createMockDocument,
+	deleteMockDocument,
 	getMockDocument,
 	listMockDocumentsByUploader,
 	listMockFavoriteDocuments,
@@ -53,6 +55,7 @@ import {
 	searchMockDocuments,
 	setMockFavorite,
 	setMockReaction,
+	updateMockDocument,
 } from "./documents";
 import { getMockPublicUserProfile } from "./public-users";
 import {
@@ -61,6 +64,7 @@ import {
 	getMockReport,
 	listMockReports,
 	rejectMockReport,
+	removeMockReportsForDocument,
 } from "./reports";
 import {
 	loginMock,
@@ -545,6 +549,21 @@ export async function mockRequest(
 
 	if (method === "POST" && reportMatch) {
 		const user = requireMockSession();
+		const documentId = Number(reportMatch[1]);
+		const targetDocument = getMockDocument(documentId);
+
+		if (!targetDocument) {
+			throw new ApiError("Document introuvable", 404, "NOT_FOUND");
+		}
+
+		if (targetDocument.uploader.id === user.id) {
+			throw new ApiError(
+				"Tu ne peux pas signaler ton propre document",
+				403,
+				"FORBIDDEN",
+			);
+		}
+
 		const body = readJsonBody<{
 			motif?: unknown;
 			commentaire?: unknown;
@@ -574,7 +593,7 @@ export async function mockRequest(
 		};
 
 		return createMockReport({
-			documentId: Number(reportMatch[1]),
+			documentId,
 			signaleurId: user.id,
 			payload,
 		});
@@ -682,6 +701,116 @@ export async function mockRequest(
 		}
 
 		return document;
+	}
+
+	if (method === "PATCH" && detailMatch) {
+		const user = requireMockSession();
+		const documentId = Number(detailMatch[1]);
+		const existing = getMockDocument(documentId);
+
+		if (!existing) {
+			throw new ApiError("Document introuvable", 404, "NOT_FOUND");
+		}
+
+		if (existing.uploader.id !== user.id) {
+			throw new ApiError(
+				"Tu ne peux modifier que tes propres documents",
+				403,
+				"FORBIDDEN",
+			);
+		}
+
+		const body = readJsonBody<Record<string, unknown>>(init);
+		const payload: DocumentUpdatePayload = {};
+
+		if (body.titre !== undefined) {
+			if (
+				typeof body.titre !== "string" ||
+				body.titre.trim() === "" ||
+				body.titre.trim().length > 160
+			) {
+				throw new ApiError("Titre invalide", 400, "VALIDATION_ERROR");
+			}
+			payload.titre = body.titre.trim();
+		}
+
+		if (body.description !== undefined) {
+			if (
+				body.description !== null &&
+				(typeof body.description !== "string" ||
+					body.description.trim().length > 1000)
+			) {
+				throw new ApiError("Description invalide", 400, "VALIDATION_ERROR");
+			}
+			payload.description =
+				body.description === null ? null : body.description.trim() || null;
+		}
+
+		if (body.type !== undefined) {
+			if (
+				typeof body.type !== "string" ||
+				!TYPES_DOCUMENT.includes(body.type as TypeDocument)
+			) {
+				throw new ApiError("Type de document invalide", 400, "VALIDATION_ERROR");
+			}
+			payload.type = body.type as TypeDocument;
+		}
+
+		if (body.ueId !== undefined) {
+			if (
+				typeof body.ueId !== "number" ||
+				!Number.isInteger(body.ueId) ||
+				body.ueId <= 0 ||
+				!getUeContext(body.ueId)
+			) {
+				throw new ApiError("UE invalide", 400, "VALIDATION_ERROR");
+			}
+			payload.ueId = body.ueId;
+		}
+
+		if (body.anneeAcademique !== undefined) {
+			if (
+				typeof body.anneeAcademique !== "string" ||
+				body.anneeAcademique.trim() === ""
+			) {
+				throw new ApiError(
+					"Année académique invalide",
+					400,
+					"VALIDATION_ERROR",
+				);
+			}
+			payload.anneeAcademique = body.anneeAcademique.trim();
+		}
+
+		const updated = updateMockDocument(documentId, payload);
+
+		if (!updated) {
+			throw new ApiError("Document introuvable", 404, "NOT_FOUND");
+		}
+
+		return updated;
+	}
+
+	if (method === "DELETE" && detailMatch) {
+		const user = requireMockSession();
+		const documentId = Number(detailMatch[1]);
+		const existing = getMockDocument(documentId);
+
+		if (!existing) {
+			throw new ApiError("Document introuvable", 404, "NOT_FOUND");
+		}
+
+		if (existing.uploader.id !== user.id && user.role !== "admin") {
+			throw new ApiError(
+				"Tu ne peux supprimer que tes propres documents",
+				403,
+				"FORBIDDEN",
+			);
+		}
+
+		deleteMockDocument(documentId);
+		removeMockReportsForDocument(documentId);
+		return undefined;
 	}
 
 	throw new ApiError(
