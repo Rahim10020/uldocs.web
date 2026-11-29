@@ -40,3 +40,10 @@ n'est pas le cas, on l'invite a se connecter.
 la partie securite de parametres
 
 -- plus de demande de plus de precision pour un signalement.
+
+--Voila une question que je me pose: est ce que c'est encore pertinent de permettre aux utilisateurs de sauvegarder et de signaler 
+leurs propres documents ? dans le cas contraire on va les cacher pour les user qui visitent leur 
+propres docs
+Quand on ouvre un doc, on a les options Telecharger, sauvegarder, partager. on va ajouter les trois points
+(more_horizontal) qui vont permettre de modifier ou supprimer un document Si le document appartient a 
+l'utilisateur et qu'il est connecte (si c'est son document)
