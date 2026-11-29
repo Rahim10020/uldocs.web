@@ -138,7 +138,7 @@ export function DocumentOwnerMenu({
               role="dialog"
               aria-modal="true"
               aria-label="Options du document"
-              className="fixed inset-0 z-[80] flex items-end sm:hidden"
+              className="fixed inset-0 z-80 flex items-end sm:hidden"
             >
               <button
                 type="button"
