@@ -10,13 +10,15 @@ import { FavoriteButton } from "./favorite-button";
 export function DocumentCardAction({
 	document,
 	placement,
+	preferFavorite = false,
 }: {
 	document: DocumentListItem;
 	placement: "up" | "down";
+	preferFavorite?: boolean;
 }) {
 	const { user } = useSession();
 
-	if (isDocumentOwner(user, document)) {
+	if (!preferFavorite && isDocumentOwner(user, document)) {
 		return (
 			<DocumentOwnerMenu
 				document={document}

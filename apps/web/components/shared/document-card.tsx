@@ -22,6 +22,8 @@ type DocumentCardProps = {
 	showAcademicContext?: boolean;
 	/** Affiche le statut éditorial à la place des métriques et du favori. */
 	status?: StatutDocument;
+	/** Force l'action favori, même si le document appartient à l'utilisateur. */
+	preferFavoriteAction?: boolean;
 	className?: string;
 };
 
@@ -66,6 +68,7 @@ export function DocumentCard({
 	meta = "rating",
 	showAcademicContext = true,
 	status,
+	preferFavoriteAction = false,
 	className,
 }: DocumentCardProps) {
 	const isList = variant === "search-list";
@@ -90,6 +93,7 @@ export function DocumentCard({
 					home={isHome}
 					showAcademicContext={showAcademicContext}
 					status={status}
+					preferFavoriteAction={preferFavoriteAction}
 				/>
 			)}
 		</article>
@@ -112,12 +116,14 @@ function GridContent({
 	home,
 	showAcademicContext,
 	status,
+	preferFavoriteAction,
 }: {
 	document: DocumentListItem;
 	meta: "rating" | "downloads";
 	home: boolean;
 	showAcademicContext: boolean;
 	status?: StatutDocument;
+	preferFavoriteAction: boolean;
 }) {
 	return (
 		<div className="pointer-events-none relative z-10 flex h-full flex-col">
@@ -165,7 +171,11 @@ function GridContent({
 						<>
 							<DocumentMeta document={document} meta={meta} />
 							<div className="pointer-events-auto">
-								<DocumentCardAction document={document} placement="up" />
+								<DocumentCardAction
+									document={document}
+									placement="up"
+									preferFavorite={preferFavoriteAction}
+								/>
 							</div>
 						</>
 					)}

@@ -1,6 +1,5 @@
 "use client";
 
-import { Bookmark, FileStack, FileUp } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useProfileDocuments } from "@/hooks/use-profile-documents";
@@ -9,9 +8,16 @@ import { profileTabHref } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { ProfileDocumentGrid } from "./profile-document-grid";
+import { ProfileSettings } from "./profile-settings";
 
 /** Onglets « Mes documents » et « Enregistrés » du profil. */
-export function ProfileTabs({ activeTab }: { activeTab: ProfileTab }) {
+export function ProfileTabs({
+	activeTab,
+	showMobileOverview,
+}: {
+	activeTab: ProfileTab;
+	showMobileOverview: boolean;
+}) {
 	const {
 		documents,
 		favorites,
@@ -23,12 +29,47 @@ export function ProfileTabs({ activeTab }: { activeTab: ProfileTab }) {
 
 	const documentsCount = documents.data?.total ?? 0;
 	const favoritesCount = favorites.data?.total ?? 0;
+	const documentsPanel =
+		activeTab === "documents" ? (
+			<ProfileDocumentGrid
+				query={documents}
+				page={documentsPage}
+				onPageChange={setDocumentsPage}
+				manageDocuments
+				emptyState={{
+					title: "Aucun document partagé",
+					description:
+						"Tes documents apparaîtront ici dès que tu en auras importé un.",
+					action: {
+						label: "Importer un document",
+						href: routes.newDocument,
+					},
+				}}
+			/>
+		) : (
+			<ProfileDocumentGrid
+				query={favorites}
+				page={favoritesPage}
+				onPageChange={setFavoritesPage}
+				onlyFavorites
+				manageDocuments
+				emptyState={{
+					title: "Aucun document enregistré",
+					description:
+						"Enregistre des documents depuis la recherche ou une fiche document.",
+					action: {
+						label: "Explorer les documents",
+						href: routes.documents,
+					},
+				}}
+			/>
+		);
 
 	return (
 		<section aria-label="Contenu du profil" className="mt-10">
 			<nav
 				aria-label="Onglets du profil"
-				className="flex gap-6 overflow-x-auto border-b border-black-10"
+				className="hidden gap-6 overflow-x-auto border-b border-black-10 sm:flex"
 			>
 				<TabLink
 					active={activeTab === "documents"}
@@ -42,46 +83,56 @@ export function ProfileTabs({ activeTab }: { activeTab: ProfileTab }) {
 					label="Enregistrés"
 					count={favoritesCount}
 				/>
+				<TabLink
+					active={activeTab === "parametres"}
+					href={profileTabHref("parametres")}
+					label="Paramètres"
+				/>
 			</nav>
 
-			<div className="mt-6">
-				{activeTab === "documents" ? (
-					<ProfileDocumentGrid
-						query={documents}
-						page={documentsPage}
-						onPageChange={setDocumentsPage}
-						emptyState={{
-							icon: FileStack,
-							title: "Aucun document partagé",
-							description:
-								"Tes documents apparaîtront ici dès que tu en auras importé un.",
-							action: {
-								label: "Importer un document",
-								href: routes.newDocument,
-								icon: FileUp,
-							},
-						}}
+			{showMobileOverview ? (
+				<nav
+					aria-label="Sections du profil"
+					className="divide-y divide-black-10 sm:hidden"
+				>
+					<MobileTabLink
+						href={profileTabHref("documents")}
+						label="Mes documents"
+						count={documentsCount}
 					/>
-				) : (
-					<ProfileDocumentGrid
-						query={favorites}
-						page={favoritesPage}
-						onPageChange={setFavoritesPage}
-						onlyFavorites
-						emptyState={{
-							icon: Bookmark,
-							title: "Aucun document enregistré",
-							description:
-								"Enregistre des documents depuis la recherche ou une fiche document.",
-							action: {
-								label: "Explorer les documents",
-								href: routes.documents,
-								icon: FileStack,
-							},
-						}}
+					<MobileTabLink
+						href={profileTabHref("enregistres")}
+						label="Enregistrés"
+						count={favoritesCount}
 					/>
-				)}
-			</div>
+					<MobileTabLink
+						href={profileTabHref("parametres")}
+						label="Paramètres"
+					/>
+				</nav>
+			) : (
+				<div className="sm:hidden">
+					{activeTab === "documents" ? (
+						<h1 className="text-xl font-bold text-black">
+							Mes documents ({documents.data?.total ?? 0})
+						</h1>
+					) : activeTab === "enregistres" ? (
+						<h1 className="text-xl font-bold text-black">
+							Enregistrés ({favorites.data?.total ?? 0})
+						</h1>
+					) : null}
+				</div>
+			)}
+
+			{activeTab === "parametres" ? (
+				<div className="mt-6">
+					<ProfileSettings />
+				</div>
+			) : (
+				<div className={showMobileOverview ? "mt-6 hidden sm:block" : "mt-6"}>
+					{documentsPanel}
+				</div>
+			)}
 		</section>
 	);
 }
@@ -95,7 +146,7 @@ function TabLink({
 	active: boolean;
 	href: Route;
 	label: string;
-	count: number;
+	count?: number;
 }) {
 	return (
 		<Link
@@ -109,7 +160,38 @@ function TabLink({
 					: "border-transparent text-black-50 hover:text-black-80",
 			)}
 		>
-			{label} <span className="font-normal text-black-50">({count})</span>
+			{label}
+			{count !== undefined ? (
+				<span className="font-normal text-black-50"> ({count})</span>
+			) : null}
+		</Link>
+	);
+}
+
+function MobileTabLink({
+	href,
+	label,
+	count,
+}: {
+	href: Route;
+	label: string;
+	count?: number;
+}) {
+	return (
+		<Link
+			href={href}
+			scroll={false}
+			className="flex min-h-14 items-center justify-between py-3 text-lg font-semibold text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+		>
+			<span>
+				{label}
+				{count !== undefined ? (
+					<span className="ml-1 text-black-60">({count})</span>
+				) : null}
+			</span>
+			<span aria-hidden className="text-2xl font-light text-black-70">
+				›
+			</span>
 		</Link>
 	);
 }
