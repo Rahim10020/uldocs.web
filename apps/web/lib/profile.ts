@@ -1,12 +1,12 @@
 import type { Route } from "next";
-import type { FaculteTree, Utilisateur } from "shared";
+import type { DocumentListItem, FaculteTree, Utilisateur } from "shared";
 import { resolveAcademicSelection } from "./academic-selection";
 import { PROFILE_BADGES, type ProfileBadge } from "./mocks/profile";
 import { routes } from "./routes";
 
 export const PROFILE_PAGE_SIZE = 12;
 
-export const PROFILE_TABS = ["documents", "enregistres"] as const;
+export const PROFILE_TABS = ["documents", "enregistres", "parametres"] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number];
 
 /** Lit l'onglet du profil depuis l'URL, `documents` par défaut. */
@@ -15,12 +15,46 @@ export function parseProfileTab(
 ): ProfileTab {
 	const tab = Array.isArray(value) ? value[0] : value;
 
-	return tab === "enregistres" ? "enregistres" : "documents";
+	return PROFILE_TABS.includes(tab as ProfileTab)
+		? (tab as ProfileTab)
+		: "documents";
 }
 
 /** URL d'un onglet du profil, pour les liens et la redirection. */
 export function profileTabHref(tab: ProfileTab): Route {
 	return `${routes.profile}?tab=${tab}` as Route;
+}
+
+/** Filtre localement l'ensemble des résultats déjà récupérés, sans pagination. */
+export function filterProfileDocuments(
+	documents: readonly DocumentListItem[],
+	search: string,
+): DocumentListItem[] {
+	const normalizedSearch = normalizeProfileSearch(search);
+
+	if (!normalizedSearch) {
+		return [...documents];
+	}
+
+	return documents.filter((document) =>
+		[
+			document.titre,
+			document.description ?? "",
+			document.ue.nom,
+			document.filiere.nom,
+			document.faculte.nom,
+		]
+			.map(normalizeProfileSearch)
+			.some((field) => field.includes(normalizedSearch)),
+	);
+}
+
+function normalizeProfileSearch(value: string): string {
+	return value
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.trim()
+		.toLocaleLowerCase("fr");
 }
 
 /** Résumé académique affiché dans l'en-tête du profil. */

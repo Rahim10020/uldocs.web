@@ -9,5 +9,10 @@ export async function ProfileTabContent({
 }) {
   const { tab } = await searchParams;
 
-  return <ProfileContent initialTab={parseProfileTab(tab)} />;
+  return (
+    <ProfileContent
+      initialTab={parseProfileTab(tab)}
+      showMobileOverview={tab === undefined}
+    />
+  );
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mockAcademic } from "@/lib/mocks/academic";
 import {
 	buildPublicProfileBadges,
+	filterProfileDocuments,
 	formatProfileAcademic,
 	parseProfileTab,
 	profileTabHref,
@@ -13,6 +14,7 @@ describe("profil", () => {
 	it("lit l’onglet depuis l’URL", () => {
 		expect(parseProfileTab(undefined)).toBe("documents");
 		expect(parseProfileTab("enregistres")).toBe("enregistres");
+		expect(parseProfileTab("parametres")).toBe("parametres");
 		expect(parseProfileTab(["enregistres", "documents"])).toBe("enregistres");
 		expect(parseProfileTab("inconnu")).toBe("documents");
 	});
@@ -20,6 +22,34 @@ describe("profil", () => {
 	it("construit les URLs des onglets", () => {
 		expect(profileTabHref("documents")).toBe("/profil?tab=documents");
 		expect(profileTabHref("enregistres")).toBe("/profil?tab=enregistres");
+		expect(profileTabHref("parametres")).toBe("/profil?tab=parametres");
+	});
+
+	it("filtre tous les documents du profil sans tenir compte des accents", () => {
+		const documents = [
+			{
+				titre: "Annale de Droit Civil",
+				ue: { nom: "Droit Civil" },
+				description: "Examen de la session",
+				filiere: { nom: "Droit privé" },
+				faculte: { nom: "Faculté de Droit" },
+			},
+			{
+				titre: "Cours d'Algorithmique",
+				ue: { nom: "Informatique" },
+				description: null,
+				filiere: { nom: "Informatique" },
+				faculte: { nom: "Faculté des Sciences" },
+			},
+		] as unknown as Parameters<typeof filterProfileDocuments>[0];
+
+		expect(filterProfileDocuments(documents, "droit civil")).toEqual([
+			documents[0],
+		]);
+		expect(filterProfileDocuments(documents, "algorithmique")).toEqual([
+			documents[1],
+		]);
+		expect(filterProfileDocuments(documents, "   ")).toEqual(documents);
 	});
 
 	it("formate le cursus académique", () => {

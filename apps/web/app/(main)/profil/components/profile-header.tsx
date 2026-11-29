@@ -34,7 +34,7 @@ export function ProfileHeader({
 					className="size-16 text-xl sm:size-20 sm:text-2xl"
 				/>
 				<div className="min-w-0">
-					<h1 className="text-2xl font-bold tracking-tight text-black sm:text-3xl">
+					<h1 className="text-lg font-bold tracking-tight text-black sm:text-3xl">
 						{user.nom}
 					</h1>
 					{academicLabel ? (
@@ -63,7 +63,7 @@ export function ProfileHeader({
 					className="shrink-0"
 				>
 					<Pencil aria-hidden className="size-4" />
-					<span className="hidden sm:inline">Modifier</span>
+					<span>Modifier</span>
 				</ButtonLink>
 			) : null}
 		</section>
