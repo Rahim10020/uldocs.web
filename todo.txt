@@ -31,8 +31,14 @@ Vous stockez le PDF complet sur R2. Pour la page de détail, vous utilisez l'URL
 dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le MVP. 
 (Ne vous cassez pas la tête avec la génération de mini-PDF pour l'instant).
 
--- avant de sauvegarder un document (bookmark) la personne dois etre connecte. si ce 
+-- avant de telecharger un document la personne dois etre connecte. si ce 
 n'est pas le cas, on l'invite a se connecter.
+-- actuellement quand je clique sur contribuer en etant pas connecte, on m'enmenne sur 
+http://localhost:3000/documents/nouveau ou on m'invite a me connecter ou a creer un compte . j'aimerais 
+qu'on affiche le modal de connexion en meme temps et qu'on enleve ce qui est fais actuellement. 
+apres la connexion ou la creation de compte, on va conduire la personne sur l'ecran d'upload pour 
+qu'il puisse uploader son document (qu'il puisse poursuivre ce qu'il voulais faire avant qu'on ne 
+l'invite a se connecter ou a creer un compte)
 
 -- checker profil et dashboard de moderation sur vue mobile
 
