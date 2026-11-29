@@ -1,7 +1,7 @@
 "use client";
 
-import { FileUp, LockKeyhole } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-session";
@@ -9,62 +9,22 @@ import { withNextPath } from "@/lib/next-path";
 import { routes } from "@/lib/routes";
 import { NewDocumentForm } from "./new-document-form";
 
-/** Point d'entrée du parcours d'import, avec contrôle de session. */
+/** Point d'entrée du parcours d'import, avec redirection si non connecté. */
 export function NewDocumentFlow() {
+  const router = useRouter();
   const { user, isAuthenticated, isLoading } = useSession();
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!isLoading && (!isAuthenticated || !user)) {
+      router.replace(withNextPath(routes.login, routes.newDocument));
+    }
+  }, [isLoading, isAuthenticated, user, router]);
+
+  if (isLoading || !isAuthenticated || !user) {
     return <NewDocumentFlowSkeleton />;
   }
 
-  if (!isAuthenticated || !user) {
-    return <NewDocumentAuthGate />;
-  }
-
   return <NewDocumentForm user={user} />;
-}
-
-function NewDocumentAuthGate() {
-  const next = routes.newDocument;
-
-  return (
-    <Container className="py-10 sm:py-16">
-      <div className="mx-auto max-w-lg text-center">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary-10 text-primary">
-          <LockKeyhole aria-hidden className="size-7" />
-        </span>
-
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-black sm:text-3xl">
-          Connecte-toi pour importer
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-black-60 sm:text-base">
-          Ton compte permet d&apos;associer les documents à ton profil et de
-          suivre leur validation par un modérateur.
-        </p>
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <ButtonLink
-            href={withNextPath(routes.login, next)}
-            className="h-12 sm:h-10"
-          >
-            Se connecter
-          </ButtonLink>
-          <ButtonLink
-            href={withNextPath(routes.register, next)}
-            variant="secondary"
-            className="h-12 sm:h-10"
-          >
-            Créer un compte
-          </ButtonLink>
-        </div>
-
-        <p className="mt-6 inline-flex items-center gap-2 text-xs text-black-50">
-          <FileUp aria-hidden className="size-4" />
-          PDF, DOCX, PPTX, JPG ou PNG · 20 Mo max
-        </p>
-      </div>
-    </Container>
-  );
 }
 
 function NewDocumentFlowSkeleton() {

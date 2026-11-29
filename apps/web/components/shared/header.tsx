@@ -2,11 +2,14 @@ import { Bookmark, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import {
+  ContributeButtonLink,
+  ContributeLink,
+} from "@/components/shared/contribute-link";
 import { DesktopAccountMenu } from "@/components/shared/desktop-account-menu";
 import { HeaderSearch } from "@/components/shared/header-search";
 import { HeaderShell } from "@/components/shared/header-shell";
 import { MobileMenu } from "@/components/shared/mobile-menu";
-import { ButtonLink } from "@/components/ui/button";
 import { SearchBar } from "@/components/ui/search-bar";
 import { routes } from "@/lib/routes";
 
@@ -42,13 +45,10 @@ export function Header() {
           aria-label="Actions du compte"
           className="ml-auto hidden items-center gap-2 lg:flex"
         >
-          <Link
-            href={routes.newDocument}
-            className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-md font-semibold text-black-80 transition-colors hover:text-black-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-          >
+          <ContributeLink className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-md font-semibold text-black-80 transition-colors hover:text-black-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40">
             <Upload aria-hidden className="size-4" />
             Importer
-          </Link>
+          </ContributeLink>
           <Link
             href={routes.favorites}
             className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-md font-semibold text-black-80 transition-colors hover:text-black-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
@@ -57,9 +57,9 @@ export function Header() {
             Enregistrés
           </Link>
           <DesktopAccountMenu />
-          <ButtonLink href={routes.newDocument} className="ml-1 text-sm">
+          <ContributeButtonLink className="ml-1 text-sm">
             Contribuer
-          </ButtonLink>
+          </ContributeButtonLink>
         </nav>
       </HeaderShell>
     </header>
