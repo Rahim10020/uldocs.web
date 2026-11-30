@@ -37,5 +37,3 @@ dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le
 la partie securite de parametres
 
 -- plus de demande de plus de precision pour un signalement.
-
--- pour les notifications, sur le design, j'ai choisi un toggle alors pouquoi toi tu mets un checkbox la bas?
