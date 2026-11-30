@@ -15,7 +15,7 @@ export function ProfileStats({ documents, points, views }: ProfileStatsProps) {
 	];
 
 	return (
-		<dl className="flex flex-wrap gap-2.5">
+		<dl className="flex flex-wrap items-start gap-2.5">
 			{stats.map((stat) => (
 				<div
 					key={stat.label}

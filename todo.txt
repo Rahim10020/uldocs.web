@@ -37,3 +37,9 @@ dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le
 la partie securite de parametres
 
 -- plus de demande de plus de precision pour un signalement.
+
+Le bouton de retour qu'on a implemente ne fonctionne pas. ou plutot ca ne reviens pas sur l'affichage 
+profil qu'on devrais avoir sur mobile. tu comprends ce que je veux dire non ? on a Mes documents, 
+Enregistres et parametres et quand on clique sur un ca nous emenne sur ca page et le bouton de 
+retour permet de revenir en arriere. ca ne fonctionne pas comme ca. c'est quoi le souci ? ou bien c'est moi 
+qui me trompe ?
