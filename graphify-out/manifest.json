@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796069584.8559427,
-    "seen": 1796069592.4621737,
-    "ast_hash": "e1163baca72f065178a47039e4be22d2",
+    "mtime": 1796069909.176747,
+    "seen": 1796070094.2562706,
+    "ast_hash": "45dc24a1cc6d8bb745b016245a085b02",
     "semantic_hash": ""
   },
   "apps/web/public/downloads/art-de-la-guerre-sun-tzu.pdf": {
@@ -2040,9 +2040,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-settings.tsx": {
-    "mtime": 1796068511.3091984,
-    "seen": 1796069592.4349675,
-    "ast_hash": "e9166ca49b8e3ffb73efdfd3a6cea502",
+    "mtime": 1796069987.3339305,
+    "seen": 1796070094.238243,
+    "ast_hash": "bbbc5946fce37cf55034f87de7ab4190",
     "semantic_hash": ""
   },
   "apps/web/components/shared/confirm-dialog.tsx": {
@@ -2145,6 +2145,12 @@
     "mtime": 1795989234.2002559,
     "seen": 1795992361.6722794,
     "ast_hash": "1db61c8e070170662f2e4f3150365e2a",
+    "semantic_hash": ""
+  },
+  "apps/web/components/ui/toggle.tsx": {
+    "mtime": 1796069975.9153612,
+    "seen": 1796070094.2462149,
+    "ast_hash": "ed18c925a972536a23c53c1bcd0ce5b6",
     "semantic_hash": ""
   }
 }

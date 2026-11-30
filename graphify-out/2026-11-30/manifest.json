@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/desktop-account-menu.tsx": {
-    "mtime": 1795992025.1199543,
-    "seen": 1795992361.6672292,
-    "ast_hash": "f76cc9c59819dae57fab064377fa5779",
+    "mtime": 1796069466.5185204,
+    "seen": 1796069592.439105,
+    "ast_hash": "bb0c29740e70d02be7a51d1c29d860e2",
     "semantic_hash": ""
   },
   "apps/web/components/shared/document-card.tsx": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/mobile-menu.tsx": {
-    "mtime": 1795992032.3672109,
-    "seen": 1795992361.6675022,
-    "ast_hash": "642374595ba6c32e4c9b1a34fc33d9be",
+    "mtime": 1796069466.5185204,
+    "seen": 1796069592.441371,
+    "ast_hash": "10740191e1db246d9bb1fc6ffc88342a",
     "semantic_hash": ""
   },
   "apps/web/components/shared/providers.tsx": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796068221.7511597,
-    "seen": 1796068399.5272815,
-    "ast_hash": "3339d5bb243ac3b4f09d7fed8e69c7e7",
+    "mtime": 1796069584.8559427,
+    "seen": 1796069592.4621737,
+    "ast_hash": "e1163baca72f065178a47039e4be22d2",
     "semantic_hash": ""
   },
   "apps/web/public/downloads/art-de-la-guerre-sun-tzu.pdf": {
@@ -1410,9 +1410,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-content.tsx": {
-    "mtime": 1796068344.649013,
-    "seen": 1796068399.5118635,
-    "ast_hash": "bd952a3329b53cf9cbeaa3478bc59e56",
+    "mtime": 1796068669.4902203,
+    "seen": 1796069592.4345868,
+    "ast_hash": "20e72018d0adf96ac86a3c20faaa24df",
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-header.tsx": {
@@ -1428,9 +1428,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-tabs.tsx": {
-    "mtime": 1795993507.4954002,
-    "seen": 1796067282.1728542,
-    "ast_hash": "6511aa9d5fcfab6c5c6209c862d48a39",
+    "mtime": 1796069185.7479362,
+    "seen": 1796069592.4355552,
+    "ast_hash": "f6b0b9befcfb5928df5632c69ba568f7",
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/modifier/components/edit-profile-content.tsx": {
@@ -1818,9 +1818,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-account-menu.tsx": {
-    "mtime": 1795970068.1106107,
-    "seen": 1795992361.6627843,
-    "ast_hash": "efd6fa17140a0aa44af5eed8bfb265ad",
+    "mtime": 1796069378.234505,
+    "seen": 1796069592.4166856,
+    "ast_hash": "10167c23afb11dc97a9f5b00f29134c4",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-header-search.tsx": {
@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-mobile-menu.tsx": {
-    "mtime": 1795970068.1106997,
-    "seen": 1795992361.6627886,
-    "ast_hash": "e3dd2ef17fa598c2cb6b397ecbbd5713",
+    "mtime": 1796069378.2355063,
+    "seen": 1796069592.4170065,
+    "ast_hash": "9900a67c29c493ada3f321524ad787f2",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-notifications.tsx": {
@@ -1878,9 +1878,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/parametres/page.tsx": {
-    "mtime": 1795992950.1598217,
-    "seen": 1796067282.1734223,
-    "ast_hash": "ae328aded7c899de722a2738884eec33",
+    "mtime": 1796069370.714296,
+    "seen": 1796069592.4363394,
+    "ast_hash": "3058f39efd12a82ee814181380148235",
     "semantic_hash": ""
   },
   "apps/web/hooks/use-admin-audit.ts": {
@@ -2040,9 +2040,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-settings.tsx": {
-    "mtime": 1796068367.2549515,
-    "seen": 1796068399.5120628,
-    "ast_hash": "c36bab1c2592cada776d1f8b659ce904",
+    "mtime": 1796068511.3091984,
+    "seen": 1796069592.4349675,
+    "ast_hash": "e9166ca49b8e3ffb73efdfd3a6cea502",
     "semantic_hash": ""
   },
   "apps/web/components/shared/confirm-dialog.tsx": {
