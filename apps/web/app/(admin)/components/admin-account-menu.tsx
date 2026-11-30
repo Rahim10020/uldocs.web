@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useLogout } from "@/hooks/use-logout";
 import { useSession } from "@/hooks/use-session";
+import { profileTabHref } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { getFirstName } from "@/lib/user";
 
@@ -110,7 +111,7 @@ export function AdminAccountMenu() {
 							Mon profil
 						</Link>
 						<Link
-							href={routes.profileSettings}
+							href={profileTabHref("parametres")}
 							onClick={closeMenu}
 							className="inline-flex items-center gap-2 rounded-sm px-3 py-2.5 text-base text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
 						>

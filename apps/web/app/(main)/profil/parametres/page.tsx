@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
-import { ProfileContent } from "../components/profile-content";
+import { redirect } from "next/navigation";
+import { profileTabHref } from "@/lib/profile";
 
-export const metadata: Metadata = {
-  title: "Paramètres — ulDocs",
-  description: "Gère les informations et les préférences de ton compte ulDocs.",
-};
-
+/** Ancienne URL des paramètres, conservée pour les liens existants. */
 export default function ProfileSettingsPage() {
-  return <ProfileContent initialTab="parametres" />;
+	redirect(profileTabHref("parametres"));
 }
