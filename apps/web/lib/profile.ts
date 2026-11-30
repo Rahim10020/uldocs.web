@@ -4,7 +4,7 @@ import { resolveAcademicSelection } from "./academic-selection";
 import { PROFILE_BADGES, type ProfileBadge } from "./mocks/profile";
 import { routes } from "./routes";
 
-export const PROFILE_PAGE_SIZE = 12;
+export const PROFILE_PAGE_SIZE = 20;
 
 export const PROFILE_TABS = ["documents", "enregistres", "parametres"] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number];
