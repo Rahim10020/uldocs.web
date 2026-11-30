@@ -9,6 +9,7 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { ProfileDocumentGrid } from "./profile-document-grid";
 import { ProfileSettings } from "./profile-settings";
+import { ChevronRight } from "lucide-react";
 
 /** Onglets « Mes documents » et « Enregistrés » du profil. */
 export function ProfileTabs({
@@ -190,7 +191,7 @@ function MobileTabLink({
         ) : null}
       </span>
       <span aria-hidden className="text-2xl font-light text-black-70">
-        ›
+        <ChevronRight aria-hidden className="size-5" />
       </span>
     </Link>
   );
