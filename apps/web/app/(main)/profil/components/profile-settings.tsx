@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Toggle } from "@/components/ui/toggle";
 
 const INITIAL_NOTIFICATIONS = {
   newDocuments: true,
@@ -51,12 +52,12 @@ export function ProfileSettings() {
           Notifications
         </h2>
         <div className="mt-4 space-y-4">
-          <NotificationOption
+          <Toggle
             checked={notifications.newDocuments}
             label="Recevoir un email quand un nouveau document est ajouté dans ma filière."
             onChange={() => toggleNotification("newDocuments")}
           />
-          <NotificationOption
+          <Toggle
             checked={notifications.documentInteractions}
             label="Recevoir un email quand quelqu’un commente ou note mes documents."
             onChange={() => toggleNotification("documentInteractions")}
@@ -160,27 +161,5 @@ export function ProfileSettings() {
         }}
       />
     </div>
-  );
-}
-
-function NotificationOption({
-  checked,
-  label,
-  onChange,
-}: {
-  checked: boolean;
-  label: string;
-  onChange: () => void;
-}) {
-  return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 text-sm leading-relaxed text-black-80 sm:text-base">
-      <span>{label}</span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={onChange}
-        className="mt-1 size-5 shrink-0 cursor-pointer accent-black"
-      />
-    </label>
   );
 }
