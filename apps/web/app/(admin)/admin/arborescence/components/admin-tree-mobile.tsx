@@ -3,7 +3,7 @@
 import { ChevronLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AdminFaculteNode } from "shared";
 import { SearchPagination } from "@/components/shared/search-pagination";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,16 @@ export function AdminTreeMobile({
 	const page = pageState.key === viewKey ? pageState.page : 1;
 	const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
 	const activePage = Math.min(page, totalPages);
+	const itemsViewKey = `${viewKey}:${activePage}`;
+	const previousItemsViewKey = useRef(itemsViewKey);
+	const [itemsVisible, setItemsVisible] = useState(true);
+	useLayoutEffect(() => {
+		if (previousItemsViewKey.current === itemsViewKey) return;
+		previousItemsViewKey.current = itemsViewKey;
+		setItemsVisible(false);
+		const frame = window.requestAnimationFrame(() => setItemsVisible(true));
+		return () => window.cancelAnimationFrame(frame);
+	}, [itemsViewKey]);
 	const visibleItems = items.slice(
 		(activePage - 1) * PAGE_SIZE,
 		activePage * PAGE_SIZE,
@@ -104,6 +114,11 @@ export function AdminTreeMobile({
 							node={item}
 							href={treeHref([...path, item])}
 							count={getNodeCount(item)}
+							className={
+								itemsVisible
+									? "translate-y-0 opacity-100"
+									: "translate-y-2 opacity-0"
+							}
 						/>
 					))}
 				</div>

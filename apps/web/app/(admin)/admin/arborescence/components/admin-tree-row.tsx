@@ -120,7 +120,7 @@ export function AdminTreeRow({
 						onAdd={onAdd}
 						onEdit={onEdit}
 						onDelete={onDelete}
-						className="ml-auto opacity-100 md:opacity-0 md:transition-opacity md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+						className="ml-auto opacity-100 md:translate-x-1 md:opacity-0 md:transition-[opacity,transform] md:duration-150 md:ease-out md:group-focus-within:translate-x-0 md:group-focus-within:opacity-100 md:group-hover:translate-x-0 md:group-hover:opacity-100 motion-reduce:transition-none"
 					/>
 				</div>
 			</div>

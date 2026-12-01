@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { NIVEAUX_SCOLARITE, SEMESTRES_PAR_NIVEAU } from "shared";
 import { AuthSelect } from "@/components/ui/auth-select";
@@ -17,6 +18,7 @@ import {
 	getAdminAcademicEntitySchema,
 } from "@/lib/admin-academic";
 import type { AcademicNode, NodeKind } from "@/lib/admin-academic-tree";
+import { getMotionDuration } from "@/lib/utils";
 
 const INPUT_CLASS =
 	"mt-1 h-11 w-full rounded border border-black-20 bg-white px-3 text-sm text-black outline-none focus:border-primary focus:ring-2 focus:ring-primary-20";
@@ -37,9 +39,11 @@ export function EntityDialog({
 	error: string | null;
 	isPending: boolean;
 	onClose: () => void;
-	onSubmit: (values: AdminAcademicEntityValues) => Promise<void>;
+	onSubmit: (values: AdminAcademicEntityValues) => Promise<boolean>;
 }) {
 	const isEdit = node !== null;
+	const [isOpen, setIsOpen] = useState(true);
+	const closeTimerRef = useRef<number | null>(null);
 	const title = isEdit
 		? NODE_KIND_EDIT_LABELS[kind]
 		: NODE_KIND_ADD_LABELS[kind];
@@ -59,15 +63,35 @@ export function EntityDialog({
 		},
 	});
 
+	useEffect(
+		() => () => {
+			if (closeTimerRef.current !== null) {
+				window.clearTimeout(closeTimerRef.current);
+			}
+		},
+		[],
+	);
+
+	function dismiss() {
+		if (!isOpen || closeTimerRef.current !== null) return;
+		setIsOpen(false);
+		closeTimerRef.current = window.setTimeout(onClose, getMotionDuration(200));
+	}
+
 	return (
 		<Modal
-			open
+			open={isOpen}
 			onClose={onClose}
 			title={title}
 			description={parent ? `Rattaché à ${parent.nom}` : undefined}
 			dismissible={!isPending}
 		>
-			<form onSubmit={handleSubmit(onSubmit)} noValidate>
+			<form
+				onSubmit={handleSubmit(async (values) => {
+					if (await onSubmit(values)) dismiss();
+				})}
+				noValidate
+			>
 				{kind === "niveau" ? (
 					<Controller
 						control={control}
@@ -185,7 +209,7 @@ export function EntityDialog({
 				) : null}
 
 				<div className="mt-6 flex justify-end gap-2">
-					<Button variant="secondary" onClick={onClose} disabled={isPending}>
+					<Button variant="secondary" onClick={dismiss} disabled={isPending}>
 						Annuler
 					</Button>
 					<Button type="submit" disabled={isPending}>

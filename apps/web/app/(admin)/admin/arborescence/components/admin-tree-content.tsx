@@ -170,9 +170,11 @@ export function AdminTreeContent() {
 		setSelectedStructureIds([]);
 	}
 
-	async function submitForm(values: AdminAcademicEntityValues) {
+	async function submitForm(
+		values: AdminAcademicEntityValues,
+	): Promise<boolean> {
 		const kind = createKind ?? dialogNode?.kind;
-		if (!kind) return;
+		if (!kind) return false;
 		setFormError(null);
 		const { nom, code, description, categorie, niveaux } = values;
 
@@ -258,12 +260,12 @@ export function AdminTreeContent() {
 				}
 			}
 
-			setDialogNode(null);
-			setCreateKind(null);
+			return true;
 		} catch (error) {
 			setFormError(
 				error instanceof Error ? error.message : "Une erreur est survenue.",
 			);
+			return false;
 		}
 	}
 

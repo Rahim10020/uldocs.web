@@ -660,9 +660,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/utils.ts": {
-    "mtime": 1793271198.8330262,
-    "seen": 1793283885.7991197,
-    "ast_hash": "6aa60e78c8910d93148aa7c02a9988c0",
+    "mtime": 1796151815.7312465,
+    "seen": 1796152068.266531,
+    "ast_hash": "ffde9123e5303e74b98b6676eadfabbc",
     "semantic_hash": ""
   },
   "apps/web/next.config.ts": {
@@ -2046,9 +2046,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/confirm-dialog.tsx": {
-    "mtime": 1795970068.1136997,
-    "seen": 1795992361.6672256,
-    "ast_hash": "e31e8412b8cf4f12e9e182fead2b3775",
+    "mtime": 1796152117.8702617,
+    "seen": 1796152186.750637,
+    "ast_hash": "9ef5172eb54b7c0c99d1603c8b293e0e",
     "semantic_hash": ""
   },
   "apps/web/components/shared/contribute-link.tsx": {
@@ -2118,9 +2118,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-tree-content.tsx": {
-    "mtime": 1796138394.801153,
-    "seen": 1796138460.5771058,
-    "ast_hash": "2911df2fe646e2ed3f761f47f0624bbd",
+    "mtime": 1796152031.8291576,
+    "seen": 1796152068.2507753,
+    "ast_hash": "4adb849f5fa34ed8269947540f1b0978",
     "semantic_hash": ""
   },
   "apps/web/hooks/use-admin-academic-mutations.ts": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-tree-mobile.tsx": {
-    "mtime": 1796138394.782166,
-    "seen": 1796138460.5771105,
-    "ast_hash": "dd0998e6413b0c8b3ef549cac6e6ed5f",
+    "mtime": 1796151815.7322464,
+    "seen": 1796152068.2508652,
+    "ast_hash": "4a80a118969293b20931fa827ae07195",
     "semantic_hash": ""
   },
   "apps/web/lib/admin-academic.ts": {
@@ -2184,9 +2184,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/academic-node-card.tsx": {
-    "mtime": 1796133485.2993815,
-    "seen": 1796133536.1262798,
-    "ast_hash": "1c36ef9dee785af6794cedebb935650e",
+    "mtime": 1796151815.7322464,
+    "seen": 1796152068.2506664,
+    "ast_hash": "02126dc96ef1942d6548a95f69e11a5b",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-floating-controls.tsx": {
@@ -2208,9 +2208,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-tree-row.tsx": {
-    "mtime": 1796138394.7791524,
-    "seen": 1796138460.5771127,
-    "ast_hash": "99e0dafde43191153290287f5248dfe7",
+    "mtime": 1796151815.7322464,
+    "seen": 1796152068.2508667,
+    "ast_hash": "7601192c5a08eacdf9fe2801932b2c3e",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-tree-toolbar.tsx": {
@@ -2220,15 +2220,15 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/entity-dialog.tsx": {
-    "mtime": 1796133319.953587,
-    "seen": 1796133536.1263037,
-    "ast_hash": "f74b51d9cefee17223bdf5b8eb083e15",
+    "mtime": 1796152117.8712618,
+    "seen": 1796152186.7385387,
+    "ast_hash": "f23154b583318cb923b1efacf94cb3b8",
     "semantic_hash": ""
   },
   "apps/web/components/ui/modal.tsx": {
-    "mtime": 1796133356.4247382,
-    "seen": 1796133536.144209,
-    "ast_hash": "effb1807426de5a90d4fdd7443ae833c",
+    "mtime": 1796152148.17149,
+    "seen": 1796152186.7526724,
+    "ast_hash": "98494e97c797c4da51cb5d065c0f30ee",
     "semantic_hash": ""
   },
   "apps/web/lib/admin-academic-tree.ts": {
