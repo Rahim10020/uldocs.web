@@ -26,7 +26,7 @@ export function AcademicNodeCard({
 			href={href as Route}
 			onClick={onSelect}
 			className={cn(
-				"flex min-h-18 w-full items-start justify-between gap-4 border border-black-40 bg-white p-3 text-left transition-colors hover:border-black-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
+				"flex min-h-18 w-full items-start justify-between gap-4 border border-black-40 bg-white p-3 text-left transition-[border-color,opacity,transform] duration-200 ease-out hover:border-black-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 active:scale-[0.99] motion-reduce:transition-none",
 				className,
 			)}
 		>

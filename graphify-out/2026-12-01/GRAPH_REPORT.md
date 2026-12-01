@@ -1,27 +1,27 @@
 # Graph Report - uldocs  (2026-12-01)
 
 ## Corpus Check
-- 368 files · ~122,312 words
+- 368 files · ~122,845 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1850 nodes · 5495 edges · 88 communities (75 shown, 4 thin omitted)
+- 1853 nodes · 5509 edges · 87 communities (76 shown, 2 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 47 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e17320e5`
+- Built from commit: `ab2f83bd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- admin-tree-content.tsx
+- moderation.ts
 - mocks/admin-academic.ts
-- report-detail-content.tsx
+- lib/reports.ts
 - mocks/documents.ts
 - admin-users-content.tsx
 - biome.json
-- document-detail-page.tsx
+- useSession
 - compilerOptions
 - 4. DTO publiques
 - use-documents-search.ts
@@ -29,8 +29,8 @@
 - package.json
 - Règles du projet UL Docs
 - shared/package.json
-- lucide-react
-- document-options-sheet.tsx
+- confirm-dialog.tsx
+- DocumentDetail
 - tasks
 - handlers.ts
 - compilerOptions
@@ -39,65 +39,64 @@
 - app.ts
 - compilerOptions
 - container.tsx
-- useAcademicTree
+- categories-content.tsx
 - devDependencies
 - routes/documents.ts
 - mocks/reports.ts
-- public-profile-content.tsx
+- user.ts
 - uldocs
-- admin-academic-tree.ts
+- admin-tree-content.tsx
 - Product Brief : UL Docs
-- withNextPath
-- scripts
 - skeleton.tsx
+- scripts
+- report-detail-content.tsx
 - copy-pdf-worker.mjs
 - Données Académiques de l'Université de Lomé (UL)
 - __tests__/documents.test.ts
 - Dépendances autorisées du projet
 - dependencies
-- auth-schemas.ts
+- admin-shell.tsx
 - web/AGENTS.md
-- login-screen.tsx
-- api.ts
+- next
+- OnboardingFlow
 - Backlog MVP — ce qu'il reste à faire
-- forgot-password-screen.tsx
-- src/index.ts
-- mocks/users.ts
-- ForgotPasswordScreen
+- register-screen.tsx
+- DocumentReportDialog
+- cn
 - mocks/admin.ts
-- lib/profile.ts
+- src/index.ts
 - use-new-document-flow.ts
 - format.ts
-- pdf-viewer.tsx
-- edit-profile-content.tsx
-- academic-content.test.ts
+- document-detail-page.tsx
+- api/reports.ts
 - edit-document-content.tsx
+- mocks/users.ts
+- academic-content.test.ts
 - admin/moderation/[id]/page.tsx
-- profile-content.tsx
+- lib/profile.ts
 - ue-documents-content.tsx
 - moderation-content.tsx
 - filiere-detail-content.tsx
+- button.tsx
 - RegisterScreen
 - academic-navigation.ts
-- academic-labels.ts
+- entity-dialog.tsx
+- profile-skeleton.tsx
 - recherche/page.tsx
-- mocks/academic.ts
-- next
-- routes.ts
+- api.ts
+- lucide-react
 - admin-page-guard.tsx
-- profil/page.tsx
-- ProfileDocumentGrid
-- AuthSelect
+- profile-document-grid.tsx
+- auth-select.tsx
 - document-card.tsx
-- filiere-filters.tsx
-- cn
-- OnboardingFlow
+- react
+- auth-dialog.tsx
+- document-detail.ts
 - server.ts
-- document-detail-skeleton.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 135 edges
-2. `react` - 97 edges
+2. `react` - 98 edges
 3. `lucide-react` - 88 edges
 4. `mockRequest()` - 69 edges
 5. `routes` - 66 edges
@@ -108,49 +107,49 @@
 10. `@tanstack/react-query` - 36 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `PageThumbnail()` --calls--> `cn()`  [EXTRACTED]
-  apps/web/app/(main)/documents/[id]/components/page-thumbnail-rail.tsx → apps/web/lib/utils.ts
-- `PreviewFallback()` --calls--> `cn()`  [EXTRACTED]
-  apps/web/app/(main)/documents/[id]/components/pdf-viewer.tsx → apps/web/lib/utils.ts
-- `PdfPageSkeleton()` --calls--> `cn()`  [EXTRACTED]
-  apps/web/app/(main)/documents/[id]/components/pdf-viewer.tsx → apps/web/lib/utils.ts
-- `TabLink()` --calls--> `cn()`  [EXTRACTED]
-  apps/web/app/(main)/profil/components/profile-tabs.tsx → apps/web/lib/utils.ts
 - `GridContent()` --calls--> `cn()`  [EXTRACTED]
   apps/web/components/shared/document-card.tsx → apps/web/lib/utils.ts
+- `toggle()` --calls--> `withNextPath()`  [EXTRACTED]
+  apps/web/hooks/use-favorite-document.ts → apps/web/lib/next-path.ts
+- `useSession()` --indirect_call--> `getSession()`  [INFERRED]
+  apps/web/hooks/use-session.ts → apps/web/lib/api/auth.ts
+- `buildAcademicData()` --indirect_call--> `CREATED_AT()`  [INFERRED]
+  apps/web/lib/mocks/academic.ts → apps/web/lib/mocks/admin-academic.ts
+- `AcademicDocBadge()` --calls--> `formatNumber()`  [EXTRACTED]
+  apps/web/app/(admin)/admin/arborescence/components/academic-doc-badge.tsx → apps/web/lib/format.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (88 total, 4 thin omitted)
+## Communities (87 total, 2 thin omitted)
 
-### Community 0 - "admin-tree-content.tsx"
-Cohesion: 0.12
-Nodes (24): AdminTreeContent(), SKELETON_KEYS, AdminTreeToolbar(), useAcademicMutation(), useBulkDeleteAdminFacultes(), useCreateAdminFaculte(), useCreateAdminFiliere(), useCreateAdminNiveau() (+16 more)
+### Community 0 - "moderation.ts"
+Cohesion: 0.20
+Nodes (11): ModerationReportCard(), ReportStatus(), STATUS_TONES, FILTER_KEYS, useReportsSearch(), MODERATION_PAGE_SIZE, moderationReportHref(), ModerationSearchState (+3 more)
 
 ### Community 1 - "mocks/admin-academic.ts"
 Cohesion: 0.15
-Nodes (48): assertCodeAvailable(), assertFaculteDeletable(), assertFaculteNameAvailable(), bulkDeleteMockAdminFacultes(), collectIds(), conflictError(), countDocumentsForUe(), countUsersByFaculte() (+40 more)
+Nodes (49): refreshMockAcademic(), assertCodeAvailable(), assertFaculteDeletable(), assertFaculteNameAvailable(), bulkDeleteMockAdminFacultes(), collectIds(), conflictError(), countDocumentsForUe() (+41 more)
 
-### Community 2 - "report-detail-content.tsx"
-Cohesion: 0.08
-Nodes (45): ModerationFilters(), ModerationFiltersProps, ModerationReportCard(), ReportStatus(), STATUS_TONES, ModerationDecisionForm(), ReportDecisionSummary(), ReportDetail() (+37 more)
+### Community 2 - "lib/reports.ts"
+Cohesion: 0.19
+Nodes (16): ModerationFilters(), ModerationFiltersProps, MODERATION_DECISION_LABELS, MODERATION_DECISION_OPTIONS, MODERATION_REASON_MIN_LENGTH, moderationDecisionSchema, MOTIF_SIGNALEMENT_LABELS, MOTIF_SIGNALEMENT_OPTIONS (+8 more)
 
 ### Community 3 - "mocks/documents.ts"
-Cohesion: 0.12
-Nodes (25): getUeContextByName(), BASE_UPLOAD, buildDocuments(), compare(), CreateMockDocumentInput, defaultTitle(), DocumentSpec, FAVORITE_IDS (+17 more)
+Cohesion: 0.11
+Nodes (28): getUeContextByName(), BASE_UPLOAD, buildDocuments(), compare(), CreateMockDocumentInput, defaultTitle(), DocumentSpec, FAVORITE_IDS (+20 more)
 
 ### Community 4 - "admin-users-content.tsx"
-Cohesion: 0.06
-Nodes (52): AdminSearchResults(), ACTION_CONFIRM_LABELS, AdminUserActionDialog(), AdminUserActions(), AdminUsersContent(), getUpdatePayload(), PendingAction, UserAccountBadges() (+44 more)
+Cohesion: 0.13
+Nodes (22): ACTION_CONFIRM_LABELS, AdminUserActionDialog(), AdminUserActions(), AdminUsersContent(), getUpdatePayload(), PendingAction, UserAccountBadges(), AdminUsersFilters() (+14 more)
 
 ### Community 5 - "biome.json"
 Cohesion: 0.08
 Nodes (25): source, assist, actions, enabled, css, parser, files, ignoreUnknown (+17 more)
 
-### Community 6 - "document-detail-page.tsx"
-Cohesion: 0.11
-Nodes (19): AdminHeader(), AdminShell(), instant, DocumentDetailPage(), DocumentReportDialog(), getFocusableElements(), handleKeyDown(), EditDocumentContent() (+11 more)
+### Community 6 - "useSession"
+Cohesion: 0.24
+Nodes (14): AdminAccountMenu(), AdminMobileMenu(), MyDocumentsPage(), ProfileSettingsPage(), DesktopAccountMenu(), MobileMenu(), UserAvatar(), useLogout() (+6 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.11
@@ -161,8 +160,8 @@ Cohesion: 0.09
 Nodes (22): 1. Conventions, 2. Mapping SQL → API, 3. Enums (valeurs figées), 4.1 `DocumentListItem`, 4.2 `DocumentDetail`, 4.3 `DocumentSearchParams`, 4.4 Arbre académique, 4.5 Modération (+14 more)
 
 ### Community 9 - "use-documents-search.ts"
-Cohesion: 0.19
-Nodes (22): DocumentSection(), DocumentsSearchState, FILTER_KEYS, niveauxOf(), parseDocumentsSearchState(), sortNiveaux(), sortSemestres(), useDocumentsSearch() (+14 more)
+Cohesion: 0.21
+Nodes (20): DocumentsSearchState, FILTER_KEYS, niveauxOf(), parseDocumentsSearchState(), sortNiveaux(), sortSemestres(), useDocumentsSearch(), useUeDocuments() (+12 more)
 
 ### Community 10 - "web/package.json"
 Cohesion: 0.04
@@ -180,20 +179,20 @@ Nodes (19): 📐 Architecture frontend (`apps/web`), 🤖 Astuces de workflow IA
 Cohesion: 0.12
 Nodes (15): devDependencies, typescript, vitest, exports, typescript, vitest, main, name (+7 more)
 
-### Community 14 - "lucide-react"
-Cohesion: 0.07
-Nodes (29): RegisterSuccess(), SUGGESTIONS, FavoritesContent(), FavoritesList(), SKELETON_KEYS, metadata, PROFILE_GRID_SKELETON_KEYS, ProfileEmptyState (+21 more)
-
-### Community 15 - "document-options-sheet.tsx"
+### Community 14 - "confirm-dialog.tsx"
 Cohesion: 0.18
-Nodes (11): DocumentActionBar(), DocumentDownloadButton(), DownloadVariant, DocumentFavoriteRow(), DocumentMobileBar(), DocumentOptionsSheet(), DocumentShareButton(), ShareVariant (+3 more)
+Nodes (9): INITIAL_NOTIFICATIONS, ProfileSettings(), ConfirmDialog(), getFocusableElements(), handleKeyDown(), ConfirmDialogProps, TONE_STYLES, Toggle() (+1 more)
+
+### Community 15 - "DocumentDetail"
+Cohesion: 0.12
+Nodes (16): DocumentActionBar(), DocumentDownloadButton(), DownloadVariant, DocumentFavoriteRow(), DocumentMobileBar(), DocumentShareButton(), ShareVariant, DocumentCardAction() (+8 more)
 
 ### Community 16 - "tasks"
 Cohesion: 0.13
 Nodes (14): dependsOn, outputs, dependsOn, cache, persistent, $schema, tasks, build (+6 more)
 
 ### Community 17 - "handlers.ts"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (35): request(), ApiError, getUeContext(), listMockAudit(), updateMockAdminUser(), createMockDocument(), deleteMockDocument(), listMockFavoriteDocuments() (+27 more)
 
 ### Community 18 - "compilerOptions"
@@ -217,52 +216,52 @@ Cohesion: 0.17
 Nodes (11): compilerOptions, esModuleInterop, lib, module, moduleResolution, outDir, rootDir, skipLibCheck (+3 more)
 
 ### Community 23 - "container.tsx"
-Cohesion: 0.21
-Nodes (8): ContributeSection(), FAQ_ITEMS, FaqSection(), Hero(), HomeContent(), AccordionItem, Container(), SectionHeading()
+Cohesion: 0.12
+Nodes (18): ContributeSection(), FAQ_ITEMS, FaqSection(), Hero(), HomeContent(), DocumentsContent(), EmptyResults(), metadata (+10 more)
 
-### Community 24 - "useAcademicTree"
-Cohesion: 0.15
-Nodes (14): CategoriesContent(), CATEGORY_TYPE_LABELS, CATEGORY_TYPE_OPTIONS, SKELETON_KEYS, metadata, EditDocumentPanel(), CategoryCard(), CategoryCardSkeleton() (+6 more)
+### Community 24 - "categories-content.tsx"
+Cohesion: 0.19
+Nodes (9): CategoriesContent(), CATEGORY_TYPE_LABELS, CATEGORY_TYPE_OPTIONS, SKELETON_KEYS, metadata, CategoryCard(), CategoryCardSkeleton(), ICONS (+1 more)
 
 ### Community 25 - "devDependencies"
 Cohesion: 0.22
 Nodes (9): devDependencies, supertest, tsx, @types/cors, @types/express, @types/node, @types/supertest, typescript (+1 more)
 
 ### Community 26 - "routes/documents.ts"
-Cohesion: 0.31
-Nodes (8): getReaction(), getState(), reactions, ReactionState, setReaction(), DocumentReaction, VoteDocument, VOTES_DOCUMENT
+Cohesion: 0.36
+Nodes (7): getReaction(), getState(), reactions, ReactionState, setReaction(), DocumentReaction, VOTES_DOCUMENT
 
 ### Community 27 - "mocks/reports.ts"
-Cohesion: 0.12
-Nodes (33): resetMockAdminState(), getMockDocument(), MOCK_DOCUMENTS, resetMockDocuments(), resetMockReactions(), setMockDocumentStatus(), ACTIONS, applyMockModerationAction() (+25 more)
-
-### Community 28 - "public-profile-content.tsx"
 Cohesion: 0.13
-Nodes (14): DocumentsQuery, ProfileStats(), ProfileStatsProps, PublicProfileContent(), PublicProfileView(), PublicProfileDocuments(), PublicProfileRoute(), metadata (+6 more)
+Nodes (31): resetMockAdminState(), getMockDocument(), resetMockDocuments(), resetMockReactions(), setMockDocumentStatus(), ACTIONS, applyMockModerationAction(), at() (+23 more)
+
+### Community 28 - "user.ts"
+Cohesion: 0.29
+Nodes (11): AdminSearchResults(), useAdminUsers(), CATEGORIE_CONTRIBUTION_OPTIONS, getFullRoleLabel(), ROLE_OPTIONS, STATUT_UTILISATEUR_LABELS, STATUT_UTILISATEUR_OPTIONS, STATUT_UTILISATEUR_TEXT_TONES (+3 more)
 
 ### Community 29 - "uldocs"
 Cohesion: 0.25
 Nodes (7): Adding a new type, AI/LLM Guidelines, Commands, Getting started, Shared types, Structure, uldocs
 
-### Community 30 - "admin-academic-tree.ts"
-Cohesion: 0.15
-Nodes (30): AcademicDocBadge(), AcademicNodeActions(), AcademicNodeCard(), AdminSearchResults(), AdminTreeDesktop(), AdminTreeMobile(), AdminTreeRow(), CHECKBOX_CENTER_LEFT (+22 more)
+### Community 30 - "admin-tree-content.tsx"
+Cohesion: 0.05
+Nodes (89): AcademicDocBadge(), AcademicNodeActions(), AcademicNodeCard(), AdminFloatingControls(), AdminSearchResults(), AdminTreeContent(), SKELETON_KEYS, AdminTreeDesktop() (+81 more)
 
 ### Community 31 - "Product Brief : UL Docs"
 Cohesion: 0.29
 Nodes (6): 🚫 Ce que nous ne sommes PAS (Non-objectifs), 🎯 La Vision, 🔄 Le Parcours Utilisateur (Le Flow Idéal), 💡 Les Principes Directeurs (UX & Produit), 👥 Les Utilisateurs Cibles, Product Brief : UL Docs
 
-### Community 32 - "withNextPath"
-Cohesion: 0.22
-Nodes (8): LoginForm(), RegisterForm(), ModerationAccess(), ProfileLocked(), toggle(), AUTH_PATHS, getSafeNextPath(), withNextPath()
+### Community 32 - "skeleton.tsx"
+Cohesion: 0.18
+Nodes (7): AdminDashboardSkeleton(), AdminUsersSkeleton(), SIMILAR_SKELETON_KEYS, NewDocumentFlow(), NewDocumentForm(), metadata, Skeleton()
 
 ### Community 33 - "scripts"
 Cohesion: 0.33
 Nodes (6): scripts, build, dev, start, test, test:watch
 
-### Community 34 - "skeleton.tsx"
-Cohesion: 0.27
-Nodes (3): metadata, PROFILE_STAT_SKELETON_KEYS, Skeleton()
+### Community 34 - "report-detail-content.tsx"
+Cohesion: 0.26
+Nodes (11): ModerationDecisionForm(), ReportDecisionSummary(), ReportDetail(), ReportDetailError(), useReport(), getReport(), ModerationContext, moderationDashboardHref() (+3 more)
 
 ### Community 35 - "copy-pdf-worker.mjs"
 Cohesion: 0.33
@@ -284,165 +283,169 @@ Nodes (4): Backend (`apps/api`), Dépendances autorisées du projet, Frontend (`
 Cohesion: 0.50
 Nodes (4): dependencies, cors, express, shared
 
-### Community 40 - "auth-schemas.ts"
-Cohesion: 0.27
-Nodes (8): emailSchema, ForgotPasswordFormValues, forgotPasswordSchema, LoginFormValues, loginSchema, passwordSchema, RegisterFormValues, registerSchema
+### Community 40 - "admin-shell.tsx"
+Cohesion: 0.24
+Nodes (7): AdminHeader(), AdminShell(), AdminSidebar(), instant, ADMIN_NAV_ITEMS, AdminNavItem, isAdminNavItemActive()
 
-### Community 43 - "api.ts"
-Cohesion: 0.11
-Nodes (41): bulkDeleteAdminFacultes(), createAdminFaculte(), createAdminFiliere(), createAdminNiveau(), createAdminSemestre(), createAdminUe(), deleteAdminFaculte(), deleteAdminFiliere() (+33 more)
+### Community 42 - "next"
+Cohesion: 0.13
+Nodes (12): AdminAccess(), ForgotPasswordScreen(), LoginForm(), LoginScreen(), ModerationAccess(), ProfileLocked(), useNextPath(), AUTH_PATHS (+4 more)
+
+### Community 43 - "OnboardingFlow"
+Cohesion: 0.40
+Nodes (3): OnboardingFlow(), handleContinue(), handleFinish()
 
 ### Community 44 - "Backlog MVP — ce qu'il reste à faire"
 Cohesion: 0.06
 Nodes (35): Administration, Authentification, Authentification et compte, Backlog MVP — ce qu'il reste à faire, Communauté, Communauté, Contenu et UX, Contenu éditorial (+27 more)
 
-### Community 48 - "forgot-password-screen.tsx"
-Cohesion: 0.34
-Nodes (8): AuthLink(), FloatingInput, FloatingInputProps, PasswordInput, PasswordInputProps, AuthMode, RegisterStage, react-hook-form
+### Community 48 - "register-screen.tsx"
+Cohesion: 0.13
+Nodes (23): AuthLink(), Step, STEP_CONTENT, STEPS, RegisterForm(), EMPTY_DRAFT, FloatingInput, FloatingInputProps (+15 more)
 
-### Community 49 - "src/index.ts"
-Cohesion: 0.05
-Nodes (79): ModerationDashboard(), EditProfileForm(), UpdateAdminUserVariables, useAdminUserUpdate(), ReactionVariables, useDocumentReaction(), DownloadVariables, saveFile() (+71 more)
+### Community 49 - "DocumentReportDialog"
+Cohesion: 0.47
+Nodes (5): DocumentReportDialog(), getFocusableElements(), handleKeyDown(), useReportDocument(), reportDocument()
 
-### Community 50 - "mocks/users.ts"
-Cohesion: 0.12
-Nodes (14): analyses, anglais, CURRENT_USER, droitPrive, economie, genieLogiciel, getMockSessionUser(), informatique (+6 more)
-
-### Community 51 - "ForgotPasswordScreen"
-Cohesion: 0.33
-Nodes (3): ForgotPasswordScreen(), useForgotPassword(), forgotPassword()
+### Community 50 - "cn"
+Cohesion: 0.07
+Nodes (27): PageThumbnail(), PageThumbnailRail(), PageThumbnailRailSkeleton(), THUMBNAIL_SKELETON_KEYS, PageStepper(), commit(), PdfToolbar(), PAGE_WIDTH_CLASS (+19 more)
 
 ### Community 57 - "mocks/admin.ts"
-Cohesion: 0.11
-Nodes (25): AUDIT_ENTRIES, AUDIT_NOW, buildAdminUserList(), buildEvolution(), buildPointDates(), buildSeries(), countNewDocuments(), countNewUsers() (+17 more)
+Cohesion: 0.12
+Nodes (24): AUDIT_ENTRIES, AUDIT_NOW, buildAdminUserList(), buildEvolution(), buildPointDates(), buildSeries(), countNewDocuments(), countNewUsers() (+16 more)
 
-### Community 60 - "lib/profile.ts"
-Cohesion: 0.16
-Nodes (12): ProfileSettings(), ProfileTabs(), TabLink(), MyDocumentsPage(), ProfileSettingsPage(), buildPublicProfileBadges(), filterProfileDocuments(), formatProfileAcademic() (+4 more)
+### Community 61 - "src/index.ts"
+Cohesion: 0.06
+Nodes (61): metadata, satoshi, EditProfileForm(), Providers(), useAdminDocuments(), UpdateAdminUserVariables, DownloadVariables, saveFile() (+53 more)
 
 ### Community 62 - "use-new-document-flow.ts"
 Cohesion: 0.05
-Nodes (49): ClassificationStep(), ConfirmCancelDialog(), NewDocumentForm(), UploadStep(), getUploadErrorMessage(), UploadDocumentsVariables, UploadMetadata, useCreateDocuments() (+41 more)
+Nodes (49): ClassificationStep(), ConfirmCancelDialog(), SuccessStep(), UploadStep(), getUploadErrorMessage(), UploadDocumentsVariables, UploadMetadata, useCreateDocuments() (+41 more)
 
 ### Community 63 - "format.ts"
 Cohesion: 0.09
-Nodes (35): AdminDashboard(), AdminDashboardSkeleton(), AdminEvolutionChart(), AdminRecentActivity(), AdminStatCard(), DETAIL_TONES, ICON_TONES, StatTone (+27 more)
+Nodes (36): AdminDashboard(), AdminEvolutionChart(), AdminRecentActivity(), AdminStatCard(), DETAIL_TONES, ICON_TONES, StatTone, useAdminAudit() (+28 more)
 
-### Community 64 - "pdf-viewer.tsx"
-Cohesion: 0.06
-Nodes (36): DocumentPreview(), PdfViewer, VIEWER_THUMBNAIL_SKELETON_KEYS, DocumentReaction(), vote(), ReactionVariant, VOTES, DocumentTop() (+28 more)
+### Community 64 - "document-detail-page.tsx"
+Cohesion: 0.09
+Nodes (17): DocumentDetailPage(), DocumentDetailSkeleton(), DocumentOptionsSheet(), DocumentPreview(), PdfViewer, VIEWER_THUMBNAIL_SKELETON_KEYS, EditDocumentContent(), EditDocumentSkeleton() (+9 more)
 
-### Community 66 - "edit-profile-content.tsx"
-Cohesion: 0.13
-Nodes (15): EditDocumentForm(), EditProfileContent(), EditProfilePanel(), metadata, AcademicSelection, AcademicSelectOption, DocumentAcademicSelection, getAcademicCascadeOptions() (+7 more)
+### Community 65 - "api/reports.ts"
+Cohesion: 0.27
+Nodes (9): ModerationDecisionInput, useModerationDecision(), useModerationForm(), applyModerationAction(), rejectReport(), ModerationDecisionFormOutput, ModerationDecisionFormValues, ModerationActionPayload (+1 more)
+
+### Community 66 - "edit-document-content.tsx"
+Cohesion: 0.10
+Nodes (22): EditDocumentForm(), EditDocumentPanel(), EditProfileContent(), EditProfilePanel(), metadata, useAcademicTree(), AcademicSelection, AcademicSelectOption (+14 more)
+
+### Community 67 - "mocks/users.ts"
+Cohesion: 0.12
+Nodes (14): mockAcademic, analyses, anglais, droitPrive, economie, genieLogiciel, getMockSessionUser(), informatique (+6 more)
 
 ### Community 69 - "academic-content.test.ts"
-Cohesion: 0.33
-Nodes (8): FACULTE_DESCRIPTIONS, FALLBACK_DESCRIPTION, FILIERE_DESCRIPTIONS, getFaculteDescription(), getFiliereDescription(), UE_DESCRIPTIONS, filieres, ues
-
-### Community 71 - "edit-document-content.tsx"
-Cohesion: 0.21
-Nodes (7): EditDocumentSkeleton(), EditDocumentPageProps, DOCUMENT_DESCRIPTION_MAX_LENGTH, DOCUMENT_TITLE_MAX_LENGTH, documentEditSchema, DocumentEditValues, toDocumentUpdatePayload()
+Cohesion: 0.31
+Nodes (9): FACULTE_DESCRIPTIONS, FALLBACK_DESCRIPTION, FILIERE_DESCRIPTIONS, getFaculteDescription(), getFiliereDescription(), getUeDescription(), UE_DESCRIPTIONS, filieres (+1 more)
 
 ### Community 72 - "admin/moderation/[id]/page.tsx"
 Cohesion: 0.19
 Nodes (6): AdminModerationReportPageProps, metadata, ReportDetailContent(), ReportDetailSkeleton(), metadata, ModerationReportPageProps
 
-### Community 73 - "profile-content.tsx"
-Cohesion: 0.19
-Nodes (12): BADGE_ICONS, ProfileBadges(), ProfileDetails(), ProfileHeader(), ProfileHeaderProps, ProfileHeaderUser, useProfileSummary(), PROFILE_BADGES (+4 more)
+### Community 73 - "lib/profile.ts"
+Cohesion: 0.10
+Nodes (28): BADGE_ICONS, ProfileBadges(), ProfileContent(), ProfileDetails(), ProfileHeader(), ProfileHeaderProps, ProfileHeaderUser, ProfileTabContent() (+20 more)
 
 ### Community 75 - "ue-documents-content.tsx"
-Cohesion: 0.12
-Nodes (17): DocumentsContent(), EmptyResults(), UeDocumentsContent(), UeDocumentsSkeleton(), UeDocumentsEmpty(), UeFilters(), MatierePageProps, metadata (+9 more)
+Cohesion: 0.15
+Nodes (12): UeDocumentsContent(), UeDocumentsSkeleton(), UeFilters(), MatierePageProps, metadata, DocumentResults(), DocumentResultsSkeleton(), getPageItems() (+4 more)
 
 ### Community 76 - "moderation-content.tsx"
-Cohesion: 0.23
-Nodes (5): metadata, ModerationContent(), ModerationCardsSkeleton(), ModerationPageSkeleton(), metadata
+Cohesion: 0.17
+Nodes (10): metadata, ModerationContent(), ModerationDashboard(), ModerationCardsSkeleton(), ModerationPageSkeleton(), metadata, useOpenReportsCount(), useReports() (+2 more)
 
 ### Community 77 - "filiere-detail-content.tsx"
-Cohesion: 0.15
-Nodes (15): CategoryDetailContent(), CategoryDetailSkeleton(), SKELETON_KEYS, CategoryPageProps, metadata, SKELETON_KEYS, AcademicNotFound(), ErrorPanel() (+7 more)
+Cohesion: 0.11
+Nodes (18): CategoryDetailContent(), CategoryDetailSkeleton(), SKELETON_KEYS, CategoryPageProps, metadata, FiliereDetailSkeleton(), SKELETON_KEYS, FilierePageProps (+10 more)
+
+### Community 78 - "button.tsx"
+Cohesion: 0.07
+Nodes (29): RegisterSuccess(), CharterContent(), COMMITMENTS, SANCTIONS, metadata, SUGGESTIONS, FavoritesContent(), FavoritesList() (+21 more)
 
 ### Community 79 - "RegisterScreen"
-Cohesion: 0.21
+Cohesion: 0.18
 Nodes (3): AuthModal(), RegisterScreen(), useAppShellInert()
 
 ### Community 80 - "academic-navigation.ts"
-Cohesion: 0.12
-Nodes (20): FiliereDetailContent(), FiliereDetailSkeleton(), FilierePageProps, metadata, useFiliereFilters(), AcademicFiliere, AcademicNiveau, AcademicSemestre (+12 more)
+Cohesion: 0.19
+Nodes (16): FiliereDetailContent(), useFiliereFilters(), AcademicFiliere, AcademicNiveau, AcademicSemestre, FiliereContext, findFiliere(), listFiliereSemestres() (+8 more)
 
-### Community 81 - "academic-labels.ts"
-Cohesion: 0.13
-Nodes (20): EntityDialog(), CATEGORIE_FACULTE_LABELS, CATEGORIE_FACULTE_OPTIONS, NIVEAU_LABELS, NIVEAU_OPTIONS, NODE_KIND_ADD_LABELS, NODE_KIND_EDIT_LABELS, NODE_KIND_LABELS (+12 more)
+### Community 81 - "entity-dialog.tsx"
+Cohesion: 0.11
+Nodes (24): EntityDialog(), dismiss(), SearchFilters(), FiliereFilters(), Modal(), requestClose(), CATEGORIE_FACULTE_LABELS, CATEGORIE_FACULTE_OPTIONS (+16 more)
+
+### Community 82 - "profile-skeleton.tsx"
+Cohesion: 0.19
+Nodes (7): PROFILE_STAT_SKELETON_KEYS, ProfileSkeleton(), PublicProfileRoute(), metadata, PublicProfilePageProps, metadata, ProfilePageProps
 
 ### Community 84 - "recherche/page.tsx"
 Cohesion: 0.38
 Nodes (3): AdminSearchContent(), AdminSearchSkeleton(), metadata
 
-### Community 85 - "mocks/academic.ts"
-Cohesion: 0.10
-Nodes (22): AcademicIndex, AcademicState, buildAcademicData(), createSemestres(), indexFacultes(), mockAcademic, MockFiliere, MockNiveau (+14 more)
+### Community 85 - "api.ts"
+Cohesion: 0.06
+Nodes (53): AcademicIndex, AcademicState, buildAcademicData(), createSemestres(), indexFacultes(), MockFiliere, MockNiveau, MockSemestre (+45 more)
 
-### Community 87 - "next"
-Cohesion: 0.17
-Nodes (7): metadata, satoshi, NewDocumentFlow(), metadata, Providers(), nextConfig, next
-
-### Community 88 - "routes.ts"
-Cohesion: 0.08
-Nodes (33): AdminAccountMenu(), AdminHeaderSearch(), AdminMobileMenu(), AdminNotifications(), AdminSidebar(), CharterContent(), COMMITMENTS, SANCTIONS (+25 more)
+### Community 88 - "lucide-react"
+Cohesion: 0.16
+Nodes (12): AdminHeaderSearch(), AdminNotifications(), Footer(), Header(), HeaderSearch(), PRESERVED_KEYS, SearchBar(), SearchBarProps (+4 more)
 
 ### Community 89 - "admin-page-guard.tsx"
-Cohesion: 0.13
-Nodes (9): metadata, SKELETON_KEYS, metadata, metadata, metadata, AdminAccess(), AdminPageGuard(), AdminPlaceholder() (+1 more)
+Cohesion: 0.12
+Nodes (9): metadata, SKELETON_KEYS, metadata, metadata, metadata, metadata, AdminPageGuard(), AdminPlaceholder() (+1 more)
 
-### Community 90 - "profil/page.tsx"
-Cohesion: 0.28
-Nodes (6): ProfileContent(), ProfileSkeleton(), ProfileTabContent(), metadata, ProfilePageProps, parseProfileTab()
+### Community 91 - "profile-document-grid.tsx"
+Cohesion: 0.17
+Nodes (7): DocumentsQuery, PROFILE_GRID_SKELETON_KEYS, ProfileDocumentGrid(), ProfileEmptyState, useProfileDocumentBulkAction(), filterProfileDocuments(), normalizeProfileSearch()
 
-### Community 92 - "AuthSelect"
-Cohesion: 0.39
-Nodes (7): AuthSelect(), handleKeyDown(), openList(), selectActiveOption(), selectOption(), updatePlacement(), getShouldOpenUp()
+### Community 92 - "auth-select.tsx"
+Cohesion: 0.27
+Nodes (9): AuthSelect(), handleKeyDown(), openList(), selectActiveOption(), selectOption(), updatePlacement(), AuthSelectOption, AuthSelectProps (+1 more)
 
 ### Community 93 - "document-card.tsx"
-Cohesion: 0.12
-Nodes (19): SIMILAR_SKELETON_KEYS, SimilarDocumentCard(), SimilarDocuments(), CardVariant, DocumentCardProps, GridContent(), RatingMeta(), DocumentStatusBadge() (+11 more)
+Cohesion: 0.09
+Nodes (25): SIMILAR_SKELETON_KEYS, SimilarDocumentCard(), SimilarDocuments(), ReportDetailView(), ProfileStats(), ProfileStatsProps, CardVariant, DocumentCardProps (+17 more)
 
-### Community 94 - "filiere-filters.tsx"
-Cohesion: 0.70
-Nodes (4): SearchFilters(), FiliereFilters(), formatNiveau(), formatSemestre()
+### Community 95 - "react"
+Cohesion: 0.14
+Nodes (17): SearchFiltersProps, SheetOptions, UeTypeChips(), FilterButton(), FilterField(), FilterSheet(), ResetFiltersButton(), SearchInput() (+9 more)
 
-### Community 95 - "cn"
-Cohesion: 0.07
-Nodes (44): AdminFloatingControls(), AuthDialog(), getFocusableElements(), handleKeyDown(), AuthDialogProps, AuthMobileTopBar(), Step, STEP_CONTENT (+36 more)
+### Community 96 - "auth-dialog.tsx"
+Cohesion: 0.38
+Nodes (5): AuthDialog(), getFocusableElements(), handleKeyDown(), AuthDialogProps, AuthMobileTopBar()
 
-### Community 96 - "OnboardingFlow"
-Cohesion: 0.40
-Nodes (3): OnboardingFlow(), handleContinue(), handleFinish()
-
-### Community 103 - "document-detail-skeleton.tsx"
-Cohesion: 0.33
-Nodes (3): DocumentDetailSkeleton(), SIMILAR_SKELETON_KEYS, DocumentPageProps
+### Community 97 - "document-detail.ts"
+Cohesion: 0.17
+Nodes (19): DocumentReaction(), vote(), ReactionVariant, VOTES, DocumentTop(), ReactionVariables, useDocumentReaction(), setDocumentReaction() (+11 more)
 
 ## Knowledge Gaps
 - **479 isolated node(s):** `name`, `private`, `type`, `dev`, `build` (+474 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 633 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `cn` to `admin-tree-content.tsx`, `report-detail-content.tsx`, `admin-users-content.tsx`, `document-detail-page.tsx`, `use-documents-search.ts`, `web/package.json`, `lucide-react`, `document-options-sheet.tsx`, `container.tsx`, `useAcademicTree`, `public-profile-content.tsx`, `admin-academic-tree.ts`, `skeleton.tsx`, `login-screen.tsx`, `forgot-password-screen.tsx`, `src/index.ts`, `use-new-document-flow.ts`, `format.ts`, `pdf-viewer.tsx`, `edit-document-content.tsx`, `admin/moderation/[id]/page.tsx`, `ue-documents-content.tsx`, `moderation-content.tsx`, `filiere-detail-content.tsx`, `RegisterScreen`, `academic-navigation.ts`, `recherche/page.tsx`, `next`, `routes.ts`, `admin-page-guard.tsx`, `profil/page.tsx`, `document-detail-skeleton.tsx`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
-- **Why does `cn()` connect `cn` to `admin-tree-content.tsx`, `report-detail-content.tsx`, `admin-users-content.tsx`, `document-detail-page.tsx`, `lucide-react`, `document-options-sheet.tsx`, `container.tsx`, `useAcademicTree`, `admin-academic-tree.ts`, `skeleton.tsx`, `forgot-password-screen.tsx`, `lib/profile.ts`, `use-new-document-flow.ts`, `format.ts`, `pdf-viewer.tsx`, `edit-profile-content.tsx`, `edit-document-content.tsx`, `ue-documents-content.tsx`, `filiere-detail-content.tsx`, `routes.ts`, `AuthSelect`, `document-card.tsx`, `OnboardingFlow`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
-- **Why does `next` connect `next` to `report-detail-content.tsx`, `admin-users-content.tsx`, `use-documents-search.ts`, `web/package.json`, `lucide-react`, `useAcademicTree`, `public-profile-content.tsx`, `admin-academic-tree.ts`, `withNextPath`, `skeleton.tsx`, `login-screen.tsx`, `forgot-password-screen.tsx`, `lib/profile.ts`, `format.ts`, `pdf-viewer.tsx`, `edit-profile-content.tsx`, `admin/moderation/[id]/page.tsx`, `ue-documents-content.tsx`, `moderation-content.tsx`, `filiere-detail-content.tsx`, `academic-navigation.ts`, `recherche/page.tsx`, `routes.ts`, `admin-page-guard.tsx`, `profil/page.tsx`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `moderation.ts`, `lib/reports.ts`, `admin-users-content.tsx`, `useSession`, `use-documents-search.ts`, `web/package.json`, `confirm-dialog.tsx`, `DocumentDetail`, `container.tsx`, `categories-content.tsx`, `admin-tree-content.tsx`, `skeleton.tsx`, `admin-shell.tsx`, `next`, `register-screen.tsx`, `cn`, `src/index.ts`, `use-new-document-flow.ts`, `format.ts`, `document-detail-page.tsx`, `edit-document-content.tsx`, `admin/moderation/[id]/page.tsx`, `lib/profile.ts`, `ue-documents-content.tsx`, `moderation-content.tsx`, `filiere-detail-content.tsx`, `button.tsx`, `RegisterScreen`, `academic-navigation.ts`, `entity-dialog.tsx`, `profile-skeleton.tsx`, `recherche/page.tsx`, `lucide-react`, `admin-page-guard.tsx`, `profile-document-grid.tsx`, `auth-select.tsx`, `auth-dialog.tsx`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `moderation.ts`, `lib/reports.ts`, `useSession`, `confirm-dialog.tsx`, `DocumentDetail`, `container.tsx`, `categories-content.tsx`, `admin-tree-content.tsx`, `skeleton.tsx`, `admin-shell.tsx`, `OnboardingFlow`, `register-screen.tsx`, `DocumentReportDialog`, `use-new-document-flow.ts`, `format.ts`, `edit-document-content.tsx`, `lib/profile.ts`, `ue-documents-content.tsx`, `filiere-detail-content.tsx`, `button.tsx`, `entity-dialog.tsx`, `lucide-react`, `auth-select.tsx`, `document-card.tsx`, `react`, `auth-dialog.tsx`, `document-detail.ts`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `lucide-react` connect `lucide-react` to `lib/reports.ts`, `admin-users-content.tsx`, `useSession`, `web/package.json`, `confirm-dialog.tsx`, `DocumentDetail`, `container.tsx`, `categories-content.tsx`, `user.ts`, `admin-tree-content.tsx`, `admin-shell.tsx`, `next`, `register-screen.tsx`, `cn`, `use-new-document-flow.ts`, `format.ts`, `document-detail-page.tsx`, `edit-document-content.tsx`, `lib/profile.ts`, `ue-documents-content.tsx`, `moderation-content.tsx`, `filiere-detail-content.tsx`, `button.tsx`, `admin-page-guard.tsx`, `profile-document-grid.tsx`, `auth-select.tsx`, `document-card.tsx`, `react`, `auth-dialog.tsx`, `document-detail.ts`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **What connects `name`, `private`, `type` to the rest of the system?**
   _479 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `admin-tree-content.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11596638655462185 - nodes in this community are weakly interconnected._
-- **Should `report-detail-content.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07894736842105263 - nodes in this community are weakly interconnected._
+- **Should `mocks/admin-academic.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.14705882352941177 - nodes in this community are weakly interconnected._
 - **Should `mocks/documents.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11822660098522167 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10887096774193548 - nodes in this community are weakly interconnected._
+- **Should `admin-users-content.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.13227513227513227 - nodes in this community are weakly interconnected._
