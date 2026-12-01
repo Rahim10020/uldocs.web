@@ -1,4 +1,6 @@
 import {
+	type AdminFaculteBulkDeletePayload,
+	type AdminFaculteBulkDeleteResult,
 	type AdminFaculteCreatePayload,
 	type AdminFaculteNode,
 	type AdminFaculteTree,
@@ -365,6 +367,26 @@ function assertFaculteNameAvailable(name: string, exceptId?: number): void {
 	}
 }
 
+function assertFaculteDeletable(faculte: FaculteTree): void {
+	if (faculte.filieres.length > 0) {
+		conflictError(
+			`La structure « ${faculte.nom} » contient des filières. Supprime-les d'abord.`,
+		);
+	}
+
+	if (countUsersByFaculte(faculte.id) > 0) {
+		conflictError(
+			`Des utilisateurs sont rattachés à la structure « ${faculte.nom} ».`,
+		);
+	}
+
+	if (MOCK_DOCUMENTS.some((document) => document.faculte.id === faculte.id)) {
+		conflictError(
+			`Des documents sont rattachés à la structure « ${faculte.nom} ».`,
+		);
+	}
+}
+
 /** GET /admin/academic/tree */
 export function getMockAdminAcademicTree(): AdminFaculteTree {
 	return mockAcademic.facultes.map(toAdminFaculte);
@@ -440,22 +462,50 @@ export function deleteMockAdminFaculte(id: number): void {
 		notFoundError("Structure introuvable.");
 	}
 
-	if (faculte.filieres.length > 0) {
-		conflictError(
-			"Cette structure contient des filières. Supprime-les d'abord.",
-		);
-	}
-
-	if (countUsersByFaculte(id) > 0) {
-		conflictError("Des utilisateurs sont rattachés à cette structure.");
-	}
-
-	if (MOCK_DOCUMENTS.some((document) => document.faculte.id === id)) {
-		conflictError("Des documents sont rattachés à cette structure.");
-	}
+	assertFaculteDeletable(faculte);
 
 	mockAcademic.facultes.splice(mockAcademic.facultes.indexOf(faculte), 1);
 	refreshMockAcademic();
+}
+
+/** POST /admin/academic/facultes/bulk-delete — valide tout avant toute suppression. */
+export function bulkDeleteMockAdminFacultes(
+	payload: AdminFaculteBulkDeletePayload,
+): AdminFaculteBulkDeleteResult {
+	if (
+		!Array.isArray(payload.ids) ||
+		payload.ids.length === 0 ||
+		payload.ids.some((id) => !Number.isInteger(id) || id <= 0)
+	) {
+		validationError("Sélectionne au moins une structure valide.");
+	}
+
+	const uniqueIds = [...new Set(payload.ids)];
+	if (uniqueIds.length !== payload.ids.length) {
+		validationError("La sélection contient une structure en double.");
+	}
+
+	const structures = uniqueIds.map((id) => {
+		const faculte = findFaculte(id);
+		if (!faculte) {
+			notFoundError(`La structure ${id} n’existe pas.`);
+		}
+		return faculte;
+	});
+
+	// Phase de prévalidation : aucune mutation n'a lieu avant la validation de tous.
+	for (const faculte of structures) {
+		assertFaculteDeletable(faculte);
+	}
+
+	const selectedIds = new Set(uniqueIds);
+	const remaining = mockAcademic.facultes.filter(
+		(faculte) => !selectedIds.has(faculte.id),
+	);
+	mockAcademic.facultes.splice(0, mockAcademic.facultes.length, ...remaining);
+	refreshMockAcademic();
+
+	return { deletedIds: uniqueIds };
 }
 
 /** POST /admin/academic/facultes/:id/filieres */

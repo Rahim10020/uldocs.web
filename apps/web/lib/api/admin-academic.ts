@@ -1,4 +1,6 @@
 import type {
+	AdminFaculteBulkDeletePayload,
+	AdminFaculteBulkDeleteResult,
 	AdminFaculteCreatePayload,
 	AdminFaculteNode,
 	AdminFaculteTree,
@@ -53,6 +55,19 @@ export function deleteAdminFaculte(id: number): Promise<void> {
 	return apiFetch<void>(`${endpoints.admin.academic.facultes}/${id}`, {
 		method: "DELETE",
 	});
+}
+
+/** POST /admin/academic/facultes/bulk-delete — suppression atomique. */
+export function bulkDeleteAdminFacultes(
+	payload: AdminFaculteBulkDeletePayload,
+): Promise<AdminFaculteBulkDeleteResult> {
+	return apiFetch<AdminFaculteBulkDeleteResult>(
+		endpoints.admin.academic.bulkDeleteFacultes,
+		{
+			method: "POST",
+			body: JSON.stringify(payload),
+		},
+	);
 }
 
 /** POST /admin/academic/facultes/:id/filieres */

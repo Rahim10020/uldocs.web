@@ -37,14 +37,13 @@ export function AdminTreeToolbar({
 				className="min-w-0 flex-1"
 			/>
 
-			<div className="hidden shrink-0 md:block">
+			<div className="hidden w-36 shrink-0 md:block">
 				<SearchSelect
 					label="Filtrer par type de structure"
-					allLabel="Toutes les structures"
+					allLabel="Facultés"
 					value={category}
 					options={CATEGORIE_FACULTE_OPTIONS}
 					onChange={(value) => onCategoryChange(value as CategorieFaculte | "")}
-					trigger="icon"
 				/>
 			</div>
 

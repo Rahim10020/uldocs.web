@@ -55,7 +55,7 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 **Notes** :
 
 - Le contrat prévoit déjà `GET /admin/stats`, `GET /admin/users`, `PATCH /admin/users/:id` et `GET /admin/documents`.
-- Le contrat et les clients frontend des endpoints `/admin/academic/*` sont définis ; l'implémentation serveur reste à faire dans `apps/api`.
+- Le contrat et les clients frontend des endpoints `/admin/academic/*` sont définis ; l'implémentation serveur reste à faire dans `apps/api`, notamment la suppression groupée atomique de structures.
 - L'écran d'arborescence et les mocks couvrent les cinq niveaux avec création, édition, suppression bloquée si des références subsistent, compteurs, recherche globale et filtre par catégorie.
 - Restent à valider/compléter sur cet écran : validation navigateur et tests d'interaction. Les contrôles d'expansion desktop et le drill-down mobile sont implémentés.
 - Le payload de `PATCH /admin/users/:id` n'est pas défini.

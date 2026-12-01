@@ -8,30 +8,23 @@ import {
 	type NodeKind,
 	nodeKey,
 } from "@/lib/admin-academic-tree";
-import { AdminFloatingControls } from "./admin-floating-controls";
 import { AdminTreeRow } from "./admin-tree-row";
 
 /** Arbre desktop : lignes reliées, cases à cocher et contrôles sticky. */
 export function AdminTreeDesktop({
 	tree,
 	expanded,
-	allExpanded,
 	onToggle,
-	onToggleAll,
 	onEdit,
 	onDelete,
 	onAdd,
-	onAddRoot,
 }: {
 	tree: AdminFaculteNode[];
 	expanded: Set<string>;
-	allExpanded: boolean;
 	onToggle: (key: string) => void;
-	onToggleAll: () => void;
 	onEdit: (node: AcademicNode) => void;
 	onDelete: (node: AcademicNode) => void;
 	onAdd: (kind: NodeKind, parent?: number) => void;
-	onAddRoot: () => void;
 }) {
 	const rows = useMemo(
 		() => buildVisibleRows(tree, expanded),
@@ -51,13 +44,6 @@ export function AdminTreeDesktop({
 						onAdd={onAdd}
 					/>
 				))}
-
-				<AdminFloatingControls
-					allExpanded={allExpanded}
-					onAdd={onAddRoot}
-					onToggleAll={onToggleAll}
-					className="mt-4"
-				/>
 			</div>
 		</div>
 	);

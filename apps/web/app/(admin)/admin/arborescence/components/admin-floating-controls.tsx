@@ -1,76 +1,80 @@
 "use client";
 
-import { ChevronDown, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Contrôles flottants sticky : ajout racine et tout déplier / replier. */
+/** Menu desktop fixe : ajout racine et sélection/suppression groupée. */
 export function AdminFloatingControls({
-	allExpanded,
+	selected,
+	canDelete,
+	canSelect,
 	onAdd,
-	onToggleAll,
-	className,
+	onToggleSelection,
+	onDeleteSelected,
 }: {
-	allExpanded: boolean;
+	selected: boolean;
+	canDelete: boolean;
+	canSelect: boolean;
 	onAdd: () => void;
-	onToggleAll: () => void;
-	className?: string;
+	onToggleSelection: () => void;
+	onDeleteSelected: () => void;
 }) {
-	const [scrolling, setScrolling] = useState(false);
-
-	useEffect(() => {
-		const scrollContainer = document.querySelector("main");
-		if (!scrollContainer) return;
-
-		let hideTimer = 0;
-		function handleScroll() {
-			setScrolling(true);
-			window.clearTimeout(hideTimer);
-			hideTimer = window.setTimeout(() => setScrolling(false), 700);
-		}
-
-		scrollContainer.addEventListener("scroll", handleScroll, { passive: true });
-		return () => {
-			window.clearTimeout(hideTimer);
-			scrollContainer.removeEventListener("scroll", handleScroll);
-		};
-	}, []);
-
 	return (
-		<div
-			className={cn(
-				"sticky bottom-6 z-20 ml-auto flex w-fit flex-col gap-1 transition-opacity",
-				scrolling
-					? "pointer-events-auto opacity-100"
-					: "pointer-events-none opacity-0",
-				className,
-			)}
-			aria-hidden={!scrolling}
-		>
-			<Button
-				onClick={onAdd}
-				aria-label="Ajouter une structure"
-				className="size-11 px-0"
-			>
-				<Plus aria-hidden className="size-5" />
-			</Button>
+		<div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 hidden justify-center px-4 md:flex">
+			<div className="pointer-events-auto flex items-center gap-2 border border-black bg-white p-2 shadow-md">
+				<Button onClick={onAdd} className="h-9 px-4 text-sm">
+					<Plus aria-hidden className="size-4" />
+					Ajouter une structure
+				</Button>
 
-			<button
-				type="button"
-				onClick={onToggleAll}
-				aria-label={allExpanded ? "Tout replier" : "Tout déplier"}
-				title={allExpanded ? "Tout replier" : "Tout déplier"}
-				className="flex size-11 cursor-pointer items-center justify-center rounded-sm border border-black-20 bg-white text-black shadow-sm transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-			>
-				<ChevronDown
-					aria-hidden
+				<div
 					className={cn(
-						"size-5 transition-transform",
-						allExpanded && "rotate-180",
+						"flex items-center gap-2",
+						selected && "border border-black p-1",
 					)}
-				/>
-			</button>
+				>
+					<label
+						className={cn(
+							"relative flex size-8 shrink-0 items-center justify-center",
+							canSelect ? "cursor-pointer" : "cursor-not-allowed opacity-40",
+						)}
+					>
+						<input
+							type="checkbox"
+							checked={selected}
+							disabled={!canSelect}
+							aria-label={
+								selected
+									? "Désélectionner toutes les structures affichées"
+									: "Sélectionner toutes les structures affichées"
+							}
+							onChange={onToggleSelection}
+							className="peer absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+						/>
+						<span
+							aria-hidden
+							className="pointer-events-none flex size-8 items-center justify-center border border-black bg-white text-black transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary-40"
+						>
+							{selected ? (
+								<Check aria-hidden className="size-5" strokeWidth={2.5} />
+							) : null}
+						</span>
+					</label>
+
+					{selected ? (
+						<button
+							type="button"
+							onClick={onDeleteSelected}
+							disabled={!canDelete}
+							className="flex h-8 cursor-pointer items-center gap-2 px-2 text-sm font-medium text-error transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-50"
+						>
+							<Trash2 aria-hidden className="size-4" />
+							Tout supprimer
+						</button>
+					) : null}
+				</div>
+			</div>
 		</div>
 	);
 }
