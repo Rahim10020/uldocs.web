@@ -122,8 +122,8 @@ export function AdminMobileMenu() {
                       </p>
                     </div>
                   </div>
-                  <span className="mt-3 inline-flex w-fit rounded-full bg-primary-10 px-2.5 py-1 text-xs font-semibold text-primary">
-                    Administrateur
+                  <span className="mt-3 inline-flex w-fit rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-white">
+                    Admin
                   </span>
                 </>
               ) : (
@@ -150,10 +150,8 @@ export function AdminMobileMenu() {
                     onClick={closeMenu}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-11 items-center gap-3 rounded-lg px-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
-                      active
-                        ? "bg-primary text-white"
-                        : "text-black-70 hover:bg-black-5 hover:text-black",
+                      "flex h-12 items-center gap-3 text-md font-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
+                      active ? "text-primary font-bold" : "text-black-80 ",
                     )}
                   >
                     <Icon aria-hidden className="size-5 shrink-0" />
