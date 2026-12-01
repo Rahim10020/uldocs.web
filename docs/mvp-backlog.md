@@ -41,21 +41,23 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 **Objectif** : disposer d'un espace admin complet, protégé par le rôle `admin`.
 
-- [ ] Définir / compléter le contrat d'API admin : stats, utilisateurs, documents, arborescence académique, permissions. `[API]`
-- [ ] Ajouter les types `AdminStats` et les payloads admin dans `packages/shared`. `[Shared]`
-- [ ] Ajouter les endpoints client et les mocks : `/admin/stats`, `/admin/users`, `/admin/documents`. `[Front]`
+- [~] Définir / compléter le contrat d'API admin : stats, utilisateurs, documents, arborescence académique, permissions. `[API]`
+- [x] Ajouter les types `AdminStats` et les payloads admin dans `packages/shared`. `[Shared]`
+- [~] Ajouter les endpoints client et les mocks : `/admin/stats`, `/admin/users`, `/admin/documents` et `/admin/academic/*`. `[Front]`
 - [ ] Créer la route `/admin` et son layout, avec garde de rôle côté client et message d'accès refusé. `[Front]`
 - [ ] Dashboard admin : compteurs globaux (utilisateurs, documents, signalements, téléchargements). `[Front]`
 - [ ] Gestion utilisateurs : liste, recherche, promotion / rétrogradation, suspension, bannissement. `[Front]`
 - [ ] Gestion documents : liste, filtres, édition, retrait. `[Front]`
-- [ ] Gestion facultés / filières / niveaux / UE : ajout, modification, suppression. `[Front]`
+- [~] Gestion facultés / écoles / instituts / filières / niveaux / semestres / UE : ajout, modification, suppression et recherche globale. `[Front]`
 - [ ] Ajouter l'entrée « Administration » dans le menu de compte pour les admins. `[Front]`
-- [ ] Ajouter les tests des hooks, des mocks et des écrans admin. `[Front]`
+- [~] Ajouter les tests des hooks, des mocks et des écrans admin. `[Front]`
 
 **Notes** :
 
 - Le contrat prévoit déjà `GET /admin/stats`, `GET /admin/users`, `PATCH /admin/users/:id` et `GET /admin/documents`.
-- Il manque les endpoints d'écriture de l'arborescence académique.
+- Le contrat et les clients frontend des endpoints `/admin/academic/*` sont définis ; l'implémentation serveur reste à faire dans `apps/api`.
+- L'écran d'arborescence et les mocks couvrent les cinq niveaux avec création, édition, suppression bloquée si des références subsistent, compteurs, recherche globale et filtre par catégorie.
+- Restent à valider/compléter sur cet écran : validation navigateur et tests d'interaction. Les contrôles d'expansion desktop et le drill-down mobile sont implémentés.
 - Le payload de `PATCH /admin/users/:id` n'est pas défini.
 - La gestion des signalements est déjà couverte par la file de modération ; l'admin y a accès.
 

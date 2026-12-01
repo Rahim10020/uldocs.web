@@ -37,5 +37,21 @@ export const endpoints = {
 		audit: "/admin/audit",
 		users: "/admin/users",
 		documents: "/admin/documents",
+		academic: {
+			tree: "/admin/academic/tree",
+			facultes: "/admin/academic/facultes",
+			filieres: "/admin/academic/filieres",
+			niveaux: "/admin/academic/niveaux",
+			semestres: "/admin/academic/semestres",
+			ues: "/admin/academic/ues",
+			faculteFilieres: (faculteId: number) =>
+				`/admin/academic/facultes/${faculteId}/filieres`,
+			filiereNiveaux: (filiereId: number) =>
+				`/admin/academic/filieres/${filiereId}/niveaux`,
+			niveauSemestres: (niveauId: number) =>
+				`/admin/academic/niveaux/${niveauId}/semestres`,
+			semestreUes: (semestreId: number) =>
+				`/admin/academic/semestres/${semestreId}/ues`,
+		},
 	},
 } as const;

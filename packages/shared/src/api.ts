@@ -1,3 +1,4 @@
+import type { NiveauScolarite } from "./data/academic.js";
 import type {
   Faculte,
   Filiere,
@@ -281,6 +282,104 @@ export type FaculteTree = Faculte & {
       })[];
     })[];
   })[];
+};
+
+/**
+ * Compteurs de l'arborescence administrative.
+ * `nbDocuments` couvre tout le sous-arbre, tous statuts confondus.
+ */
+export type AdminAcademicCounts = {
+  nbDocuments: number;
+  nbUtilisateurs: number;
+};
+
+export type AdminUeNode = UE & {
+  nbDocuments: number;
+};
+
+export type AdminSemestreNode = Semestre &
+  AdminAcademicCounts & {
+    ues: AdminUeNode[];
+  };
+
+export type AdminNiveauNode = Niveau &
+  AdminAcademicCounts & {
+    semestres: AdminSemestreNode[];
+  };
+
+export type AdminFiliereNode = Filiere &
+  AdminAcademicCounts & {
+    niveaux: AdminNiveauNode[];
+  };
+
+export type AdminFaculteNode = Faculte &
+  AdminAcademicCounts & {
+    filieres: AdminFiliereNode[];
+  };
+
+/** Réponse de GET /admin/academic/tree. */
+export type AdminFaculteTree = AdminFaculteNode[];
+
+export type AdminFaculteCreatePayload = {
+  nom: string;
+  /** Code unique dans toute l'université (ex. « FDD »). */
+  code: string;
+  categorie: CategorieFaculte;
+  description?: string | null;
+};
+
+export type AdminFaculteUpdatePayload = {
+  nom?: string;
+  code?: string;
+  categorie?: CategorieFaculte;
+  description?: string | null;
+};
+
+export type AdminFiliereCreatePayload = {
+  nom: string;
+  code?: string | null;
+  /** Niveaux créés automatiquement, avec leurs semestres standard. */
+  niveaux?: NiveauScolarite[];
+};
+
+export type AdminFiliereUpdatePayload = {
+  nom?: string;
+  code?: string | null;
+};
+
+export type AdminNiveauCreatePayload = {
+  nom: NiveauScolarite;
+  /** Dérivé de ORDRE_NIVEAU s'il est omis. */
+  ordre?: number;
+  /** Crée les deux semestres standard du niveau (défaut : true). */
+  creerSemestres?: boolean;
+};
+
+export type AdminNiveauUpdatePayload = {
+  nom?: string;
+  ordre?: number;
+};
+
+export type AdminSemestreCreatePayload = {
+  nom: string;
+  ordre?: number;
+};
+
+export type AdminSemestreUpdatePayload = {
+  nom?: string;
+  ordre?: number;
+};
+
+export type AdminUeCreatePayload = {
+  nom: string;
+  code?: string | null;
+  aliases?: string | null;
+};
+
+export type AdminUeUpdatePayload = {
+  nom?: string;
+  code?: string | null;
+  aliases?: string | null;
 };
 
 /** Point d'une série cumulée du graphique d'administration. */

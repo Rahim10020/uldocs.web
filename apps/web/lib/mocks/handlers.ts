@@ -2,8 +2,18 @@ import {
 	ACTIONS_AUDIT,
 	ACTIONS_MODERATION,
 	type ActionModeration,
+	type AdminFaculteCreatePayload,
+	type AdminFaculteUpdatePayload,
+	type AdminFiliereCreatePayload,
+	type AdminFiliereUpdatePayload,
+	type AdminNiveauCreatePayload,
+	type AdminNiveauUpdatePayload,
 	type AdminSearchParams,
+	type AdminSemestreCreatePayload,
+	type AdminSemestreUpdatePayload,
 	type AdminStatsPeriod,
+	type AdminUeCreatePayload,
+	type AdminUeUpdatePayload,
 	type AdminUserSearchParams,
 	type AdminUserUpdatePayload,
 	type AuditAction,
@@ -44,6 +54,24 @@ import {
 	searchMockUsers,
 	updateMockAdminUser,
 } from "./admin";
+import {
+	createMockAdminFaculte,
+	createMockAdminFiliere,
+	createMockAdminNiveau,
+	createMockAdminSemestre,
+	createMockAdminUe,
+	deleteMockAdminFaculte,
+	deleteMockAdminFiliere,
+	deleteMockAdminNiveau,
+	deleteMockAdminSemestre,
+	deleteMockAdminUe,
+	getMockAdminAcademicTree,
+	updateMockAdminFaculte,
+	updateMockAdminFiliere,
+	updateMockAdminNiveau,
+	updateMockAdminSemestre,
+	updateMockAdminUe,
+} from "./admin-academic";
 import {
 	createMockDocument,
 	deleteMockDocument,
@@ -384,6 +412,148 @@ export async function mockRequest(
 	if (method === "GET" && pathname === "/admin/documents") {
 		requireMockAdmin();
 		return searchMockAdminDocuments(parseAdminSearchParams(searchParams));
+	}
+
+	if (method === "GET" && pathname === "/admin/academic/tree") {
+		requireMockAdmin();
+		return getMockAdminAcademicTree();
+	}
+
+	if (method === "POST" && pathname === "/admin/academic/facultes") {
+		requireMockAdmin();
+		return createMockAdminFaculte(
+			readJsonBody<AdminFaculteCreatePayload>(init),
+		);
+	}
+
+	const adminFaculteFilieresMatch =
+		/^\/admin\/academic\/facultes\/(\d+)\/filieres$/.exec(pathname);
+
+	if (method === "POST" && adminFaculteFilieresMatch) {
+		requireMockAdmin();
+		return createMockAdminFiliere(
+			Number(adminFaculteFilieresMatch[1]),
+			readJsonBody<AdminFiliereCreatePayload>(init),
+		);
+	}
+
+	const adminFaculteMatch = /^\/admin\/academic\/facultes\/(\d+)$/.exec(
+		pathname,
+	);
+
+	if (method === "PATCH" && adminFaculteMatch) {
+		requireMockAdmin();
+		return updateMockAdminFaculte(
+			Number(adminFaculteMatch[1]),
+			readJsonBody<AdminFaculteUpdatePayload>(init),
+		);
+	}
+
+	if (method === "DELETE" && adminFaculteMatch) {
+		requireMockAdmin();
+		deleteMockAdminFaculte(Number(adminFaculteMatch[1]));
+		return undefined;
+	}
+
+	const adminFiliereNiveauxMatch =
+		/^\/admin\/academic\/filieres\/(\d+)\/niveaux$/.exec(pathname);
+
+	if (method === "POST" && adminFiliereNiveauxMatch) {
+		requireMockAdmin();
+		return createMockAdminNiveau(
+			Number(adminFiliereNiveauxMatch[1]),
+			readJsonBody<AdminNiveauCreatePayload>(init),
+		);
+	}
+
+	const adminFiliereMatch = /^\/admin\/academic\/filieres\/(\d+)$/.exec(
+		pathname,
+	);
+
+	if (method === "PATCH" && adminFiliereMatch) {
+		requireMockAdmin();
+		return updateMockAdminFiliere(
+			Number(adminFiliereMatch[1]),
+			readJsonBody<AdminFiliereUpdatePayload>(init),
+		);
+	}
+
+	if (method === "DELETE" && adminFiliereMatch) {
+		requireMockAdmin();
+		deleteMockAdminFiliere(Number(adminFiliereMatch[1]));
+		return undefined;
+	}
+
+	const adminNiveauSemestresMatch =
+		/^\/admin\/academic\/niveaux\/(\d+)\/semestres$/.exec(pathname);
+
+	if (method === "POST" && adminNiveauSemestresMatch) {
+		requireMockAdmin();
+		return createMockAdminSemestre(
+			Number(adminNiveauSemestresMatch[1]),
+			readJsonBody<AdminSemestreCreatePayload>(init),
+		);
+	}
+
+	const adminNiveauMatch = /^\/admin\/academic\/niveaux\/(\d+)$/.exec(pathname);
+
+	if (method === "PATCH" && adminNiveauMatch) {
+		requireMockAdmin();
+		return updateMockAdminNiveau(
+			Number(adminNiveauMatch[1]),
+			readJsonBody<AdminNiveauUpdatePayload>(init),
+		);
+	}
+
+	if (method === "DELETE" && adminNiveauMatch) {
+		requireMockAdmin();
+		deleteMockAdminNiveau(Number(adminNiveauMatch[1]));
+		return undefined;
+	}
+
+	const adminSemestreUesMatch =
+		/^\/admin\/academic\/semestres\/(\d+)\/ues$/.exec(pathname);
+
+	if (method === "POST" && adminSemestreUesMatch) {
+		requireMockAdmin();
+		return createMockAdminUe(
+			Number(adminSemestreUesMatch[1]),
+			readJsonBody<AdminUeCreatePayload>(init),
+		);
+	}
+
+	const adminSemestreMatch = /^\/admin\/academic\/semestres\/(\d+)$/.exec(
+		pathname,
+	);
+
+	if (method === "PATCH" && adminSemestreMatch) {
+		requireMockAdmin();
+		return updateMockAdminSemestre(
+			Number(adminSemestreMatch[1]),
+			readJsonBody<AdminSemestreUpdatePayload>(init),
+		);
+	}
+
+	if (method === "DELETE" && adminSemestreMatch) {
+		requireMockAdmin();
+		deleteMockAdminSemestre(Number(adminSemestreMatch[1]));
+		return undefined;
+	}
+
+	const adminUeMatch = /^\/admin\/academic\/ues\/(\d+)$/.exec(pathname);
+
+	if (method === "PATCH" && adminUeMatch) {
+		requireMockAdmin();
+		return updateMockAdminUe(
+			Number(adminUeMatch[1]),
+			readJsonBody<AdminUeUpdatePayload>(init),
+		);
+	}
+
+	if (method === "DELETE" && adminUeMatch) {
+		requireMockAdmin();
+		deleteMockAdminUe(Number(adminUeMatch[1]));
+		return undefined;
 	}
 
 	const publicUserDocumentsMatch = /^\/users\/(\d+)\/documents$/.exec(pathname);
@@ -751,7 +921,11 @@ export async function mockRequest(
 				typeof body.type !== "string" ||
 				!TYPES_DOCUMENT.includes(body.type as TypeDocument)
 			) {
-				throw new ApiError("Type de document invalide", 400, "VALIDATION_ERROR");
+				throw new ApiError(
+					"Type de document invalide",
+					400,
+					"VALIDATION_ERROR",
+				);
 			}
 			payload.type = body.type as TypeDocument;
 		}
