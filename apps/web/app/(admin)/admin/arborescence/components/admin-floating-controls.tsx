@@ -30,8 +30,8 @@ export function AdminFloatingControls({
 
 				<div
 					className={cn(
-						"flex items-center gap-2",
-						selected && "border border-black p-1",
+						"flex items-center gap-2 border transition-[padding,border-color] duration-200 motion-reduce:transition-none",
+						selected ? "border-black p-1" : "border-transparent p-0",
 					)}
 				>
 					<label
@@ -56,23 +56,37 @@ export function AdminFloatingControls({
 							aria-hidden
 							className="pointer-events-none flex size-8 items-center justify-center border border-black bg-white text-black transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary-40"
 						>
-							{selected ? (
-								<Check aria-hidden className="size-5" strokeWidth={2.5} />
-							) : null}
+							<Check
+								aria-hidden
+								className={cn(
+									"size-5 scale-75 opacity-0 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+									selected && "scale-100 opacity-100",
+								)}
+								strokeWidth={2.5}
+							/>
 						</span>
 					</label>
 
-					{selected ? (
+					<div
+						aria-hidden={!selected}
+						inert={!selected}
+						className={cn(
+							"overflow-hidden transition-[max-width,opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+							selected
+								? "max-w-40 translate-x-0 opacity-100"
+								: "max-w-0 -translate-x-1 opacity-0",
+						)}
+					>
 						<button
 							type="button"
 							onClick={onDeleteSelected}
-							disabled={!canDelete}
-							className="flex h-8 cursor-pointer items-center gap-2 px-2 text-sm font-medium text-error transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-50"
+							disabled={!selected || !canDelete}
+							className="flex h-8 w-max cursor-pointer items-center gap-2 px-2 text-sm font-medium text-error transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-50"
 						>
 							<Trash2 aria-hidden className="size-4" />
 							Tout supprimer
 						</button>
-					) : null}
+					</div>
 				</div>
 			</div>
 		</div>

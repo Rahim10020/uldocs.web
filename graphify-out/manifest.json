@@ -1836,8 +1836,8 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-mobile-menu.tsx": {
-    "mtime": 1796147543.7017992,
-    "seen": 1796149747.4092805,
+    "mtime": 1796150108.6239882,
+    "seen": 1796150302.8719993,
     "ast_hash": "0e4e2e6f60bafecdaac06b964aaab73d",
     "semantic_hash": ""
   },
@@ -2190,9 +2190,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-floating-controls.tsx": {
-    "mtime": 1796138410.6304648,
-    "seen": 1796138460.5770192,
-    "ast_hash": "c6a27bda92aa4299d7c0abc43061ecfd",
+    "mtime": 1796150273.147021,
+    "seen": 1796150302.869006,
+    "ast_hash": "3f865e70056a64ab72d7ab02f7a09c58",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-search-results.tsx": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-tree-desktop.tsx": {
-    "mtime": 1796138394.7751524,
-    "seen": 1796138460.577108,
-    "ast_hash": "117cee4bd224896968e66fc174ff0c35",
+    "mtime": 1796150273.149021,
+    "seen": 1796150302.869234,
+    "ast_hash": "7183e4cec0661884adc869c7ea9e02ca",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-tree-row.tsx": {
