@@ -40,6 +40,7 @@ export const endpoints = {
 		academic: {
 			tree: "/admin/academic/tree",
 			facultes: "/admin/academic/facultes",
+			bulkDeleteFacultes: "/admin/academic/facultes/bulk-delete",
 			filieres: "/admin/academic/filieres",
 			niveaux: "/admin/academic/niveaux",
 			semestres: "/admin/academic/semestres",

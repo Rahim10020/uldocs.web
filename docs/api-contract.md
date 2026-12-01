@@ -650,6 +650,7 @@ export type DocumentUpdatePayload = {
 | `POST`  | `/admin/academic/facultes` | `AdminFaculteCreatePayload` | `AdminFaculteNode`        |
 | `PATCH` | `/admin/academic/facultes/:id` | `AdminFaculteUpdatePayload` | `AdminFaculteNode`     |
 | `DELETE` | `/admin/academic/facultes/:id` | — | `204`                       |
+| `POST` | `/admin/academic/facultes/bulk-delete` | `AdminFaculteBulkDeletePayload` | `AdminFaculteBulkDeleteResult` |
 | `POST`  | `/admin/academic/facultes/:id/filieres` | `AdminFiliereCreatePayload` | `AdminFiliereNode` |
 | `PATCH` | `/admin/academic/filieres/:id` | `AdminFiliereUpdatePayload` | `AdminFiliereNode`  |
 | `DELETE` | `/admin/academic/filieres/:id` | — | `204`                       |
@@ -698,6 +699,12 @@ export type DocumentUpdatePayload = {
   `404` si l'utilisateur n'existe pas.
 - `GET /admin/academic/tree` renvoie l'arbre complet avec les compteurs
   `nbDocuments` et `nbUtilisateurs` de chaque sous-arbre.
+- `POST /admin/academic/facultes/bulk-delete` supprime les structures fournies
+  en une transaction atomique. Le payload contient une liste non vide d'IDs
+  uniques. L'endpoint valide d'abord l'existence et la supprimabilité de chaque
+  structure. Si une structure est absente (`404`) ou bloquée (`409`), aucune
+  structure n'est supprimée. En cas de succès, il renvoie
+  `{ "deletedIds": number[] }`.
 - Les endpoints d'écriture `/admin/academic/*` répondent `400`
   (`VALIDATION_ERROR`) sur un payload invalide, un nom/code de structure en
   double ou un niveau/semestre déjà présent, et `404` (`NOT_FOUND`) si le nœud

@@ -2,6 +2,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
+	AdminFaculteBulkDeletePayload,
+	AdminFaculteBulkDeleteResult,
 	AdminFaculteCreatePayload,
 	AdminFaculteUpdatePayload,
 	AdminFiliereCreatePayload,
@@ -14,6 +16,7 @@ import type {
 	AdminUeUpdatePayload,
 } from "shared";
 import {
+	bulkDeleteAdminFacultes,
 	createAdminFaculte,
 	createAdminFiliere,
 	createAdminNiveau,
@@ -67,6 +70,15 @@ export function useUpdateAdminFaculte() {
 
 export function useDeleteAdminFaculte() {
 	return useAcademicMutation((id: number) => deleteAdminFaculte(id));
+}
+
+export function useBulkDeleteAdminFacultes() {
+	return useAcademicMutation(
+		(
+			payload: AdminFaculteBulkDeletePayload,
+		): Promise<AdminFaculteBulkDeleteResult> =>
+			bulkDeleteAdminFacultes(payload),
+	);
 }
 
 export function useCreateAdminFiliere() {

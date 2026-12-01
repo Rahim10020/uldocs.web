@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import { resetMockAcademic } from "@/lib/mocks/academic";
 import {
+	bulkDeleteMockAdminFacultes,
 	createMockAdminFaculte,
 	createMockAdminFiliere,
 	createMockAdminNiveau,
@@ -129,15 +130,85 @@ describe("admin academic mocks", () => {
 		).toBe(false);
 	});
 
+	it("rejects bulk deletion atomically when one structure is blocked", () => {
+		const emptyStructure = createMockAdminFaculte({
+			nom: "Structure vide",
+			code: "VIDE",
+			categorie: "ecole",
+		});
+		const blockedStructure = getMockAdminAcademicTree().find(
+			(item) => item.code === "FDD",
+		);
+		if (!blockedStructure) throw new Error("Structure fixture introuvable.");
+
+		expectApiError(
+			() =>
+				bulkDeleteMockAdminFacultes({
+					ids: [emptyStructure.id, blockedStructure.id],
+				}),
+			409,
+		);
+		expect(
+			getMockAdminAcademicTree().some((item) => item.id === emptyStructure.id),
+		).toBe(true);
+		expect(
+			getMockAdminAcademicTree().some(
+				(item) => item.id === blockedStructure.id,
+			),
+		).toBe(true);
+	});
+
+	it("bulk deletes all selected empty structures after full prevalidation", () => {
+		const first = createMockAdminFaculte({
+			nom: "Première structure vide",
+			code: "VIDE1",
+			categorie: "ecole",
+		});
+		const second = createMockAdminFaculte({
+			nom: "Deuxième structure vide",
+			code: "VIDE2",
+			categorie: "institut",
+		});
+
+		const result = bulkDeleteMockAdminFacultes({
+			ids: [first.id, second.id],
+		});
+
+		expect(result.deletedIds).toEqual([first.id, second.id]);
+		expect(
+			getMockAdminAcademicTree().some(
+				(item) => item.id === first.id || item.id === second.id,
+			),
+		).toBe(false);
+	});
+
 	it("serves the protected admin tree endpoint", async () => {
 		const response = await mockRequest("/admin/academic/tree");
 
 		expect(response).toHaveLength(15);
 
+		const emptyStructure = createMockAdminFaculte({
+			nom: "Structure à supprimer via API",
+			code: "API-VIDE",
+			categorie: "ecole",
+		});
+		await expect(
+			mockRequest("/admin/academic/facultes/bulk-delete", {
+				method: "POST",
+				body: JSON.stringify({ ids: [emptyStructure.id] }),
+			}),
+		).resolves.toEqual({ deletedIds: [emptyStructure.id] });
+
 		resetMockAuth(null);
 		await expect(mockRequest("/admin/academic/tree")).rejects.toMatchObject({
 			status: 401,
 		});
+		await expect(
+			mockRequest("/admin/academic/facultes/bulk-delete", {
+				method: "POST",
+				body: JSON.stringify({ ids: [emptyStructure.id] }),
+			}),
+		).rejects.toMatchObject({ status: 401 });
 	});
 
 	it("synchronizes academic labels embedded in mock documents", () => {

@@ -70,7 +70,7 @@ export function AdminTreeRow({
 						<span
 							aria-hidden
 							className={cn(
-								"absolute top-1/2 h-px w-[22px] bg-black-20",
+								"absolute top-1/2 h-px w-5.5 bg-black-20",
 								CHECKBOX_CENTER_LEFT[depth - 1],
 							)}
 						/>

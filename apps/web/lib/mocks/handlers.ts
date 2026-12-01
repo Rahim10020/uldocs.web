@@ -2,6 +2,7 @@ import {
 	ACTIONS_AUDIT,
 	ACTIONS_MODERATION,
 	type ActionModeration,
+	type AdminFaculteBulkDeletePayload,
 	type AdminFaculteCreatePayload,
 	type AdminFaculteUpdatePayload,
 	type AdminFiliereCreatePayload,
@@ -55,6 +56,7 @@ import {
 	updateMockAdminUser,
 } from "./admin";
 import {
+	bulkDeleteMockAdminFacultes,
 	createMockAdminFaculte,
 	createMockAdminFiliere,
 	createMockAdminNiveau,
@@ -423,6 +425,16 @@ export async function mockRequest(
 		requireMockAdmin();
 		return createMockAdminFaculte(
 			readJsonBody<AdminFaculteCreatePayload>(init),
+		);
+	}
+
+	if (
+		method === "POST" &&
+		pathname === "/admin/academic/facultes/bulk-delete"
+	) {
+		requireMockAdmin();
+		return bulkDeleteMockAdminFacultes(
+			readJsonBody<AdminFaculteBulkDeletePayload>(init),
 		);
 	}
 

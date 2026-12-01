@@ -22,7 +22,7 @@ export default function AdminTreePage() {
 
 function AdminTreeSkeleton() {
 	return (
-		<div className="mx-auto w-full max-w-[90rem] space-y-6">
+		<div className="mx-auto w-full max-w-360 space-y-6">
 			<div className="flex items-start justify-between gap-6">
 				<div className="min-w-0 flex-1">
 					<Skeleton className="h-8 w-80 max-w-full" />
