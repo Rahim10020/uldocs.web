@@ -395,6 +395,108 @@ Les points de `evolution` sont **cumulés** : le dernier point de la période
 correspond au total affiché dans les cartes. Le graphique n'affiche qu'une
 métrique à la fois et se base sur ces séries.
 
+### 4.8 Arborescence administrative
+
+```ts
+export type AdminAcademicCounts = {
+  /** Documents du sous-arbre, tous statuts confondus. */
+  nbDocuments: number;
+  /** Utilisateurs rattachés au sous-arbre. */
+  nbUtilisateurs: number;
+};
+
+export type AdminUeNode = UE & { nbDocuments: number };
+
+export type AdminSemestreNode = Semestre &
+  AdminAcademicCounts & { ues: AdminUeNode[] };
+
+export type AdminNiveauNode = Niveau &
+  AdminAcademicCounts & { semestres: AdminSemestreNode[] };
+
+export type AdminFiliereNode = Filiere &
+  AdminAcademicCounts & { niveaux: AdminNiveauNode[] };
+
+export type AdminFaculteNode = Faculte &
+  AdminAcademicCounts & { filieres: AdminFiliereNode[] };
+
+export type AdminFaculteTree = AdminFaculteNode[];
+
+export type AdminFaculteCreatePayload = {
+  nom: string;
+  code: string;
+  categorie: CategorieFaculte;
+  description?: string | null;
+};
+
+export type AdminFaculteUpdatePayload = {
+  nom?: string;
+  code?: string;
+  categorie?: CategorieFaculte;
+  description?: string | null;
+};
+
+export type AdminFiliereCreatePayload = {
+  nom: string;
+  code?: string | null;
+  /** Niveaux créés automatiquement, avec leurs semestres standard. */
+  niveaux?: NiveauScolarite[];
+};
+
+export type AdminFiliereUpdatePayload = {
+  nom?: string;
+  code?: string | null;
+};
+
+export type AdminNiveauCreatePayload = {
+  nom: NiveauScolarite;
+  ordre?: number;
+  /** Crée les deux semestres standard du niveau (défaut : true). */
+  creerSemestres?: boolean;
+};
+
+export type AdminNiveauUpdatePayload = {
+  nom?: string;
+  ordre?: number;
+};
+
+export type AdminSemestreCreatePayload = {
+  nom: string;
+  ordre?: number;
+};
+
+export type AdminSemestreUpdatePayload = {
+  nom?: string;
+  ordre?: number;
+};
+
+export type AdminUeCreatePayload = {
+  nom: string;
+  code?: string | null;
+  aliases?: string | null;
+};
+
+export type AdminUeUpdatePayload = {
+  nom?: string;
+  code?: string | null;
+  aliases?: string | null;
+};
+```
+
+- `AdminFaculteNode` regroupe facultés, écoles et instituts : la table
+  `FACULTE` porte la catégorie.
+- Les compteurs sont calculés sur **tout le sous-arbre**. `nbDocuments`
+  inclut tous les statuts ; `nbUtilisateurs` est `0` pour un semestre ou une
+  UE, qui ne portent pas d'utilisateurs.
+- `nom` et `code` de structure sont uniques dans toute l'université. `code`
+  de filière n'est pas unique (ex. « GC » existe deux fois) et peut être vide.
+- Créer une filière avec `niveaux` crée chaque niveau et ses **deux**
+  semestres standard (`SEMESTRES_PAR_NIVEAU`). Sans `niveaux`, la filière est
+  créée vide.
+- Créer un niveau crée ses deux semestres standard par défaut
+  (`creerSemestres: false` pour les éviter).
+- `nom` et `ordre` d'un niveau ou d'un semestre restent modifiables ; le
+  parent d'un nœud n'est **jamais** modifiable par ces endpoints.
+
 ---
 
 ## 5. Endpoints V1
@@ -544,6 +646,22 @@ export type DocumentUpdatePayload = {
 | `GET`   | `/admin/users`        | `AdminUserSearchParams`   | `Paginated<AdminUserListItem>`   |
 | `PATCH` | `/admin/users/:id`    | `AdminUserUpdatePayload`  | `AdminUserListItem`              |
 | `GET`   | `/admin/documents`    | `AdminSearchParams`       | `Paginated<DocumentListItem>`    |
+| `GET`   | `/admin/academic/tree` | —                        | `AdminFaculteTree`               |
+| `POST`  | `/admin/academic/facultes` | `AdminFaculteCreatePayload` | `AdminFaculteNode`        |
+| `PATCH` | `/admin/academic/facultes/:id` | `AdminFaculteUpdatePayload` | `AdminFaculteNode`     |
+| `DELETE` | `/admin/academic/facultes/:id` | — | `204`                       |
+| `POST`  | `/admin/academic/facultes/:id/filieres` | `AdminFiliereCreatePayload` | `AdminFiliereNode` |
+| `PATCH` | `/admin/academic/filieres/:id` | `AdminFiliereUpdatePayload` | `AdminFiliereNode`  |
+| `DELETE` | `/admin/academic/filieres/:id` | — | `204`                       |
+| `POST`  | `/admin/academic/filieres/:id/niveaux` | `AdminNiveauCreatePayload` | `AdminNiveauNode` |
+| `PATCH` | `/admin/academic/niveaux/:id` | `AdminNiveauUpdatePayload` | `AdminNiveauNode`    |
+| `DELETE` | `/admin/academic/niveaux/:id` | — | `204`                       |
+| `POST`  | `/admin/academic/niveaux/:id/semestres` | `AdminSemestreCreatePayload` | `AdminSemestreNode` |
+| `PATCH` | `/admin/academic/semestres/:id` | `AdminSemestreUpdatePayload` | `AdminSemestreNode` |
+| `DELETE` | `/admin/academic/semestres/:id` | — | `204`                       |
+| `POST`  | `/admin/academic/semestres/:id/ues` | `AdminUeCreatePayload` | `AdminUeNode`          |
+| `PATCH` | `/admin/academic/ues/:id` | `AdminUeUpdatePayload` | `AdminUeNode`              |
+| `DELETE` | `/admin/academic/ues/:id` | — | `204`                       |
 
 - Les endpoints de modération exigent une session avec le rôle `moderateur`
   ou `admin` (`401` sans session, `403` sinon).
@@ -578,6 +696,23 @@ export type DocumentUpdatePayload = {
   L'endpoint répond `403` si l'acteur vise son propre compte ou un compte
   `admin`, et `409` si la transition de rôle/statut est invalide. Il répond
   `404` si l'utilisateur n'existe pas.
+- `GET /admin/academic/tree` renvoie l'arbre complet avec les compteurs
+  `nbDocuments` et `nbUtilisateurs` de chaque sous-arbre.
+- Les endpoints d'écriture `/admin/academic/*` répondent `400`
+  (`VALIDATION_ERROR`) sur un payload invalide, un nom/code de structure en
+  double ou un niveau/semestre déjà présent, et `404` (`NOT_FOUND`) si le nœud
+  ou son parent n'existe pas.
+- La suppression est **bottom-up** : elle répond `409` (`CONFLICT`) tant que
+  le nœud possède des enfants, des documents ou des utilisateurs. Aucune
+  cascade n'est appliquée.
+
+  | Nœud                        | Suppression bloquée si                          |
+  | --------------------------- | ----------------------------------------------- |
+  | Faculté / école / institut  | filières, utilisateurs ou enseignants rattachés |
+  | Filière                     | niveaux ou utilisateurs rattachés               |
+  | Niveau                      | semestres ou utilisateurs rattachés             |
+  | Semestre                    | UE rattachées                                   |
+  | UE                          | documents rattachés                             |
 
 - `GET /reports` filtre par `statut` et `motif`, trie du plus récent au plus
   ancien. `total` reflète le nombre de résultats **avant** pagination.

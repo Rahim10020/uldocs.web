@@ -15,16 +15,19 @@ export type BreadcrumbItem = {
 export function Breadcrumb({
 	items,
 	className,
+	collapseOnMobile = true,
 }: {
 	items: BreadcrumbItem[];
 	className?: string;
+	/** Regroupe les ancêtres derrière une ellipse sous `sm`. */
+	collapseOnMobile?: boolean;
 }) {
 	if (items.length === 0) {
 		return null;
 	}
 
 	const first = items[0];
-	const firstHiddenOnMobile = items.length > 2;
+	const firstHiddenOnMobile = collapseOnMobile && items.length > 2;
 
 	return (
 		<nav
@@ -50,7 +53,7 @@ export function Breadcrumb({
 
 				{items.map((item, index) => {
 					const current = index === items.length - 1;
-					const hiddenOnMobile = index < items.length - 2;
+					const hiddenOnMobile = collapseOnMobile && index < items.length - 2;
 
 					return (
 						<li
