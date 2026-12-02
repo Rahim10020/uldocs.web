@@ -49,6 +49,7 @@ export const queryKeys = {
 		usersRoot: ["admin", "users"] as const,
 		users: (params: AdminUserSearchParams) =>
 			["admin", "users", params] as const,
+		documentsRoot: ["admin", "documents"] as const,
 		documents: (params: AdminSearchParams) =>
 			["admin", "documents", params] as const,
 		academicTree: ["admin", "academic", "tree"] as const,

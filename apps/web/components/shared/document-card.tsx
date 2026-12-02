@@ -1,5 +1,6 @@
 import { Download, FileText, Star } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { DocumentListItem, StatutDocument } from "shared";
 import { FormatBadge } from "@/components/ui/format-badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,6 +23,10 @@ type DocumentCardProps = {
 	showAcademicContext?: boolean;
 	/** Affiche le statut éditorial à la place des métriques et du favori. */
 	status?: StatutDocument;
+	/** Affiche le statut éditorial à côté des métriques. */
+	showStatus?: boolean;
+	/** Action personnalisée à la place du menu auteur / favori. */
+	action?: ReactNode;
 	/** Force l'action favori, même si le document appartient à l'utilisateur. */
 	preferFavoriteAction?: boolean;
 	className?: string;
@@ -68,6 +73,8 @@ export function DocumentCard({
 	meta = "rating",
 	showAcademicContext = true,
 	status,
+	showStatus = false,
+	action,
 	preferFavoriteAction = false,
 	className,
 }: DocumentCardProps) {
@@ -85,7 +92,11 @@ export function DocumentCard({
 			<LinkOverlay id={document.id} titre={document.titre} />
 
 			{isList ? (
-				<SearchListContent document={document} />
+				<SearchListContent
+					document={document}
+					action={action}
+					showStatus={showStatus}
+				/>
 			) : (
 				<GridContent
 					document={document}
@@ -93,6 +104,8 @@ export function DocumentCard({
 					home={isHome}
 					showAcademicContext={showAcademicContext}
 					status={status}
+					showStatus={showStatus}
+					action={action}
 					preferFavoriteAction={preferFavoriteAction}
 				/>
 			)}
@@ -116,6 +129,8 @@ function GridContent({
 	home,
 	showAcademicContext,
 	status,
+	showStatus,
+	action,
 	preferFavoriteAction,
 }: {
 	document: DocumentListItem;
@@ -123,6 +138,8 @@ function GridContent({
 	home: boolean;
 	showAcademicContext: boolean;
 	status?: StatutDocument;
+	showStatus: boolean;
+	action?: ReactNode;
 	preferFavoriteAction: boolean;
 }) {
 	return (
@@ -164,18 +181,25 @@ function GridContent({
 					</p>
 				) : null}
 
-				<div className="mt-auto flex items-center justify-between text-xs text-black-60">
+				<div className="mt-auto flex items-center justify-between gap-2 text-xs text-black-60">
 					{status ? (
 						<DocumentStatusBadge statut={status} />
 					) : (
 						<>
-							<DocumentMeta document={document} meta={meta} />
-							<div className="pointer-events-auto">
-								<DocumentCardAction
-									document={document}
-									placement="up"
-									preferFavorite={preferFavoriteAction}
-								/>
+							<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+								{showStatus ? (
+									<DocumentStatusBadge statut={document.statut} />
+								) : null}
+								<DocumentMeta document={document} meta={meta} />
+							</div>
+							<div className="pointer-events-auto shrink-0">
+								{action ?? (
+									<DocumentCardAction
+										document={document}
+										placement="up"
+										preferFavorite={preferFavoriteAction}
+									/>
+								)}
 							</div>
 						</>
 					)}
@@ -185,7 +209,15 @@ function GridContent({
 	);
 }
 
-function SearchListContent({ document }: { document: DocumentListItem }) {
+function SearchListContent({
+	document,
+	action,
+	showStatus,
+}: {
+	document: DocumentListItem;
+	action?: ReactNode;
+	showStatus: boolean;
+}) {
 	return (
 		<div className="pointer-events-none relative z-10 flex w-full gap-4 p-3 sm:gap-5 sm:p-4">
 			<div className="relative flex h-36 w-28 shrink-0 items-center justify-center border border-black-10 bg-surface sm:h-48 sm:w-44">
@@ -209,11 +241,15 @@ function SearchListContent({ document }: { document: DocumentListItem }) {
 					</div>
 
 					<div className="pointer-events-auto flex items-center gap-1">
-						<DownloadButton
-							documentId={document.id}
-							fileName={document.titre}
-						/>
-						<DocumentCardAction document={document} placement="down" />
+						{action ?? (
+							<>
+								<DownloadButton
+									documentId={document.id}
+									fileName={document.titre}
+								/>
+								<DocumentCardAction document={document} placement="down" />
+							</>
+						)}
 					</div>
 				</div>
 
@@ -228,6 +264,7 @@ function SearchListContent({ document }: { document: DocumentListItem }) {
 				) : null}
 
 				<div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-xs text-black-60">
+					{showStatus ? <DocumentStatusBadge statut={document.statut} /> : null}
 					{/* TODO : lier l'uploader à son profil une fois la page publique disponible. */}
 					<span>
 						Téléversé par{" "}

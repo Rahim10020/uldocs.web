@@ -307,12 +307,23 @@ function parseAdminSearchParams(
 ): AdminSearchParams {
 	const params: AdminSearchParams = {};
 	const q = readString(searchParams.get("q"));
-	if (q !== undefined) params.q = q;
-
+	const faculteId = readNumber(searchParams.get("faculteId"));
+	const type = readString(searchParams.get("type"));
+	const anneeAcademique = readString(searchParams.get("anneeAcademique"));
+	const tri = readString(searchParams.get("tri"));
 	const page = readNumber(searchParams.get("page"));
-	if (page !== undefined) params.page = page;
-
 	const pageSize = readNumber(searchParams.get("pageSize"));
+
+	if (q !== undefined) params.q = q;
+	if (faculteId !== undefined) params.faculteId = faculteId;
+	if (type && TYPES_DOCUMENT.includes(type as TypeDocument)) {
+		params.type = type as TypeDocument;
+	}
+	if (anneeAcademique !== undefined) params.anneeAcademique = anneeAcademique;
+	if (tri && TRIS_DOCUMENTS.includes(tri as TriDocuments)) {
+		params.tri = tri as TriDocuments;
+	}
+	if (page !== undefined) params.page = page;
 	if (pageSize !== undefined) params.pageSize = pageSize;
 
 	return params;

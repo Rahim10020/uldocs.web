@@ -573,12 +573,30 @@ export function updateMockAdminUser(
 	);
 }
 
-/** GET /admin/documents — recherche sur le titre, l'UE et l'uploader. */
+/** GET /admin/documents — recherche, filtres et tri. */
 export function searchMockAdminDocuments(
 	params: AdminSearchParams = {},
 ): Paginated<DocumentListItem> {
 	const query = params.q ? normalize(params.q) : "";
 	const filtered = MOCK_DOCUMENTS.filter((document) => {
+		if (
+			params.faculteId !== undefined &&
+			document.faculte.id !== params.faculteId
+		) {
+			return false;
+		}
+
+		if (params.type && document.type !== params.type) {
+			return false;
+		}
+
+		if (
+			params.anneeAcademique &&
+			document.anneeAcademique !== params.anneeAcademique
+		) {
+			return false;
+		}
+
 		if (!query) {
 			return true;
 		}
@@ -588,7 +606,24 @@ export function searchMockAdminDocuments(
 			normalize(document.ue.nom).includes(query) ||
 			normalize(document.uploader.nom).includes(query)
 		);
-	}).sort((a, b) => b.dateUpload.localeCompare(a.dateUpload) || b.id - a.id);
+	}).sort((a, b) => {
+		switch (params.tri) {
+			case "populaire":
+				return (
+					b.nbTelechargements - a.nbTelechargements ||
+					b.dateUpload.localeCompare(a.dateUpload) ||
+					b.id - a.id
+				);
+			case "mieux_note":
+				return (
+					b.noteMoyenne - a.noteMoyenne ||
+					b.dateUpload.localeCompare(a.dateUpload) ||
+					b.id - a.id
+				);
+			default:
+				return b.dateUpload.localeCompare(a.dateUpload) || b.id - a.id;
+		}
+	});
 
 	return paginate<DocumentListItem>(filtered, params);
 }

@@ -19,11 +19,14 @@ export function useAdminUsers(
 }
 
 /** Recherche admin dans tous les documents, quel que soit leur statut. */
-export function useAdminDocuments(params: AdminSearchParams = {}) {
+export function useAdminDocuments(
+	params: AdminSearchParams = {},
+	{ enabled = Boolean(params.q?.trim()) }: { enabled?: boolean } = {},
+) {
 	return useQuery({
 		queryKey: queryKeys.admin.documents(params),
 		queryFn: () => listAdminDocuments(params),
 		placeholderData: keepPreviousData,
-		enabled: Boolean(params.q?.trim()),
+		enabled,
 	});
 }

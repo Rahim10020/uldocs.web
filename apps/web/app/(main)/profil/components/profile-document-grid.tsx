@@ -4,7 +4,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
 import { Check, RefreshCw, Search, Trash2 } from "lucide-react";
 import type { Route } from "next";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { DocumentListItem, Paginated } from "shared";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
@@ -15,6 +15,7 @@ import { SearchPagination } from "@/components/shared/search-pagination";
 import { SearchResultsHeader } from "@/components/shared/search-results-header";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
+import { SelectionCheckbox } from "@/components/ui/selection-checkbox";
 import { useProfileDocumentBulkAction } from "@/hooks/use-profile-document-bulk-action";
 import { useAllProfileDocuments } from "@/hooks/use-profile-documents";
 import type { SearchView } from "@/lib/document-search";
@@ -55,7 +56,6 @@ export function ProfileDocumentGrid({
 	const [excludedIds, setExcludedIds] = useState<Set<number>>(() => new Set());
 	const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
 	const [view, setView] = useState<SearchView>("grid");
-	const masterCheckboxRef = useRef<HTMLInputElement>(null);
 	const bulkAction = useProfileDocumentBulkAction();
 	const needsAllDocuments =
 		manageDocuments && (Boolean(search.trim()) || selectionMode);
@@ -90,13 +90,6 @@ export function ProfileDocumentGrid({
 	const allDocumentsError = needsAllDocuments && allDocumentsQuery.isError;
 	const isLoading =
 		query.isPending || (needsAllDocuments && allDocumentsQuery.isPending);
-
-	useEffect(() => {
-		if (masterCheckboxRef.current) {
-			masterCheckboxRef.current.indeterminate =
-				selectionMode && selectedCount > 0 && selectedCount < total;
-		}
-	}, [selectionMode, selectedCount, total]);
 
 	function handleSearchChange(value: string) {
 		setSearch(value);
@@ -198,21 +191,17 @@ export function ProfileDocumentGrid({
 			{manageDocuments ? (
 				<div className="mt-5 flex min-h-10 items-center justify-between gap-3">
 					<div className="flex min-w-0 items-center gap-3">
-						<label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
-							<input
-								ref={masterCheckboxRef}
-								type="checkbox"
-								checked={allSelected}
-								disabled={total === 0}
-								onChange={handleMasterSelection}
-								aria-label={
-									allSelected
-										? "Désélectionner tous les résultats"
-										: "Sélectionner tous les résultats"
-								}
-								className="size-6 cursor-pointer accent-black disabled:cursor-not-allowed"
-							/>
-						</label>
+						<SelectionCheckbox
+							checked={allSelected}
+							indeterminate={selectionMode && selectedCount > 0 && !allSelected}
+							disabled={total === 0}
+							onChange={handleMasterSelection}
+							label={
+								allSelected
+									? "Désélectionner tous les résultats"
+									: "Sélectionner tous les résultats"
+							}
+						/>
 						{selectionMode ? (
 							<span
 								className="truncate text-sm text-black-60"
@@ -267,15 +256,13 @@ export function ProfileDocumentGrid({
 								preferFavoriteAction={onlyFavorites}
 							/>
 							{manageDocuments && selectionMode ? (
-								<label className="absolute left-2 top-2 z-20 flex size-12 cursor-pointer items-center justify-center bg-white shadow-sm">
-									<input
-										type="checkbox"
-										checked={!excludedIds.has(document.id)}
-										onChange={() => toggleDocumentSelection(document.id)}
-										aria-label={`Sélectionner ${document.titre}`}
-										className="size-5 cursor-pointer accent-black"
-									/>
-								</label>
+								<SelectionCheckbox
+									checked={!excludedIds.has(document.id)}
+									onChange={() => toggleDocumentSelection(document.id)}
+									label={`Sélectionner ${document.titre}`}
+									className="absolute left-2 top-2 z-20 size-12 bg-white shadow-sm"
+									inputClassName="size-5"
+								/>
 							) : null}
 						</div>
 					))}

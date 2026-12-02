@@ -684,9 +684,11 @@ export type DocumentUpdatePayload = {
   un étudiant sans document uploadé.
 - `nbDocumentsUploades` compte tous les documents rattachés à l'uploader, quel
   que soit leur statut.
-- `GET /admin/documents` accepte `q` et cherche sur le titre/UE/uploader.
-  Contrairement aux listes publiques, `/admin/documents` renvoie **tous** les
-  statuts.
+- `GET /admin/documents` accepte `q`, `faculteId`, `type`, `anneeAcademique`,
+  `tri`, `page` et `pageSize`. Les filtres se combinent en `AND`; `q` cherche
+  dans le titre, l'UE et l'uploader. `tri` accepte `pertinence` (défaut),
+  `recent`, `populaire` et `mieux_note`. Contrairement aux listes publiques,
+  `/admin/documents` renvoie **tous** les statuts.
 - `PATCH /admin/users/:id` accepte exactement une opération : promouvoir un
   compte étudiant actif au rôle `moderateur`, ou modifier son `statut`.
   `raison` est obligatoire (10 à 1000 caractères) et l'action est inscrite au

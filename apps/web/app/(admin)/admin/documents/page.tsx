@@ -1,20 +1,17 @@
-import { FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { AdminPageGuard } from "../../components/admin-page-guard";
-import { AdminPlaceholder } from "../../components/admin-placeholder";
+import { AdminDocumentsContent } from "./components/admin-documents-content";
 
 export const metadata: Metadata = {
-  title: "Documents — Administration ulDocs",
+	title: "Documents — Administration ulDocs",
+	description:
+		"Parcours, filtre et modère tous les documents de la plateforme ulDocs.",
 };
 
 export default function AdminDocumentsPage() {
-  return (
-    <AdminPageGuard>
-      <AdminPlaceholder
-        title="Gestion des documents"
-        description="Validation, retrait et suivi des documents arriveront avec la prochaine maquette."
-        icon={FileText}
-      />
-    </AdminPageGuard>
-  );
+	return (
+		<AdminPageGuard>
+			<AdminDocumentsContent />
+		</AdminPageGuard>
+	);
 }

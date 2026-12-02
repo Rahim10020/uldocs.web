@@ -82,6 +82,10 @@ export function listAdminDocuments(
 ): Promise<Paginated<DocumentListItem>> {
 	const query = toQuery({
 		q: params.q,
+		faculteId: params.faculteId,
+		type: params.type,
+		anneeAcademique: params.anneeAcademique,
+		tri: params.tri,
 		page: params.page,
 		pageSize: params.pageSize,
 	});

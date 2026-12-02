@@ -447,6 +447,10 @@ export type AuditSearchParams = {
 /** Paramètres de GET /admin/documents. */
 export type AdminSearchParams = {
 	q?: string;
+	faculteId?: number;
+	type?: TypeDocument;
+	anneeAcademique?: string;
+	tri?: TriDocuments;
 	page?: number;
 	pageSize?: number;
 };
