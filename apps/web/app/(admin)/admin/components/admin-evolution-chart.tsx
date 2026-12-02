@@ -67,7 +67,7 @@ export function AdminEvolutionChart({
     : 0;
 
   return (
-    <section className="rounded-xl border border-black-10 bg-white p-5 sm:p-6">
+    <section className="min-w-0 rounded-xl border border-black-10 bg-white p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-black">
@@ -260,27 +260,31 @@ export function AdminEvolutionChart({
         })}
       </svg>
 
-      <table className="sr-only">
-        <caption>
-          Données du graphique des {metricLabel.toLowerCase()} sur {periodLabel}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Valeur</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((point) => (
-            <tr key={point.date}>
-              <th scope="row">
-                {formatAdminChartTooltipDate(point.date, period)}
-              </th>
-              <td>{formatNumber(getAdminMetricValue(point, metric))}</td>
+      {/* Le tableau est enveloppé dans un div : un `<table>` en `sr-only`
+          conserve sa largeur min-content et déborde du viewport mobile. */}
+      <div className="sr-only">
+        <table>
+          <caption>
+            Données du graphique des {metricLabel.toLowerCase()} sur {periodLabel}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Valeur</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((point) => (
+              <tr key={point.date}>
+                <th scope="row">
+                  {formatAdminChartTooltipDate(point.date, period)}
+                </th>
+                <td>{formatNumber(getAdminMetricValue(point, metric))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

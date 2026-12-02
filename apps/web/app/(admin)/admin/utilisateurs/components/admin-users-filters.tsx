@@ -26,14 +26,20 @@ export function AdminUsersFilters({
 
 	return (
 		<div className="mt-6">
-			<div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+			<div className="flex items-center gap-3">
+				<FilterButton
+					activeCount={search.activeFilterCount}
+					onClick={openSheet}
+					className="size-10 shrink-0 xl:hidden"
+				/>
+				<span aria-hidden className="h-6 w-px shrink-0 bg-black-20 xl:hidden" />
 				<SearchInput
 					value={search.query}
 					onChange={search.setQuery}
 					ariaLabel="Rechercher un utilisateur par nom ou email"
 					placeholder="Rechercher par nom ou email…"
 					withLeadingIcon
-					className="lg:max-w-md"
+					className="min-w-0 flex-1 lg:max-w-md"
 				/>
 
 				<div className="hidden flex-wrap items-center gap-3 xl:flex">
@@ -66,13 +72,6 @@ export function AdminUsersFilters({
 						onClick={search.resetFilters}
 					/>
 				</div>
-
-				<FilterButton
-					activeCount={search.activeFilterCount}
-					label="Filtres"
-					onClick={openSheet}
-					className="w-full lg:w-auto xl:hidden"
-				/>
 			</div>
 
 			<FilterSheet

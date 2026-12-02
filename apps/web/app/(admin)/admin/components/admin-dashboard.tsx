@@ -44,7 +44,7 @@ export function AdminDashboard() {
         <AdminDashboardSkeleton />
       ) : (
         <>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <AdminStatCard
               label="Utilisateurs"
               value={statsQuery.data.utilisateurs.total}
@@ -90,7 +90,7 @@ export function AdminDashboard() {
             />
           </div>
 
-          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
             <AdminEvolutionChart
               points={statsQuery.data.evolution}
               period={period}
