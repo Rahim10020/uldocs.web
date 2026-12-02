@@ -2,214 +2,214 @@
 
 import { X } from "lucide-react";
 import {
-	type ReactNode,
-	useCallback,
-	useEffect,
-	useId,
-	useRef,
-	useState,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
 } from "react";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { cn, getMotionDuration } from "@/lib/utils";
 
 const FOCUSABLE_SELECTOR =
-	"button:not([disabled]):not([tabindex='-1']), [href], input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+  "button:not([disabled]):not([tabindex='-1']), [href], input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 /**
  * Coquille de dialogue accessible : voile, piège de focus, Échap,
  * verrouillage du scroll et restauration du focus à la fermeture.
  */
 export function Modal({
-	open,
-	onClose,
-	title,
-	description,
-	children,
-	className,
-	dismissible = true,
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  className,
+  dismissible = true,
 }: {
-	open: boolean;
-	onClose: () => void;
-	title: string;
-	description?: string;
-	children: ReactNode;
-	className?: string;
-	/** Empêche la fermeture par Échap ou clic sur le voile pendant une action. */
-	dismissible?: boolean;
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  className?: string;
+  /** Empêche la fermeture par Échap ou clic sur le voile pendant une action. */
+  dismissible?: boolean;
 }) {
-	const titleId = useId();
-	const descriptionId = useId();
-	const dialogRef = useRef<HTMLDivElement>(null);
-	const onCloseRef = useRef(onClose);
-	const dismissibleRef = useRef(dismissible);
-	const closeTimerRef = useRef<number | null>(null);
-	const [isPresent, setIsPresent] = useState(open);
-	const [isVisible, setIsVisible] = useState(false);
+  const titleId = useId();
+  const descriptionId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  const dismissibleRef = useRef(dismissible);
+  const closeTimerRef = useRef<number | null>(null);
+  const [isPresent, setIsPresent] = useState(open);
+  const [isVisible, setIsVisible] = useState(false);
 
-	onCloseRef.current = onClose;
-	dismissibleRef.current = dismissible;
+  onCloseRef.current = onClose;
+  dismissibleRef.current = dismissible;
 
-	useBodyScrollLock(open && isVisible);
-	const visible = open && isVisible;
+  useBodyScrollLock(open && isVisible);
+  const visible = open && isVisible;
 
-	useEffect(() => {
-		if (open) {
-			setIsPresent(true);
-			if (closeTimerRef.current !== null) {
-				window.clearTimeout(closeTimerRef.current);
-				closeTimerRef.current = null;
-			}
-			const frame = window.requestAnimationFrame(() => setIsVisible(true));
-			return () => window.cancelAnimationFrame(frame);
-		}
+  useEffect(() => {
+    if (open) {
+      setIsPresent(true);
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      const frame = window.requestAnimationFrame(() => setIsVisible(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
 
-		setIsVisible(false);
-		if (!isPresent) return;
-		closeTimerRef.current = window.setTimeout(() => {
-			setIsPresent(false);
-			closeTimerRef.current = null;
-		}, getMotionDuration(200));
+    setIsVisible(false);
+    if (!isPresent) return;
+    closeTimerRef.current = window.setTimeout(() => {
+      setIsPresent(false);
+      closeTimerRef.current = null;
+    }, getMotionDuration(200));
 
-		return () => {
-			if (closeTimerRef.current !== null) {
-				window.clearTimeout(closeTimerRef.current);
-				closeTimerRef.current = null;
-			}
-		};
-	}, [open, isPresent]);
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, [open, isPresent]);
 
-	useEffect(
-		() => () => {
-			if (closeTimerRef.current !== null) {
-				window.clearTimeout(closeTimerRef.current);
-			}
-		},
-		[],
-	);
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    },
+    [],
+  );
 
-	const requestClose = useCallback(() => {
-		if (!dismissibleRef.current || closeTimerRef.current !== null) return;
-		setIsVisible(false);
-		closeTimerRef.current = window.setTimeout(() => {
-			closeTimerRef.current = null;
-			onCloseRef.current();
-		}, getMotionDuration(200));
-	}, []);
+  const requestClose = useCallback(() => {
+    if (!dismissibleRef.current || closeTimerRef.current !== null) return;
+    setIsVisible(false);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onCloseRef.current();
+    }, getMotionDuration(200));
+  }, []);
 
-	useEffect(() => {
-		if (!visible) {
-			return;
-		}
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
 
-		const previousFocus = document.activeElement as HTMLElement | null;
-		const dialog = dialogRef.current;
-		const focusTimer = window.setTimeout(() => {
-			const first = dialog?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-			(first ?? dialog)?.focus();
-		}, 0);
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    const focusTimer = window.setTimeout(() => {
+      const first = dialog?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (first ?? dialog)?.focus();
+    }, 0);
 
-		function handleKeyDown(event: KeyboardEvent) {
-			if (event.key === "Escape") {
-				event.preventDefault();
-				if (dismissibleRef.current) {
-					requestClose();
-				}
-				return;
-			}
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (dismissibleRef.current) {
+          requestClose();
+        }
+        return;
+      }
 
-			if (event.key !== "Tab" || !dialog) {
-				return;
-			}
+      if (event.key !== "Tab" || !dialog) {
+        return;
+      }
 
-			const focusable = Array.from(
-				dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-			).filter((element) => element.offsetParent !== null);
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.offsetParent !== null);
 
-			if (focusable.length === 0) {
-				event.preventDefault();
-				return;
-			}
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
 
-			const first = focusable[0];
-			const last = focusable[focusable.length - 1];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
 
-			if (event.shiftKey && document.activeElement === first) {
-				event.preventDefault();
-				last.focus();
-			} else if (!event.shiftKey && document.activeElement === last) {
-				event.preventDefault();
-				first.focus();
-			}
-		}
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
 
-		document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
 
-		return () => {
-			window.clearTimeout(focusTimer);
-			document.removeEventListener("keydown", handleKeyDown);
-			if (previousFocus?.isConnected) {
-				previousFocus.focus();
-			}
-		};
-	}, [visible, requestClose]);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus?.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, [visible, requestClose]);
 
-	if (!isPresent) {
-		return null;
-	}
+  if (!isPresent) {
+    return null;
+  }
 
-	return (
-		<div
-			aria-hidden={!visible}
-			inert={!visible}
-			className={cn(
-				"fixed inset-0 z-50 flex items-end justify-center p-0 transition-opacity duration-200 ease-out sm:items-center sm:p-4 motion-reduce:transition-none",
-				visible ? "opacity-100" : "pointer-events-none opacity-0",
-			)}
-		>
-			<button
-				type="button"
-				tabIndex={-1}
-				aria-label="Fermer la fenêtre"
-				disabled={!dismissible}
-				onClick={requestClose}
-				className="absolute inset-0 cursor-pointer bg-black-40 disabled:cursor-default"
-			/>
-			<div
-				ref={dialogRef}
-				role="dialog"
-				aria-modal={visible ? "true" : undefined}
-				aria-labelledby={titleId}
-				aria-describedby={description ? descriptionId : undefined}
-				tabIndex={-1}
-				className={cn(
-					"relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out sm:rounded-lg sm:p-7 motion-reduce:transition-none",
-					visible
-						? "translate-y-0 opacity-100 sm:scale-100"
-						: "translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95",
-					className,
-				)}
-			>
-				<button
-					type="button"
-					aria-label="Fermer"
-					onClick={requestClose}
-					disabled={!dismissible}
-					className="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-40"
-				>
-					<X aria-hidden className="size-5" />
-				</button>
+  return (
+    <div
+      aria-hidden={!visible}
+      inert={!visible}
+      className={cn(
+        "fixed inset-0 z-50 flex items-end justify-center p-0 transition-opacity duration-200 ease-out sm:items-center sm:p-4 motion-reduce:transition-none",
+        visible ? "opacity-100" : "pointer-events-none opacity-0",
+      )}
+    >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Fermer la fenêtre"
+        disabled={!dismissible}
+        onClick={requestClose}
+        className="absolute inset-0 cursor-pointer bg-black-40 disabled:cursor-default"
+      />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal={visible ? "true" : undefined}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
+        className={cn(
+          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out sm:rounded-lg sm:p-7 motion-reduce:transition-none",
+          visible
+            ? "translate-y-0 opacity-100 sm:scale-100"
+            : "translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95",
+          className,
+        )}
+      >
+        <button
+          type="button"
+          aria-label="Fermer"
+          onClick={requestClose}
+          disabled={!dismissible}
+          className="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <X aria-hidden className="size-5" />
+        </button>
 
-				<h2 id={titleId} className="pr-10 text-xl font-bold text-black">
-					{title}
-				</h2>
-				{description ? (
-					<p id={descriptionId} className="mt-1 text-sm text-black-60">
-						{description}
-					</p>
-				) : null}
+        <h2 id={titleId} className="pr-10 text-xl font-bold text-black">
+          {title}
+        </h2>
+        {description ? (
+          <p id={descriptionId} className="mt-1 text-sm text-black-60">
+            {description}
+          </p>
+        ) : null}
 
-				<div className="mt-5">{children}</div>
-			</div>
-		</div>
-	);
+        <div className="mt-5">{children}</div>
+      </div>
+    </div>
+  );
 }
