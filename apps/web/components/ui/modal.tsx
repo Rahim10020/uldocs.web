@@ -196,7 +196,7 @@ export function Modal({
 					disabled={!dismissible}
 					className="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-40"
 				>
-					<X aria-hidden className="size-4" />
+					<X aria-hidden className="size-5" />
 				</button>
 
 				<h2 id={titleId} className="pr-10 text-xl font-bold text-black">

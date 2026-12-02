@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronRight, SlidersHorizontal } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import type { TypeDocument } from "shared";
+import { ScrollArrowButton } from "@/components/ui/scroll-arrow-button";
+import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { TYPE_DOCUMENT_OPTIONS } from "@/lib/document-labels";
 import { cn } from "@/lib/utils";
 
@@ -18,48 +19,13 @@ export function UeTypeChips({
   onOpenFilters: () => void;
   activeFilterCount: number;
 }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-
-  const update = useCallback(() => {
-    const element = scrollRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    const maxScroll = element.scrollWidth - element.clientWidth;
-    setCanScrollNext(element.scrollLeft < maxScroll - 4);
-  }, []);
-
-  useEffect(() => {
-    const element = scrollRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    update();
-
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    element.addEventListener("scroll", update);
-
-    return () => {
-      observer.disconnect();
-      element.removeEventListener("scroll", update);
-    };
-  }, [update]);
-
-  const scrollNext = () => {
-    scrollRef.current?.scrollBy({ left: 200, behavior: "smooth" });
-  };
+  const { scrollRef, canScrollNext, scrollBy } = useHorizontalScroll();
 
   return (
     <div className="relative lg:hidden">
       <div
         ref={scrollRef}
-        className="flex items-center gap-2 overflow-x-auto pb-1 pr-12 scrollbar-none [&::-webkit-scrollbar]:hidden"
+        className="flex items-center gap-2 overflow-x-auto pb-1 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <button
           type="button"
@@ -94,18 +60,15 @@ export function UeTypeChips({
             {option.label}
           </TypeChip>
         ))}
-
-        {canScrollNext ? (
-          <button
-            type="button"
-            onClick={scrollNext}
-            aria-label="Afficher plus de types"
-            className="absolute right-0 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black-40 bg-white text-black shadow-sm transition-colors hover:text-primary"
-          >
-            <ChevronRight aria-hidden className="size-5" />
-          </button>
-        ) : null}
       </div>
+
+      {canScrollNext ? (
+        <ScrollArrowButton
+          direction="next"
+          onClick={() => scrollBy(1)}
+          label="Afficher plus de types"
+        />
+      ) : null}
     </div>
   );
 }

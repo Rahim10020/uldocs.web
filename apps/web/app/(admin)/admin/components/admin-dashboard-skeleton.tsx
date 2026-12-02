@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function AdminDashboardSkeleton() {
 	return (
 		<>
-			<div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+			<div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				{Array.from(
 					{ length: 4 },
 					(_, index) => `admin-dashboard-stat-${index}`,
@@ -13,7 +13,7 @@ export function AdminDashboardSkeleton() {
 				))}
 			</div>
 
-			<div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+			<div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
 				<Skeleton className="h-96 rounded-xl" />
 				<Skeleton className="h-96 rounded-xl" />
 			</div>

@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { FilterButton } from "@/components/shared/filter-button";
 import { FilterField, FilterSheet } from "@/components/shared/filter-sheet";
 import { ResetFiltersButton } from "@/components/shared/reset-filters-button";
 import { Button } from "@/components/ui/button";
+import { ScrollArrowButton } from "@/components/ui/scroll-arrow-button";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import type { useDocumentsSearch } from "@/hooks/use-documents-search";
 import { formatNiveau, formatSemestre } from "@/lib/academic-labels";
 import {
@@ -130,48 +131,13 @@ function MobileFilterRow({
   yearOptions: { value: string; label: string }[];
   onOpenSheet: () => void;
 }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-
-  const update = useCallback(() => {
-    const element = scrollRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    const maxScroll = element.scrollWidth - element.clientWidth;
-    setCanScrollNext(element.scrollLeft < maxScroll - 4);
-  }, []);
-
-  useEffect(() => {
-    const element = scrollRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    update();
-
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    element.addEventListener("scroll", update);
-
-    return () => {
-      observer.disconnect();
-      element.removeEventListener("scroll", update);
-    };
-  }, [update]);
-
-  const scrollNext = () => {
-    scrollRef.current?.scrollBy({ left: 200, behavior: "smooth" });
-  };
+  const { scrollRef, canScrollNext, scrollBy } = useHorizontalScroll();
 
   return (
     <div className="relative lg:hidden">
       <div
         ref={scrollRef}
-        className="flex items-center gap-2 overflow-x-auto pb-1 pr-12 scrollbar-none [&::-webkit-scrollbar]:hidden"
+        className="flex items-center gap-2 overflow-x-auto pb-1 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <FilterButton
           activeCount={search.activeFilterCount}
@@ -201,18 +167,15 @@ function MobileFilterRow({
           onChange={search.setType}
           className="w-32 shrink-0"
         />
-
-        {canScrollNext ? (
-          <button
-            type="button"
-            onClick={scrollNext}
-            aria-label="Afficher plus de filtres"
-            className="absolute right-0 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black-40 bg-white text-black shadow-sm transition-colors hover:text-primary"
-          >
-            <ChevronRight aria-hidden className="size-5" />
-          </button>
-        ) : null}
       </div>
+
+      {canScrollNext ? (
+        <ScrollArrowButton
+          direction="next"
+          onClick={() => scrollBy(1)}
+          label="Afficher plus de filtres"
+        />
+      ) : null}
     </div>
   );
 }

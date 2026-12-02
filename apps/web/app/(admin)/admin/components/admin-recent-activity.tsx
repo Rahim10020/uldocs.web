@@ -19,7 +19,7 @@ export function AdminRecentActivity() {
   const entries = auditQuery.data?.data ?? [];
 
   return (
-    <section className="rounded-xl border border-black-10 bg-white p-5 sm:p-6">
+    <section className="min-w-0 rounded-xl border border-black-10 bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-black">Dernières actions</h2>
         <Link

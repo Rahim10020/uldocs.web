@@ -240,7 +240,7 @@ export function ProfileDocumentGrid({
 
 			{matchingDocuments.length === 0 ? (
 				search.trim() ? (
-					<div className="mt-6 rounded-md border border-black-10 bg-surface p-8 text-center">
+					<div className="mt-6 rounded-md bg-surface p-8 text-center">
 						<Search aria-hidden className="mx-auto size-8 text-black-40" />
 						<p className="mt-3 text-sm text-black-60">
 							Aucun document ne correspond à « {search.trim()} ».

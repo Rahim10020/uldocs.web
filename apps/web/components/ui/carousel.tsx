@@ -1,13 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type { ReactNode } from "react";
+import { ScrollArrowButton } from "@/components/ui/scroll-arrow-button";
+import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,87 +18,36 @@ export function Carousel({
   ariaLabel: string;
   className?: string;
 }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-
-  const update = useCallback(() => {
-    const element = scrollRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    const maxScroll = element.scrollWidth - element.clientWidth;
-
-    setCanScrollPrev(element.scrollLeft > 4);
-    setCanScrollNext(element.scrollLeft < maxScroll - 4);
-  }, []);
-
-  useEffect(() => {
-    const element = scrollRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    update();
-
-    const resizeObserver = new ResizeObserver(update);
-    const mutationObserver = new MutationObserver(update);
-
-    resizeObserver.observe(element);
-    mutationObserver.observe(element, { childList: true });
-
-    return () => {
-      resizeObserver.disconnect();
-      mutationObserver.disconnect();
-    };
-  }, [update]);
-
-  const scroll = (direction: 1 | -1) => {
-    const element = scrollRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    element.scrollBy({
-      left: direction * element.clientWidth * 0.85,
-      behavior: "smooth",
-    });
-  };
+  const { scrollRef, canScrollPrev, canScrollNext, scrollPage } =
+    useHorizontalScroll();
 
   return (
     <section aria-label={ariaLabel} className={cn("relative", className)}>
       <div
         ref={scrollRef}
-        onScroll={update}
-        className="grid snap-x snap-mandatory auto-cols-[calc((100%-1rem)/2)] grid-flow-col gap-4 overflow-x-auto pb-1 scrollbar-none md:auto-cols-[calc((100%-3rem)/3)] md:gap-6 lg:auto-cols-[calc((100%-4.5rem)/4)] xl:auto-cols-[calc((100%-6rem)/5)] [&::-webkit-scrollbar]:hidden *:snap-start"
+        className="grid snap-x snap-mandatory auto-cols-[calc((100%-1rem)/2)] grid-flow-col gap-4 overflow-x-auto pb-1 [scrollbar-width:none] md:auto-cols-[calc((100%-3rem)/3)] md:gap-6 lg:auto-cols-[calc((100%-4.5rem)/4)] xl:auto-cols-[calc((100%-6rem)/5)] [&::-webkit-scrollbar]:hidden *:snap-start"
       >
         {children}
       </div>
 
       {canScrollPrev ? (
-        <button
-          type="button"
-          onClick={() => scroll(-1)}
-          aria-label="Faire défiler vers la gauche"
-          className="absolute z-20 cursor-pointer left-2 top-1/2 flex size-14 lg:size-10 -translate-y-1/2 items-center justify-center rounded-full border border-black-10 bg-white text-black shadow-md transition-colors hover:text-primary md:-left-4 xl:-left-10"
-        >
-          <ChevronLeft aria-hidden className="size-6 lg:size-5" />
-        </button>
+        <ScrollArrowButton
+          direction="prev"
+          onClick={() => scrollPage(-1)}
+          label="Faire défiler vers la gauche"
+          className="left-2 z-20 size-14 border-black-10 shadow-md md:-left-4 lg:size-10 xl:-left-10"
+          iconClassName="size-6 lg:size-5"
+        />
       ) : null}
 
       {canScrollNext ? (
-        <button
-          type="button"
-          onClick={() => scroll(1)}
-          aria-label="Faire défiler vers la droite"
-          className="absolute z-20 cursor-pointer right-2 top-1/2 flex size-14 lg:size-10 -translate-y-1/2 items-center justify-center rounded-full border border-black-10 bg-white text-black shadow-md transition-colors hover:text-primary md:-right-4 xl:-right-10"
-        >
-          <ChevronRight aria-hidden className="size-6 lg:size-5" />
-        </button>
+        <ScrollArrowButton
+          direction="next"
+          onClick={() => scrollPage(1)}
+          label="Faire défiler vers la droite"
+          className="right-2 z-20 size-14 border-black-10 shadow-md md:-right-4 lg:size-10 xl:-right-10"
+          iconClassName="size-6 lg:size-5"
+        />
       ) : null}
     </section>
   );
