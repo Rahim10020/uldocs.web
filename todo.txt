@@ -39,3 +39,4 @@ la partie securite de parametres
 -- plus de demande de plus de precision pour un signalement.
 
 -- adoucir l'ouverture du menu sur mobile. trouver d'autres trucs qui necessiterais un adoucissement.
+-- corriger le probleme d'ouverture du menu d'actions admin.
