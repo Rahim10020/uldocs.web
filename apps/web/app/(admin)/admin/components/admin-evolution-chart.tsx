@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { AdminStatsPeriod, AdminStatsPoint } from "shared";
+import { ScrollArrowButton } from "@/components/ui/scroll-arrow-button";
+import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import {
   ADMIN_CHART_METRIC_LABELS,
   ADMIN_CHART_METRICS,
@@ -35,6 +37,8 @@ export function AdminEvolutionChart({
   const [selectedIndex, setSelectedIndex] = useState(
     Math.max(0, points.length - 1),
   );
+  const { scrollRef, canScrollNext, scrollBy } =
+    useHorizontalScroll<HTMLFieldSetElement>();
 
   const values = points.map((point) => getAdminMetricValue(point, metric));
   const geometry = buildAdminChartGeometry(
@@ -100,25 +104,37 @@ export function AdminEvolutionChart({
         </fieldset>
       </div>
 
-      <fieldset className="mt-4 flex min-w-0 gap-1 overflow-x-auto border-0 p-0 pb-1">
-        <legend className="sr-only">Métrique du graphique</legend>
-        {ADMIN_CHART_METRICS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setMetric(value)}
-            aria-pressed={value === metric}
-            className={cn(
-              "shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
-              value === metric
-                ? "bg-primary text-white"
-                : "bg-black-5 text-black-60 hover:bg-black-10 hover:text-black",
-            )}
-          >
-            {ADMIN_CHART_METRIC_LABELS[value]}
-          </button>
-        ))}
-      </fieldset>
+      <div className="relative mt-4">
+        <fieldset
+          ref={scrollRef}
+          className="flex min-w-0 gap-1 overflow-x-auto border-0 p-0 pr-12 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <legend className="sr-only">Métrique du graphique</legend>
+          {ADMIN_CHART_METRICS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setMetric(value)}
+              aria-pressed={value === metric}
+              className={cn(
+                "shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
+                value === metric
+                  ? "bg-primary text-white"
+                  : "bg-black-5 text-black-60 hover:bg-black-10 hover:text-black",
+              )}
+            >
+              {ADMIN_CHART_METRIC_LABELS[value]}
+            </button>
+          ))}
+        </fieldset>
+        {canScrollNext ? (
+          <ScrollArrowButton
+            direction="next"
+            onClick={() => scrollBy(1)}
+            label="Afficher plus de métriques"
+          />
+        ) : null}
+      </div>
 
       <svg
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
