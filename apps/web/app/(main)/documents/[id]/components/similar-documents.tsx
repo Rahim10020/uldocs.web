@@ -38,7 +38,7 @@ export function SimilarDocuments({
         <div className="mt-4 flex flex-col gap-4">
           {SIMILAR_SKELETON_KEYS.map((key) => (
             <div key={key} className="flex gap-3">
-              <Skeleton className="h-24 w-[78px] shrink-0" />
+              <Skeleton className="h-24 w-19.5 shrink-0" />
               <div className="flex-1 space-y-2 pt-1">
                 <Skeleton className="h-3 w-1/2" />
                 <Skeleton className="h-4 w-full" />
@@ -72,7 +72,7 @@ function SimilarDocumentCard({ document }: { document: DocumentListItem }) {
       href={routes.document(document.id)}
       className="group flex gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
     >
-      <div className="relative flex h-24 w-[78px] shrink-0 items-center justify-center overflow-hidden border border-black-10 bg-surface">
+      <div className="relative flex h-24 w-19.5 shrink-0 items-center justify-center overflow-hidden border border-black-10 bg-surface">
         <FormatBadge
           format={document.format}
           className="absolute left-1.5 top-1.5 px-1.5 py-0.5 text-[8px]"
