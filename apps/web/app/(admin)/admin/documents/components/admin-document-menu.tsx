@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Trash2, User } from "lucide-react";
+import { Pencil, Trash2, User } from "lucide-react";
 import { useState } from "react";
 import type { DocumentListItem } from "shared";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -35,10 +35,10 @@ export function AdminDocumentMenu({
 
 	const items: ActionMenuItem[] = [
 		{
-			key: "view",
-			label: "Voir le document",
-			icon: Eye,
-			href: routes.document(document.id),
+			key: "edit",
+			label: "Modifier le document",
+			icon: Pencil,
+			href: routes.documentEdit(document.id),
 		},
 		{
 			key: "uploader",

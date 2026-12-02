@@ -2268,9 +2268,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/documents/components/admin-document-menu.tsx": {
-    "mtime": 1796224715.2045753,
-    "seen": 1796225027.147144,
-    "ast_hash": "3f495a3382ce76f8378121ea2cfef8e2",
+    "mtime": 1796226517.8675692,
+    "seen": 1796226541.4148881,
+    "ast_hash": "8db2651e4a9b5b465ddf6a4c16419000",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/documents/components/admin-documents-content.tsx": {
