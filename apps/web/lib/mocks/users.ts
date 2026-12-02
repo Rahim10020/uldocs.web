@@ -169,15 +169,116 @@ const MOCK_PASSWORDS = new Map(
   MOCK_USERS.map((user) => [user.email, MOCK_PASSWORD]),
 );
 
-/** Session mock : Akouvi est connectée au premier chargement. */
-let sessionUserId: number | null = CURRENT_USER.id;
+const SESSION_STORAGE_KEY = "uldocs-mock-session-user";
 
-export function getMockSessionUser(): Utilisateur | null {
-  if (sessionUserId === null) {
+/**
+ * Session mock : Akouvi est connectée au premier chargement.
+ * L'id est aussi conservé dans `localStorage` pour survivre aux rechargements,
+ * comme le ferait un cookie de session côté backend.
+ */
+let sessionUserId: number | null | undefined;
+
+function getSessionStorage(): Storage | null {
+  if (typeof window === "undefined") {
     return null;
   }
 
-  return MOCK_USERS.find((user) => user.id === sessionUserId) ?? null;
+  try {
+    return window.localStorage;
+  } catch {
+    // Stockage indisponible (navigation privée, quota…) : session en mémoire.
+    return null;
+  }
+}
+
+function readStoredSessionUserId(): number | null | undefined {
+  const storage = getSessionStorage();
+
+  if (!storage) {
+    return undefined;
+  }
+
+  try {
+    const raw = storage.getItem(SESSION_STORAGE_KEY);
+
+    if (raw === null) {
+      return undefined;
+    }
+
+    const parsed: unknown = JSON.parse(raw);
+
+    if (parsed === null) {
+      return null;
+    }
+
+    if (
+      typeof parsed === "number" &&
+      Number.isInteger(parsed) &&
+      MOCK_USERS.some((user) => user.id === parsed)
+    ) {
+      return parsed;
+    }
+
+    storage.removeItem(SESSION_STORAGE_KEY);
+    return undefined;
+  } catch {
+    storage.removeItem(SESSION_STORAGE_KEY);
+    return undefined;
+  }
+}
+
+function writeStoredSessionUserId(userId: number | null): void {
+  const storage = getSessionStorage();
+
+  if (!storage) {
+    return;
+  }
+
+  try {
+    storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userId));
+  } catch {
+    // Stockage indisponible : la session reste en mémoire pour cet onglet.
+  }
+}
+
+function clearStoredSessionUserId(): void {
+  const storage = getSessionStorage();
+
+  if (!storage) {
+    return;
+  }
+
+  try {
+    storage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // Stockage indisponible : rien à nettoyer.
+  }
+}
+
+function resolveSessionUserId(): number | null {
+  if (sessionUserId !== undefined) {
+    return sessionUserId;
+  }
+
+  const stored = readStoredSessionUserId();
+  sessionUserId = stored === undefined ? CURRENT_USER.id : stored;
+
+  return sessionUserId;
+}
+
+function setSessionUserId(userId: number | null): void {
+  sessionUserId = userId;
+  writeStoredSessionUserId(userId);
+}
+
+export function getMockSessionUser(): Utilisateur | null {
+  const userId = resolveSessionUserId();
+
+  if (userId === null) {
+    return null;
+  }
+
+  return MOCK_USERS.find((user) => user.id === userId) ?? null;
 }
 
 export function requireMockSession(): Utilisateur {
@@ -251,7 +352,7 @@ export function loginMock({ email, motDePasse }: LoginPayload): Utilisateur {
   };
   const index = MOCK_USERS.findIndex((item) => item.id === user.id);
   MOCK_USERS[index] = connectedUser;
-  sessionUserId = connectedUser.id;
+  setSessionUserId(connectedUser.id);
 
   return connectedUser;
 }
@@ -289,7 +390,7 @@ export function registerMock({
 
   MOCK_USERS.push(user);
   MOCK_PASSWORDS.set(normalizedEmail, motDePasse);
-  sessionUserId = user.id;
+  setSessionUserId(user.id);
 
   return user;
 }
@@ -325,10 +426,11 @@ export function updateMockProfile(payload: UpdateProfilePayload): Utilisateur {
 }
 
 export function logoutMock(): void {
-  sessionUserId = null;
+  setSessionUserId(null);
 }
 
 /** Réinitialise la session mock (tests ou démonstration). */
 export function resetMockAuth(userId: number | null = CURRENT_USER.id): void {
   sessionUserId = userId;
+  clearStoredSessionUserId();
 }
