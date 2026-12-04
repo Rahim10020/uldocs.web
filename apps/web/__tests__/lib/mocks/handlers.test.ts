@@ -274,6 +274,17 @@ describe("routeur mock", () => {
 		expect(updated.anneeAcademique).toBe("2026-2027");
 	});
 
+	it("autorise un administrateur à modifier le document d'un autre utilisateur", async () => {
+		resetMockAuth(8);
+
+		const updated = (await mockRequest("/documents/1", {
+			method: "PATCH",
+			body: JSON.stringify({ titre: "Modifié par un administrateur" }),
+		})) as DocumentDetail;
+
+		expect(updated.titre).toBe("Modifié par un administrateur");
+	});
+
 	it("refuse la modification sans session, pour un non-auteur ou avec des données invalides", async () => {
 		await expect(
 			mockRequest("/documents/1", {

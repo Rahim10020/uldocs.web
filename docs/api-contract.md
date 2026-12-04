@@ -565,6 +565,8 @@ long).
 
 - Les listes publiques ne renvoient que `statut = "valide"`.
 - L'auteur voit aussi ses documents `en_attente` dans `/documents/mine`.
+- `PATCH /documents/:id` et `DELETE /documents/:id` sont réservés à l'auteur
+  du document ou à un administrateur (`403` sinon).
 - `GET /documents/favorites` exige une session (401 sinon) et ne renvoie que
   les documents validés, triés du plus récent au plus ancien.
 - `POST /documents/:id/download` exige une session (401 sinon) et enregistre

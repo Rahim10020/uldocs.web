@@ -905,7 +905,7 @@ export async function mockRequest(
 			throw new ApiError("Document introuvable", 404, "NOT_FOUND");
 		}
 
-		if (existing.uploader.id !== user.id) {
+		if (existing.uploader.id !== user.id && user.role !== "admin") {
 			throw new ApiError(
 				"Tu ne peux modifier que tes propres documents",
 				403,
