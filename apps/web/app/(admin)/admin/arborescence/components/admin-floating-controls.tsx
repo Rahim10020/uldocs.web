@@ -22,7 +22,7 @@ export function AdminFloatingControls({
 }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 hidden justify-center px-4 md:flex">
-      <div className="pointer-events-auto flex items-center gap-2 border border-black bg-white p-2 shadow-md">
+      <div className="pointer-events-auto flex items-center gap-2 rounded border border-black bg-white p-2 shadow-md">
         <Button onClick={onAdd} className="h-9 px-4 text-sm">
           <Plus aria-hidden className="size-4" />
           Ajouter une structure

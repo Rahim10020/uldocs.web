@@ -345,7 +345,7 @@ export function AdminTreeContent() {
 
           <div className={cn(path.length > 0 && "hidden md:block")}>
             <h1 className="text-2xl font-semibold text-black lg:text-3xl">
-              Gestion de larborescence académique
+              Gestion de l'arborescence académique
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-black-60">
               Gère les facultés, filières, niveaux, semestres et UE de
