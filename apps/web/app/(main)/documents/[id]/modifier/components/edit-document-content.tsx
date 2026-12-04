@@ -100,7 +100,7 @@ export function EditDocumentContent({ documentId }: { documentId: number }) {
     return (
       <Container className="py-20">
         <div className="mx-auto flex max-w-md flex-col items-center text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-surface text-black-60 ring-1 ring-black-10">
+          <span className="flex size-12 items-center justify-center text-black-60">
             <Lock aria-hidden className="size-5" />
           </span>
           <h1 className="mt-4 text-2xl font-bold text-black">
