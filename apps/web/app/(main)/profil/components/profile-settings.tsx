@@ -1,10 +1,16 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Toggle } from "@/components/ui/toggle";
+import { changePassword, deleteMyAccount } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/errors";
+import { queryKeys } from "@/lib/query-keys";
+import { routes } from "@/lib/routes";
 
 const INITIAL_NOTIFICATIONS = {
   newDocuments: true,
@@ -13,6 +19,16 @@ const INITIAL_NOTIFICATIONS = {
 
 /** Préférences et sécurité du compte personnel. */
 export function ProfileSettings() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const passwordMutation = useMutation({ mutationFn: changePassword });
+  const deleteMutation = useMutation({
+    mutationFn: deleteMyAccount,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
+      router.replace(routes.login);
+    },
+  });
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [notificationMessage, setNotificationMessage] = useState<string | null>(
     null,
@@ -30,15 +46,35 @@ export function ProfileSettings() {
 
   function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
 
     if (formData.get("newPassword") !== formData.get("confirmPassword")) {
       setPasswordMessage("Les nouveaux mots de passe ne correspondent pas.");
       return;
     }
 
-    setPasswordMessage(
-      "Le changement de mot de passe sera activé lorsque l’API du compte sera disponible.",
+    const currentPassword = String(formData.get("currentPassword") ?? "");
+    const newPassword = String(formData.get("newPassword") ?? "");
+    if (newPassword.length < 8) {
+      setPasswordMessage(
+        "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+      );
+      return;
+    }
+    setPasswordMessage(null);
+    passwordMutation.mutate(
+      { currentPassword, newPassword },
+      {
+        onSuccess: () => {
+          form.reset();
+          setPasswordMessage("Mot de passe mis à jour.");
+        },
+        onError: () =>
+          setPasswordMessage(
+            "Impossible de mettre à jour le mot de passe. Vérifie ton mot de passe actuel.",
+          ),
+      },
     );
   }
 
@@ -101,9 +137,12 @@ export function ProfileSettings() {
           />
           <button
             type="submit"
+            disabled={passwordMutation.isPending}
             className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 focus-visible:ring-offset-2 sm:w-auto"
           >
-            Mettre à jour le mot de passe
+            {passwordMutation.isPending
+              ? "Mise à jour…"
+              : "Mettre à jour le mot de passe"}
           </button>
           {passwordMessage ? (
             <p role="status" className="text-sm text-black-60">
@@ -148,16 +187,28 @@ export function ProfileSettings() {
       <ConfirmDialog
         open={deleteOpen}
         title="Supprimer ton compte ?"
-        description="Cette action est définitive. La suppression du compte sera disponible lorsque l’API du compte sera prête."
+        description="Cette action est définitive. Tu seras déconnecté. Le dernier administrateur actif ne peut pas supprimer son compte."
         confirmLabel="Confirmer la suppression"
         tone="error"
         icon={Trash2}
+        isPending={deleteMutation.isPending}
+        pendingLabel="Suppression…"
+        errorMessage={
+          deleteMutation.error ? "La suppression n’a pas abouti." : null
+        }
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => {
-          setDeleteOpen(false);
-          setDeleteMessage(
-            "La suppression du compte n’est pas encore reliée à l’API.",
-          );
+          deleteMutation.mutate(undefined, {
+            onSuccess: () => setDeleteOpen(false),
+            onError: (error) => {
+              setDeleteOpen(false);
+              setDeleteMessage(
+                error instanceof ApiError && error.status === 409
+                  ? "Le dernier compte administrateur actif ne peut pas être supprimé."
+                  : "Impossible de supprimer le compte. Réessaie.",
+              );
+            },
+          });
         }}
       />
     </div>

@@ -12,6 +12,7 @@ import {
   type AdminSearchParams,
   type AdminSemestreCreatePayload,
   type AdminSemestreUpdatePayload,
+  type AdminSettingsUpdatePayload,
   type AdminStatsPeriod,
   type AdminUeCreatePayload,
   type AdminUeUpdatePayload,
@@ -47,7 +48,7 @@ import {
   type VoteDocument,
 } from "shared";
 import { ApiError } from "../api/errors";
-import { getDocumentFormat, MAX_FILE_SIZE_BYTES } from "../document-upload";
+import { getDocumentFormat } from "../document-upload";
 import { getUeContext, mockAcademic } from "./academic";
 import {
   getMockAdminStats,
@@ -373,6 +374,11 @@ export async function mockRequest(
   const url = new URL(path, "http://mock.local");
   const { pathname, searchParams } = url;
 
+  if (method === "GET" && pathname === "/settings") {
+    const { getMockAdminSettings } = await import("./admin-settings");
+    return getMockAdminSettings();
+  }
+
   if (method === "GET" && pathname === "/academic/tree") {
     return mockAcademic.facultes;
   }
@@ -386,6 +392,14 @@ export async function mockRequest(
   }
 
   if (method === "POST" && pathname === "/auth/register") {
+    const { getMockAdminSettings } = await import("./admin-settings");
+    if (!getMockAdminSettings().registrationsEnabled) {
+      throw new ApiError(
+        "Les inscriptions sont temporairement fermées",
+        403,
+        "FORBIDDEN",
+      );
+    }
     return registerMock(readJsonBody<RegisterPayload>(init));
   }
 
@@ -402,9 +416,34 @@ export async function mockRequest(
     return undefined;
   }
 
+  if (method === "POST" && pathname === "/auth/change-password") {
+    const body = readJsonBody<{ currentPassword: string; newPassword: string }>(
+      init,
+    );
+    const { changeMockPassword } = await import("./users");
+    changeMockPassword(body.currentPassword, body.newPassword);
+    return undefined;
+  }
+
+  if (method === "DELETE" && pathname === "/users/me") {
+    const { deleteMockAccount } = await import("./users");
+    deleteMockAccount();
+    return undefined;
+  }
+
   if (method === "GET" && pathname === "/admin/stats") {
     requireMockAdmin();
     return getMockAdminStats(parseAdminStatsPeriod(searchParams.get("period")));
+  }
+
+  if (pathname === "/admin/settings") {
+    requireMockAdmin();
+    const { updateMockAdminSettings } = await import("./admin-settings");
+    if (method === "PATCH") {
+      return updateMockAdminSettings(
+        readJsonBody<AdminSettingsUpdatePayload>(init),
+      );
+    }
   }
 
   if (method === "GET" && pathname === "/admin/audit") {
@@ -647,15 +686,18 @@ export async function mockRequest(
       throw new ApiError("Fichier manquant", 400, "VALIDATION_ERROR");
     }
 
-    if (fichier.size > MAX_FILE_SIZE_BYTES) {
+    const { getMockAdminSettings } = await import("./admin-settings");
+    const settings = getMockAdminSettings();
+    if (fichier.size > settings.maxUploadSizeMb * 1024 * 1024) {
       throw new ApiError(
-        "Le fichier dépasse la taille maximale de 20 Mo",
+        `Le fichier dépasse la taille maximale de ${settings.maxUploadSizeMb} Mo`,
         413,
         "PAYLOAD_TOO_LARGE",
       );
     }
 
-    if (!getDocumentFormat(fichier)) {
+    const format = getDocumentFormat(fichier);
+    if (!format || !settings.allowedFormats.includes(format)) {
       throw new ApiError(
         "Format de fichier non accepté",
         400,
@@ -665,7 +707,7 @@ export async function mockRequest(
 
     const nbPages = readOptionalFormNumber(formData, "nbPages");
 
-    return createMockDocument({
+    const created = createMockDocument({
       titre,
       type: rawType as TypeDocument,
       ueId,
@@ -674,6 +716,8 @@ export async function mockRequest(
       fichier,
       uploader,
     });
+    if (!settings.manualDocumentValidation) created.statut = "valide";
+    return created;
   }
 
   if (method === "GET" && pathname === "/documents/mine") {

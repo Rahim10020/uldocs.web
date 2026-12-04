@@ -7,6 +7,8 @@ import { routes } from "@/lib/routes";
 type ProfileHeaderUser = {
   nom: string;
   avatarUrl: string | null;
+  email?: string;
+  role?: string;
 };
 
 type ProfileHeaderProps = {
@@ -37,6 +39,16 @@ export function ProfileHeader({
           <h1 className="text-lg font-bold tracking-tight text-black sm:text-3xl">
             {user.nom}
           </h1>
+          {user.role === "admin" ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-primary-10 px-3 py-1 text-xs font-semibold text-primary">
+                Administrateur
+              </span>
+              {user.email ? (
+                <span className="text-sm text-black-60">{user.email}</span>
+              ) : null}
+            </div>
+          ) : null}
           {academicLabel ? (
             <p className="mt-1 text-sm text-black-60 sm:text-base">
               {academicLabel}

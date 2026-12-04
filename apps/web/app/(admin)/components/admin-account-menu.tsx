@@ -8,7 +8,6 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { useLogout } from "@/hooks/use-logout";
 import { usePresence } from "@/hooks/use-presence";
 import { useSession } from "@/hooks/use-session";
-import { profileTabHref } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { getFirstName } from "@/lib/user";
 import { cn } from "@/lib/utils";
@@ -121,7 +120,7 @@ export function AdminAccountMenu() {
               Mon profil
             </Link>
             <Link
-              href={profileTabHref("parametres")}
+              href={routes.adminSettings}
               onClick={closeMenu}
               className="inline-flex items-center gap-2 rounded-sm px-3 py-2.5 text-base text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
             >

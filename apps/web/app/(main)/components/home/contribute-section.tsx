@@ -1,9 +1,14 @@
+"use client";
+
 import { UploadCloud } from "lucide-react";
 import { ContributeButtonLink } from "@/components/shared/contribute-link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { useAdminSettings } from "@/hooks/use-admin-settings";
+import { uploadFormatsLabel, uploadSizeLabel } from "@/lib/document-upload";
 
 export function ContributeSection() {
+  const { data: settings } = useAdminSettings();
   return (
     <section className="py-10 sm:py-12">
       <Container>
@@ -22,7 +27,7 @@ export function ContributeSection() {
         </div>
 
         <p className="mt-4 text-xs text-black-50">
-          PDF, DOCX, PPTX, images — 20 Mo max.
+          {uploadFormatsLabel(settings)} — {uploadSizeLabel(settings)} max.
         </p>
       </Container>
     </section>

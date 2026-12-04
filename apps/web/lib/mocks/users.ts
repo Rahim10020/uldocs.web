@@ -425,6 +425,43 @@ export function updateMockProfile(payload: UpdateProfilePayload): Utilisateur {
   return updatedUser;
 }
 
+export function changeMockPassword(
+  currentPassword: string,
+  newPassword: string,
+): void {
+  const user = requireMockSession();
+  if (
+    MOCK_PASSWORDS.get(user.email) !== currentPassword ||
+    newPassword.length < 8
+  ) {
+    throw new ApiError(
+      "Mot de passe actuel incorrect ou nouveau mot de passe invalide",
+      400,
+      "VALIDATION_ERROR",
+    );
+  }
+  MOCK_PASSWORDS.set(user.email, newPassword);
+}
+
+export function deleteMockAccount(): void {
+  const user = requireMockSession();
+  if (
+    user.role === "admin" &&
+    MOCK_USERS.filter(
+      (item) => item.role === "admin" && item.statut === "actif",
+    ).length <= 1
+  ) {
+    throw new ApiError(
+      "Le dernier compte administrateur ne peut pas être supprimé",
+      409,
+      "CONFLICT",
+    );
+  }
+  const index = MOCK_USERS.findIndex((item) => item.id === user.id);
+  MOCK_USERS[index] = { ...user, statut: "supprime" };
+  setSessionUserId(null);
+}
+
 export function logoutMock(): void {
   setSessionUserId(null);
 }

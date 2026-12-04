@@ -104,6 +104,34 @@ export type TriDocuments = "pertinence" | "recent" | "populaire" | "mieux_note";
 
 ## 4. DTO publiques
 
+### Configuration de la plateforme
+
+```ts
+export type AdminSettings = {
+  contactName: string;
+  contactEmail: string;
+  maxUploadSizeMb: number;
+  allowedFormats: FormatDocument[];
+  registrationsEnabled: boolean;
+  maintenanceMode: boolean;
+  manualDocumentValidation: boolean;
+  adminNotifications: {
+    newReports: boolean;
+    newDocuments: boolean;
+    userRegistrations: boolean;
+  };
+  twoFactorEnabled: boolean;
+};
+
+export type AdminSettingsUpdatePayload = Partial<AdminSettings>;
+```
+
+Le document de configuration est global à la plateforme. `maxUploadSizeMb`
+est un entier strictement positif; `allowedFormats` est un sous-ensemble non
+vide des formats partagés. La mise à jour fusionne les champs fournis et
+renvoie la configuration complète. `twoFactorEnabled` est en lecture seule
+tant que le parcours de configuration 2FA n'est pas disponible.
+
 ### 4.1 `DocumentListItem`
 
 Version dénormalisée destinée aux cartes : un seul appel suffit, pas de
@@ -503,6 +531,7 @@ export type AdminUeUpdatePayload = {
 | `PATCH` | `/auth/me`              | `UpdateProfilePayload`  | `Utilisateur` |
 | `POST`  | `/auth/forgot-password` | `{ email }`             | `204`         |
 | `POST`  | `/auth/reset-password`  | `{ token, motDePasse }` | `204`         |
+| `POST`  | `/auth/change-password` | `ChangePasswordPayload` | `204`         |
 
 `UpdateProfilePayload` permet de compléter ou de modifier le profil :
 
@@ -512,6 +541,11 @@ export type UpdateProfilePayload = {
   faculteId?: number | null;
   filiereId?: number | null;
   niveauId?: number | null;
+};
+
+export type ChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
 };
 ```
 
@@ -579,8 +613,10 @@ export type ReportDocumentPayload = {
 };
 ```
 
-- Upload : `pdf`, `docx`, `pptx`, `image`, **20 Mo max**, champ
-  `certification = true` obligatoire. Le document est créé en `en_attente`.
+- Upload : formats issus des valeurs partagées, champ
+  `certification = true` obligatoire. La limite de taille et les formats
+  effectifs sont ceux retournés par `GET /settings`. Le document est créé en
+  `en_attente` si `manualDocumentValidation` est actif, sinon en `valide`.
 - Un appel crée **un seul document** : le frontend enchaîne les appels pour un
   import multi-fichiers (10 fichiers maximum par import).
 
@@ -612,19 +648,22 @@ export type DocumentUpdatePayload = {
 
 ### Profil
 
-| Méthode | Chemin                 | Entrée                                                    | Sortie                        |
-| ------- | ---------------------- | --------------------------------------------------------- | ----------------------------- |
-| `GET`   | `/users/me`            | —                                                         | `Utilisateur`                 |
-| `PATCH` | `/users/me`            | `{ nom?, faculteId?, filiereId?, niveauId?, avatarUrl? }` | `Utilisateur`                 |
-| `GET`   | `/users/me/documents`  | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
-| `GET`   | `/users/:id`           | —                                                         | `PublicUserProfile`           |
-| `GET`   | `/users/:id/documents` | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
+| Méthode  | Chemin                 | Entrée                                                    | Sortie                        |
+| -------- | ---------------------- | --------------------------------------------------------- | ----------------------------- |
+| `GET`    | `/users/me`            | —                                                         | `Utilisateur`                 |
+| `DELETE` | `/users/me`            | —                                                         | `204`                         |
+| `PATCH`  | `/users/me`            | `{ nom?, faculteId?, filiereId?, niveauId?, avatarUrl? }` | `Utilisateur`                 |
+| `GET`    | `/users/me/documents`  | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
+| `GET`    | `/users/:id`           | —                                                         | `PublicUserProfile`           |
+| `GET`    | `/users/:id/documents` | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
 
 - `GET /users/:id` et `GET /users/:id/documents` sont publics : aucune session
   n'est requise.
 - Ces endpoints renvoient `404` si l'utilisateur n'existe pas.
 - `GET /users/:id/documents` ne renvoie que les documents `statut = "valide"`,
   triés du plus récent au plus ancien, comme les autres listes publiques.
+- La suppression de son propre compte invalide la session. Un administrateur
+  ne peut pas supprimer le dernier compte administrateur actif (`409 CONFLICT`).
 
 ### Modération et administration (phase finale V1)
 
@@ -635,6 +674,8 @@ export type DocumentUpdatePayload = {
 | `PATCH`  | `/reports/:id`                          | `RejectReportPayload`           | `SignalementDetail`              |
 | `POST`   | `/moderation/actions`                   | `ModerationActionPayload`       | `SignalementDetail`              |
 | `GET`    | `/admin/stats`                          | `AdminStatsPeriod`              | `AdminStats`                     |
+| `PATCH`  | `/admin/settings`                       | `AdminSettingsUpdatePayload`    | `AdminSettings`                  |
+| `GET`    | `/settings`                             | —                               | `AdminSettings`                  |
 | `GET`    | `/admin/audit`                          | `AuditSearchParams`             | `Paginated<AuditEntry>`          |
 | `GET`    | `/admin/users`                          | `AdminUserSearchParams`         | `Paginated<AdminUserListItem>`   |
 | `PATCH`  | `/admin/users/:id`                      | `AdminUserUpdatePayload`        | `AdminUserListItem`              |
@@ -661,6 +702,10 @@ export type DocumentUpdatePayload = {
   ou `admin` (`401` sans session, `403` sinon).
 - Les endpoints `/admin/*` exigent le rôle `admin` (`401` sans session, `403`
   sinon).
+- `GET /settings` est public et renvoie uniquement la configuration nécessaire
+  au comportement du site. `PATCH /admin/settings` est réservé aux admins.
+  L'inscription, l'upload et la publication doivent appliquer cette
+  configuration côté serveur; le frontend ne remplace pas ces contrôles.
 - `GET /admin/stats` accepte `period=7d|30d|12m` (défaut : `30d`). Les totaux
   proviennent des données réelles ; `evolution` contient des séries cumulées
   sur la période.
@@ -738,16 +783,16 @@ export type DocumentUpdatePayload = {
 
 ## 6. Erreurs
 
-| HTTP | `code`              | Cas                        |
-| ---- | ------------------- | -------------------------- |
-| 400  | `VALIDATION_ERROR`  | Payload invalide (Zod)     |
-| 401  | `UNAUTHORIZED`      | Session absente ou expirée |
-| 403  | `FORBIDDEN`         | Rôle insuffisant           |
-| 404  | `NOT_FOUND`         | Ressource inexistante      |
-| 409  | `CONFLICT`          | Email déjà utilisé         |
-| 413  | `PAYLOAD_TOO_LARGE` | Fichier > 20 Mo            |
-| 429  | `RATE_LIMITED`      | Trop de requêtes           |
-| 500  | `INTERNAL_ERROR`    | Erreur serveur             |
+| HTTP | `code`              | Cas                                     |
+| ---- | ------------------- | --------------------------------------- |
+| 400  | `VALIDATION_ERROR`  | Payload invalide (Zod)                  |
+| 401  | `UNAUTHORIZED`      | Session absente ou expirée              |
+| 403  | `FORBIDDEN`         | Rôle insuffisant                        |
+| 404  | `NOT_FOUND`         | Ressource inexistante                   |
+| 409  | `CONFLICT`          | Email déjà utilisé                      |
+| 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée |
+| 429  | `RATE_LIMITED`      | Trop de requêtes                        |
+| 500  | `INTERNAL_ERROR`    | Erreur serveur                          |
 
 Le front mappe `code` vers un message français ; il ne se base **jamais** sur
 le texte de `error`.

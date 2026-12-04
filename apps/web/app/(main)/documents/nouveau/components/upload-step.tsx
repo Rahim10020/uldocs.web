@@ -6,16 +6,18 @@ import { Button } from "@/components/ui/button";
 import type { NewDocumentFlowController } from "@/hooks/use-new-document-flow";
 import {
   fileSizeInKiloOctets,
-  MAX_FILE_SIZE_LABEL,
   MAX_UPLOAD_FILES,
-  UPLOAD_ACCEPT,
-  UPLOAD_FORMATS_LABEL,
+  uploadAccept,
+  uploadFormatsLabel,
+  uploadSizeLabel,
 } from "@/lib/document-upload";
 import { formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Étape 1 : sélection multiple par clic ou glisser-déposer. */
 export function UploadStep({ flow }: { flow: NewDocumentFlowController }) {
+  const formatsLabel = uploadFormatsLabel(flow.settings);
+  const sizeLabel = uploadSizeLabel(flow.settings);
   const inputId = useId();
   const helpId = useId();
   const mobileHelpId = `${helpId}-mobile`;
@@ -24,8 +26,7 @@ export function UploadStep({ flow }: { flow: NewDocumentFlowController }) {
   const limitReached = flow.files.length >= MAX_UPLOAD_FILES;
   const helpContent = (
     <>
-      Formats acceptés : {UPLOAD_FORMATS_LABEL} • Taille max :{" "}
-      {MAX_FILE_SIZE_LABEL}
+      Formats acceptés : {formatsLabel} • Taille max : {sizeLabel}
     </>
   );
 
@@ -96,11 +97,11 @@ export function UploadStep({ flow }: { flow: NewDocumentFlowController }) {
           id={inputId}
           type="file"
           multiple
-          accept={UPLOAD_ACCEPT}
+          accept={uploadAccept(flow.settings)}
           className="absolute inset-0 z-20 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           aria-label="Sélectionner des documents à importer"
           aria-describedby={`${mobileHelpId} ${helpId}`}
-          disabled={limitReached}
+          disabled={limitReached || flow.settingsLoading}
           onDragOver={(event) => {
             event.preventDefault();
             setDragActive(true);

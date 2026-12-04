@@ -478,3 +478,28 @@ export type AdminUserSearchParams = {
 export type AdminUserUpdatePayload =
   | { role: "moderateur"; statut?: never; raison: string }
   | { statut: StatutUtilisateur; role?: never; raison: string };
+
+/** Configuration générale de la plateforme (GET/PATCH /admin/settings). */
+export type AdminSettings = {
+  contactName: string;
+  contactEmail: string;
+  maxUploadSizeMb: number;
+  allowedFormats: FormatDocument[];
+  registrationsEnabled: boolean;
+  maintenanceMode: boolean;
+  manualDocumentValidation: boolean;
+  adminNotifications: {
+    newReports: boolean;
+    newDocuments: boolean;
+    userRegistrations: boolean;
+  };
+  /** L'activation réelle attend le parcours 2FA dédié. */
+  twoFactorEnabled: boolean;
+};
+
+export type AdminSettingsUpdatePayload = Partial<AdminSettings>;
+
+export type ChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+};

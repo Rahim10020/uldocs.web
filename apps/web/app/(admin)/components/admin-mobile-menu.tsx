@@ -11,7 +11,6 @@ import { useLogout } from "@/hooks/use-logout";
 import { usePresence } from "@/hooks/use-presence";
 import { useSession } from "@/hooks/use-session";
 import { ADMIN_NAV_ITEMS, isAdminNavItemActive } from "@/lib/admin-navigation";
-import { profileTabHref } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -199,7 +198,7 @@ export function AdminMobileMenu() {
                 Mon profil
               </Link>
               <Link
-                href={profileTabHref("parametres")}
+                href={routes.adminSettings}
                 onClick={closeMenu}
                 className="flex h-11 items-center gap-3 rounded-lg px-3 text-base font-medium text-black-70 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
               >
