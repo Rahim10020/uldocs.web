@@ -24,6 +24,8 @@ type ActionMenuProps = {
   placement?: "up" | "down";
   triggerLabel?: string;
   sheetTitle?: string;
+  /** Contexte affiché sous le titre de la feuille mobile. */
+  sheetDescription?: string;
   className?: string;
   triggerClassName?: string;
 };
@@ -38,6 +40,7 @@ export function ActionMenu({
   placement = "down",
   triggerLabel = "Options",
   sheetTitle = "Options",
+  sheetDescription,
   className,
   triggerClassName,
 }: ActionMenuProps) {
@@ -91,7 +94,9 @@ export function ActionMenu({
       ref={sheetRef}
       role="dialog"
       aria-modal="true"
-      aria-label={sheetTitle}
+      aria-label={
+        sheetDescription ? `${sheetTitle} : ${sheetDescription}` : sheetTitle
+      }
       className="fixed inset-0 z-80 flex items-end sm:hidden"
     >
       <button
@@ -101,13 +106,28 @@ export function ActionMenu({
         className="absolute inset-0 cursor-pointer bg-black-40"
       />
       <div className="relative w-full rounded-t-2xl bg-white pb-2">
-        <div className="flex items-center justify-between border-b border-black-10 px-4 py-3">
-          <span className="text-md font-semibold text-black">{sheetTitle}</span>
+        <div className="flex items-start justify-between gap-3 border-b border-black-10 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            {sheetDescription ? (
+              <>
+                <span className="block text-sm font-medium tracking-wide text-black-50">
+                  {sheetTitle}
+                </span>
+                <p className="mt-0.5 line-clamp-2 wrap-break-word text-md font-semibold text-black">
+                  {sheetDescription}
+                </p>
+              </>
+            ) : (
+              <span className="text-md font-semibold text-black">
+                {sheetTitle}
+              </span>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Fermer les options"
-            className="flex size-9 cursor-pointer items-center justify-center rounded text-black-60 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded text-black-60 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
           >
             <X aria-hidden className="size-5" />
           </button>

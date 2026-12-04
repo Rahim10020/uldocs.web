@@ -73,6 +73,7 @@ export function DocumentOwnerMenu({
 				placement={placement}
 				triggerLabel="Options du document"
 				sheetTitle="Options du document"
+				sheetDescription={doc.titre}
 				className={className}
 				triggerClassName={triggerClassName}
 			/>

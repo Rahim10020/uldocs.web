@@ -822,8 +822,8 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796224125.1562116,
-    "seen": 1796225027.1732633,
+    "mtime": 1796394175.0470455,
+    "seen": 1796394590.7175071,
     "ast_hash": "1802f5f82f30da03bd2d95443534d5d3",
     "semantic_hash": ""
   },
@@ -2046,9 +2046,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/confirm-dialog.tsx": {
-    "mtime": 1796221804.8541956,
-    "seen": 1796225027.1607947,
-    "ast_hash": "9ef5172eb54b7c0c99d1603c8b293e0e",
+    "mtime": 1796394511.6127968,
+    "seen": 1796394590.710457,
+    "ast_hash": "dfab4733718985c4621b11072a9a7ccf",
     "semantic_hash": ""
   },
   "apps/web/components/shared/contribute-link.tsx": {
@@ -2298,9 +2298,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/ui/action-menu.tsx": {
-    "mtime": 1796224941.0657392,
-    "seen": 1796225027.1625803,
-    "ast_hash": "713e35e639c709f9176dd0125c54014e",
+    "mtime": 1796394499.6891975,
+    "seen": 1796394590.711498,
+    "ast_hash": "e30ec24987683557b7f2634dae62ced9",
     "semantic_hash": ""
   },
   "apps/web/components/ui/selection-checkbox.tsx": {
@@ -2331,18 +2331,6 @@
     "mtime": 1796224337.7134612,
     "seen": 1796225027.168172,
     "ast_hash": "91eb6578ddcba2e93977d759e82ea31e",
-    "semantic_hash": ""
-  },
-  "admin-dashboard-all-docs-desktop.png": {
-    "mtime": 1796222176.0238261,
-    "seen": 1796225027.173356,
-    "ast_hash": "eef0b191545773d5acd1d5a3bd954531",
-    "semantic_hash": ""
-  },
-  "admin-dashboard-all-docs-mobile.png": {
-    "mtime": 1796222244.7692814,
-    "seen": 1796225027.1733594,
-    "ast_hash": "1148b037f7b04f45ca5e5d95748ece90",
     "semantic_hash": ""
   }
 }

@@ -33,9 +33,10 @@ dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le
 
 -- checker profil et dashboard de moderation sur vue mobile
 
--- on enleve l'email du modal de modification de profil. ca va maintenant se dans 
+-- on enleve l'email du modal de modification de profil. ca va maintenant se retrouver dans 
 la partie securite de parametres
 
 -- plus de demande de plus de precision pour un signalement.
 
--- adoucir l'ouverture du menu sur mobile. trouver d'autres trucs qui necessiterais un adoucissement.
+-- adoucir l'ouverture du menu sur mobile et aussi le repli de l'admin sidebar. trouver d'autres 
+trucs qui necessiterais un adoucissement.
