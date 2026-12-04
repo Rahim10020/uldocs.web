@@ -116,18 +116,18 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 **Objectif** : savoir qui a fait quoi et quand, au-delà de la dernière décision d'un signalement.
 
-- [ ] Définir le contrat : `GET /admin/audit` ou `GET /moderation/audit` avec pagination et filtres. `[API]`
-- [ ] Ajouter le type `AuditEntry` dans `packages/shared`. `[Shared]`
-- [ ] Ajouter l'endpoint client, le mock et le hook. `[Front]`
-- [ ] Créer l'écran de journal : date, acteur, action, cible, détails. `[Front]`
-- [ ] Ajouter les filtres : acteur, type d'action, période. `[Front]`
-- [ ] Ajouter les tests. `[Front]`
+- [x] Définir le contrat : `GET /admin/audit` réservé aux admins, avec pagination et filtres par action et période (7 ou 30 jours). `[API]`
+- [x] Ajouter / compléter le type `AuditEntry` et les paramètres de recherche dans `packages/shared`. `[Shared]`
+- [x] Ajouter l'endpoint client, le mock et le hook. `[Front]`
+- [x] Créer l'écran responsive de journal : date, acteur, action, cible, détails / raison. `[Front]`
+- [x] Ajouter les filtres par période et type d'action. `[Front]`
+- [x] Ajouter les tests des périodes, des filtres, du mock HTTP et du formatage. `[Front]`
 
 **Notes** :
 
-- `report-decision-summary.tsx` affiche seulement l'action, le modérateur et la raison.
-- La date de traitement existe dans les mocks, mais n'est pas affichée.
-- Le journal global n'existe pas.
+- Le filtre par acteur n'est pas retenu : le nom de l'acteur est affiché et mène à son profil, mais aucun select contenant potentiellement des centaines de comptes n'est proposé.
+- La période par défaut est `30d`; l'autre choix est `7d`. Les actions disponibles sont dérivées de `ACTIONS_AUDIT`.
+- Le mock frontend prend en charge la période et l'action. L'implémentation serveur de `GET /admin/audit` reste à faire dans `apps/api`, hors périmètre frontend.
 
 ### P0.6 — Retrait sur demande d'auteur
 

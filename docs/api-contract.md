@@ -79,12 +79,7 @@ export type CategorieContribution = (typeof CATEGORIES_CONTRIBUTION)[number];
 export type StatutDocument = "en_attente" | "valide" | "signale" | "retire";
 
 export type TypeDocument =
-  | "cours"
-  | "annale"
-  | "corrige"
-  | "resume"
-  | "td"
-  | "autre";
+  "cours" | "annale" | "corrige" | "resume" | "td" | "autre";
 
 export type FormatDocument = "pdf" | "docx" | "pptx" | "image";
 
@@ -100,11 +95,7 @@ export type MotifSignalement =
 export type StatutSignalement = "ouvert" | "en_cours" | "traite" | "rejete";
 
 export type ActionModeration =
-  | "valider"
-  | "retirer"
-  | "avertir"
-  | "suspendre"
-  | "bannir";
+  "valider" | "retirer" | "avertir" | "suspendre" | "bannir";
 
 export type TriDocuments = "pertinence" | "recent" | "populaire" | "mieux_note";
 ```
@@ -342,10 +333,7 @@ export type AuditAction =
   | "role_modifie";
 
 export type AuditTargetType =
-  | "document"
-  | "utilisateur"
-  | "signalement"
-  | "systeme";
+  "document" | "utilisateur" | "signalement" | "systeme";
 
 export type AuditEntry = {
   id: number;
@@ -360,7 +348,10 @@ export type AuditEntry = {
   dateAction: string;
 };
 
+export type AuditPeriod = Exclude<AdminStatsPeriod, "12m">;
+
 export type AuditSearchParams = {
+  period?: AuditPeriod;
   action?: AuditAction;
   page?: number;
   pageSize?: number;
@@ -548,20 +539,20 @@ long).
 
 ### Documents
 
-| Méthode  | Chemin                    | Entrée                    | Sortie                        |
-| -------- | ------------------------- | ------------------------- | ----------------------------- |
-| `GET`    | `/documents`              | `DocumentSearchParams`    | `Paginated<DocumentListItem>` |
-| `GET`    | `/documents/:id`          | —                         | `DocumentDetail`              |
-| `GET`    | `/documents/mine`         | `page`, `pageSize`        | `Paginated<DocumentListItem>` |
-| `GET`    | `/documents/favorites`    | `page`, `pageSize`        | `Paginated<DocumentListItem>` |
-| `POST`   | `/documents`              | `multipart/form-data`     | `DocumentDetail`              |
-| `PATCH`  | `/documents/:id`          | `DocumentUpdatePayload`   | `DocumentDetail`              |
-| `DELETE` | `/documents/:id`          | —                         | `204`                         |
-| `POST`   | `/documents/:id/download` | —                         | `{ url: string }`             |
-| `POST`   | `/documents/:id/favorite` | —                         | `204`                         |
-| `DELETE` | `/documents/:id/favorite` | —                         | `204`                         |
-| `PUT`    | `/documents/:id/reaction` | `{ valeur: VoteDocument \| null }` | `DocumentReaction` |
-| `POST`   | `/documents/:id/report`   | `{ motif, commentaire? }` | `Signalement`                 |
+| Méthode  | Chemin                    | Entrée                             | Sortie                        |
+| -------- | ------------------------- | ---------------------------------- | ----------------------------- |
+| `GET`    | `/documents`              | `DocumentSearchParams`             | `Paginated<DocumentListItem>` |
+| `GET`    | `/documents/:id`          | —                                  | `DocumentDetail`              |
+| `GET`    | `/documents/mine`         | `page`, `pageSize`                 | `Paginated<DocumentListItem>` |
+| `GET`    | `/documents/favorites`    | `page`, `pageSize`                 | `Paginated<DocumentListItem>` |
+| `POST`   | `/documents`              | `multipart/form-data`              | `DocumentDetail`              |
+| `PATCH`  | `/documents/:id`          | `DocumentUpdatePayload`            | `DocumentDetail`              |
+| `DELETE` | `/documents/:id`          | —                                  | `204`                         |
+| `POST`   | `/documents/:id/download` | —                                  | `{ url: string }`             |
+| `POST`   | `/documents/:id/favorite` | —                                  | `204`                         |
+| `DELETE` | `/documents/:id/favorite` | —                                  | `204`                         |
+| `PUT`    | `/documents/:id/reaction` | `{ valeur: VoteDocument \| null }` | `DocumentReaction`            |
+| `POST`   | `/documents/:id/report`   | `{ motif, commentaire? }`          | `Signalement`                 |
 
 - Les listes publiques ne renvoient que `statut = "valide"`.
 - L'auteur voit aussi ses documents `en_attente` dans `/documents/mine`.
@@ -621,13 +612,13 @@ export type DocumentUpdatePayload = {
 
 ### Profil
 
-| Méthode | Chemin                | Entrée                                                    | Sortie                        |
-| ------- | --------------------- | --------------------------------------------------------- | ----------------------------- |
-| `GET`   | `/users/me`           | —                                                         | `Utilisateur`                 |
-| `PATCH` | `/users/me`           | `{ nom?, faculteId?, filiereId?, niveauId?, avatarUrl? }` | `Utilisateur`                 |
-| `GET`   | `/users/me/documents` | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
-| `GET`   | `/users/:id`          | —                                                         | `PublicUserProfile`           |
-| `GET`   | `/users/:id/documents` | `page`, `pageSize`                                       | `Paginated<DocumentListItem>` |
+| Méthode | Chemin                 | Entrée                                                    | Sortie                        |
+| ------- | ---------------------- | --------------------------------------------------------- | ----------------------------- |
+| `GET`   | `/users/me`            | —                                                         | `Utilisateur`                 |
+| `PATCH` | `/users/me`            | `{ nom?, faculteId?, filiereId?, niveauId?, avatarUrl? }` | `Utilisateur`                 |
+| `GET`   | `/users/me/documents`  | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
+| `GET`   | `/users/:id`           | —                                                         | `PublicUserProfile`           |
+| `GET`   | `/users/:id/documents` | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
 
 - `GET /users/:id` et `GET /users/:id/documents` sont publics : aucune session
   n'est requise.
@@ -637,34 +628,34 @@ export type DocumentUpdatePayload = {
 
 ### Modération et administration (phase finale V1)
 
-| Méthode | Chemin                | Entrée                    | Sortie                           |
-| ------- | --------------------- | ------------------------- | -------------------------------- |
-| `GET`   | `/reports`            | `ReportSearchParams`      | `Paginated<SignalementListItem>` |
-| `GET`   | `/reports/:id`        | —                         | `SignalementDetail`              |
-| `PATCH` | `/reports/:id`        | `RejectReportPayload`     | `SignalementDetail`              |
-| `POST`  | `/moderation/actions` | `ModerationActionPayload` | `SignalementDetail`              |
-| `GET`   | `/admin/stats`        | `AdminStatsPeriod`        | `AdminStats`                     |
-| `GET`   | `/admin/audit`        | `AuditSearchParams`       | `Paginated<AuditEntry>`          |
-| `GET`   | `/admin/users`        | `AdminUserSearchParams`   | `Paginated<AdminUserListItem>`   |
-| `PATCH` | `/admin/users/:id`    | `AdminUserUpdatePayload`  | `AdminUserListItem`              |
-| `GET`   | `/admin/documents`    | `AdminSearchParams`       | `Paginated<DocumentListItem>`    |
-| `GET`   | `/admin/academic/tree` | —                        | `AdminFaculteTree`               |
-| `POST`  | `/admin/academic/facultes` | `AdminFaculteCreatePayload` | `AdminFaculteNode`        |
-| `PATCH` | `/admin/academic/facultes/:id` | `AdminFaculteUpdatePayload` | `AdminFaculteNode`     |
-| `DELETE` | `/admin/academic/facultes/:id` | — | `204`                       |
-| `POST` | `/admin/academic/facultes/bulk-delete` | `AdminFaculteBulkDeletePayload` | `AdminFaculteBulkDeleteResult` |
-| `POST`  | `/admin/academic/facultes/:id/filieres` | `AdminFiliereCreatePayload` | `AdminFiliereNode` |
-| `PATCH` | `/admin/academic/filieres/:id` | `AdminFiliereUpdatePayload` | `AdminFiliereNode`  |
-| `DELETE` | `/admin/academic/filieres/:id` | — | `204`                       |
-| `POST`  | `/admin/academic/filieres/:id/niveaux` | `AdminNiveauCreatePayload` | `AdminNiveauNode` |
-| `PATCH` | `/admin/academic/niveaux/:id` | `AdminNiveauUpdatePayload` | `AdminNiveauNode`    |
-| `DELETE` | `/admin/academic/niveaux/:id` | — | `204`                       |
-| `POST`  | `/admin/academic/niveaux/:id/semestres` | `AdminSemestreCreatePayload` | `AdminSemestreNode` |
-| `PATCH` | `/admin/academic/semestres/:id` | `AdminSemestreUpdatePayload` | `AdminSemestreNode` |
-| `DELETE` | `/admin/academic/semestres/:id` | — | `204`                       |
-| `POST`  | `/admin/academic/semestres/:id/ues` | `AdminUeCreatePayload` | `AdminUeNode`          |
-| `PATCH` | `/admin/academic/ues/:id` | `AdminUeUpdatePayload` | `AdminUeNode`              |
-| `DELETE` | `/admin/academic/ues/:id` | — | `204`                       |
+| Méthode  | Chemin                                  | Entrée                          | Sortie                           |
+| -------- | --------------------------------------- | ------------------------------- | -------------------------------- |
+| `GET`    | `/reports`                              | `ReportSearchParams`            | `Paginated<SignalementListItem>` |
+| `GET`    | `/reports/:id`                          | —                               | `SignalementDetail`              |
+| `PATCH`  | `/reports/:id`                          | `RejectReportPayload`           | `SignalementDetail`              |
+| `POST`   | `/moderation/actions`                   | `ModerationActionPayload`       | `SignalementDetail`              |
+| `GET`    | `/admin/stats`                          | `AdminStatsPeriod`              | `AdminStats`                     |
+| `GET`    | `/admin/audit`                          | `AuditSearchParams`             | `Paginated<AuditEntry>`          |
+| `GET`    | `/admin/users`                          | `AdminUserSearchParams`         | `Paginated<AdminUserListItem>`   |
+| `PATCH`  | `/admin/users/:id`                      | `AdminUserUpdatePayload`        | `AdminUserListItem`              |
+| `GET`    | `/admin/documents`                      | `AdminSearchParams`             | `Paginated<DocumentListItem>`    |
+| `GET`    | `/admin/academic/tree`                  | —                               | `AdminFaculteTree`               |
+| `POST`   | `/admin/academic/facultes`              | `AdminFaculteCreatePayload`     | `AdminFaculteNode`               |
+| `PATCH`  | `/admin/academic/facultes/:id`          | `AdminFaculteUpdatePayload`     | `AdminFaculteNode`               |
+| `DELETE` | `/admin/academic/facultes/:id`          | —                               | `204`                            |
+| `POST`   | `/admin/academic/facultes/bulk-delete`  | `AdminFaculteBulkDeletePayload` | `AdminFaculteBulkDeleteResult`   |
+| `POST`   | `/admin/academic/facultes/:id/filieres` | `AdminFiliereCreatePayload`     | `AdminFiliereNode`               |
+| `PATCH`  | `/admin/academic/filieres/:id`          | `AdminFiliereUpdatePayload`     | `AdminFiliereNode`               |
+| `DELETE` | `/admin/academic/filieres/:id`          | —                               | `204`                            |
+| `POST`   | `/admin/academic/filieres/:id/niveaux`  | `AdminNiveauCreatePayload`      | `AdminNiveauNode`                |
+| `PATCH`  | `/admin/academic/niveaux/:id`           | `AdminNiveauUpdatePayload`      | `AdminNiveauNode`                |
+| `DELETE` | `/admin/academic/niveaux/:id`           | —                               | `204`                            |
+| `POST`   | `/admin/academic/niveaux/:id/semestres` | `AdminSemestreCreatePayload`    | `AdminSemestreNode`              |
+| `PATCH`  | `/admin/academic/semestres/:id`         | `AdminSemestreUpdatePayload`    | `AdminSemestreNode`              |
+| `DELETE` | `/admin/academic/semestres/:id`         | —                               | `204`                            |
+| `POST`   | `/admin/academic/semestres/:id/ues`     | `AdminUeCreatePayload`          | `AdminUeNode`                    |
+| `PATCH`  | `/admin/academic/ues/:id`               | `AdminUeUpdatePayload`          | `AdminUeNode`                    |
+| `DELETE` | `/admin/academic/ues/:id`               | —                               | `204`                            |
 
 - Les endpoints de modération exigent une session avec le rôle `moderateur`
   ou `admin` (`401` sans session, `403` sinon).
@@ -673,8 +664,10 @@ export type DocumentUpdatePayload = {
 - `GET /admin/stats` accepte `period=7d|30d|12m` (défaut : `30d`). Les totaux
   proviennent des données réelles ; `evolution` contient des séries cumulées
   sur la période.
-- `GET /admin/audit` trie du plus récent au plus ancien, filtre par `action`
-  et pagine avec `page` / `pageSize`.
+- `GET /admin/audit` trie du plus récent au plus ancien, filtre par `period`
+  (`7d` ou `30d`, défaut `30d`) et `action`, puis pagine avec `page` /
+  `pageSize`. La période est calculée à partir de l'heure courante UTC et
+  inclut les entrées dont `dateAction` est supérieure ou égale à la borne.
 - `GET /admin/users` accepte `q`, `role`, `contribution`, `statut`, `page` et
   `pageSize`. Les filtres se combinent en `AND`; `q` cherche dans le nom et
   l'email. Le tri est du plus récent au plus ancien. `pageSize` vaut 8 par
@@ -717,13 +710,13 @@ export type DocumentUpdatePayload = {
   le nœud possède des enfants, des documents ou des utilisateurs. Aucune
   cascade n'est appliquée.
 
-  | Nœud                        | Suppression bloquée si                          |
-  | --------------------------- | ----------------------------------------------- |
-  | Faculté / école / institut  | filières, utilisateurs ou enseignants rattachés |
-  | Filière                     | niveaux ou utilisateurs rattachés               |
-  | Niveau                      | semestres ou utilisateurs rattachés             |
-  | Semestre                    | UE rattachées                                   |
-  | UE                          | documents rattachés                             |
+  | Nœud                       | Suppression bloquée si                          |
+  | -------------------------- | ----------------------------------------------- |
+  | Faculté / école / institut | filières, utilisateurs ou enseignants rattachés |
+  | Filière                    | niveaux ou utilisateurs rattachés               |
+  | Niveau                     | semestres ou utilisateurs rattachés             |
+  | Semestre                   | UE rattachées                                   |
+  | UE                         | documents rattachés                             |
 
 - `GET /reports` filtre par `statut` et `motif`, trie du plus récent au plus
   ancien. `total` reflète le nombre de résultats **avant** pagination.

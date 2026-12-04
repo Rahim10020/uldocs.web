@@ -1,97 +1,98 @@
 import type {
-	AdminSearchParams,
-	AdminStats,
-	AdminStatsPeriod,
-	AdminUserListItem,
-	AdminUserSearchParams,
-	AdminUserUpdatePayload,
-	AuditEntry,
-	AuditSearchParams,
-	DocumentListItem,
-	Paginated,
+  AdminSearchParams,
+  AdminStats,
+  AdminStatsPeriod,
+  AdminUserListItem,
+  AdminUserSearchParams,
+  AdminUserUpdatePayload,
+  AuditEntry,
+  AuditSearchParams,
+  DocumentListItem,
+  Paginated,
 } from "shared";
 import { apiFetch, apiFetchPaginated } from "./client";
 import { endpoints } from "./endpoints";
 
 function toQuery(params: Record<string, string | number | undefined>): string {
-	const query = new URLSearchParams();
+  const query = new URLSearchParams();
 
-	for (const [key, value] of Object.entries(params)) {
-		if (value !== undefined && value !== "") {
-			query.set(key, String(value));
-		}
-	}
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      query.set(key, String(value));
+    }
+  }
 
-	return query.toString();
+  return query.toString();
 }
 
 /** GET /admin/stats */
 export function getAdminStats(period: AdminStatsPeriod): Promise<AdminStats> {
-	const query = toQuery({ period });
+  const query = toQuery({ period });
 
-	return apiFetch<AdminStats>(`${endpoints.admin.stats}?${query}`);
+  return apiFetch<AdminStats>(`${endpoints.admin.stats}?${query}`);
 }
 
 /** GET /admin/audit */
 export function listAudit(
-	params: AuditSearchParams = {},
+  params: AuditSearchParams = {},
 ): Promise<Paginated<AuditEntry>> {
-	const query = toQuery({
-		action: params.action,
-		page: params.page,
-		pageSize: params.pageSize,
-	});
-	const search = query ? `?${query}` : "";
+  const query = toQuery({
+    period: params.period ?? "30d",
+    action: params.action,
+    page: params.page,
+    pageSize: params.pageSize,
+  });
+  const search = query ? `?${query}` : "";
 
-	return apiFetchPaginated<AuditEntry>(`${endpoints.admin.audit}${search}`);
+  return apiFetchPaginated<AuditEntry>(`${endpoints.admin.audit}${search}`);
 }
 
 /** GET /admin/users */
 export function listAdminUsers(
-	params: AdminUserSearchParams = {},
+  params: AdminUserSearchParams = {},
 ): Promise<Paginated<AdminUserListItem>> {
-	const query = toQuery({
-		q: params.q,
-		role: params.role,
-		contribution: params.contribution,
-		statut: params.statut,
-		page: params.page,
-		pageSize: params.pageSize,
-	});
-	const search = query ? `?${query}` : "";
+  const query = toQuery({
+    q: params.q,
+    role: params.role,
+    contribution: params.contribution,
+    statut: params.statut,
+    page: params.page,
+    pageSize: params.pageSize,
+  });
+  const search = query ? `?${query}` : "";
 
-	return apiFetchPaginated<AdminUserListItem>(
-		`${endpoints.admin.users}${search}`,
-	);
+  return apiFetchPaginated<AdminUserListItem>(
+    `${endpoints.admin.users}${search}`,
+  );
 }
 
 /** PATCH /admin/users/:id */
 export function updateAdminUser(
-	id: number,
-	payload: AdminUserUpdatePayload,
+  id: number,
+  payload: AdminUserUpdatePayload,
 ): Promise<AdminUserListItem> {
-	return apiFetch<AdminUserListItem>(`${endpoints.admin.users}/${id}`, {
-		method: "PATCH",
-		body: JSON.stringify(payload),
-	});
+  return apiFetch<AdminUserListItem>(`${endpoints.admin.users}/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 }
 
 /** GET /admin/documents */
 export function listAdminDocuments(
-	params: AdminSearchParams = {},
+  params: AdminSearchParams = {},
 ): Promise<Paginated<DocumentListItem>> {
-	const query = toQuery({
-		q: params.q,
-		faculteId: params.faculteId,
-		type: params.type,
-		anneeAcademique: params.anneeAcademique,
-		tri: params.tri,
-		page: params.page,
-		pageSize: params.pageSize,
-	});
-	const search = query ? `?${query}` : "";
+  const query = toQuery({
+    q: params.q,
+    faculteId: params.faculteId,
+    type: params.type,
+    anneeAcademique: params.anneeAcademique,
+    tri: params.tri,
+    page: params.page,
+    pageSize: params.pageSize,
+  });
+  const search = query ? `?${query}` : "";
 
-	return apiFetchPaginated<DocumentListItem>(
-		`${endpoints.admin.documents}${search}`,
-	);
+  return apiFetchPaginated<DocumentListItem>(
+    `${endpoints.admin.documents}${search}`,
+  );
 }

@@ -1,77 +1,77 @@
 import type { NiveauScolarite } from "./data/academic.js";
 import type {
-	Faculte,
-	Filiere,
-	Niveau,
-	Semestre,
-	UE,
-	Utilisateur,
+  Faculte,
+  Filiere,
+  Niveau,
+  Semestre,
+  UE,
+  Utilisateur,
 } from "./entities.js";
 import type {
-	ActionModeration,
-	AuditAction,
-	AuditTargetType,
-	CategorieContribution,
-	CategorieFaculte,
-	FormatDocument,
-	MotifSignalement,
-	Role,
-	StatutDocument,
-	StatutSignalement,
-	StatutUtilisateur,
-	TriDocuments,
-	TypeDocument,
-	VoteDocument,
+  ActionModeration,
+  AdminStatsPeriod,
+  AuditAction,
+  AuditTargetType,
+  CategorieContribution,
+  CategorieFaculte,
+  FormatDocument,
+  MotifSignalement,
+  Role,
+  StatutDocument,
+  StatutSignalement,
+  StatutUtilisateur,
+  TriDocuments,
+  TypeDocument,
+  VoteDocument,
 } from "./enums.js";
 
 /** Standard API response wrapper */
 export type ApiResponse<T> =
-	| { ok: true; data: T }
-	| { ok: false; error: string };
+  { ok: true; data: T } | { ok: false; error: string };
 
 /** GET /health */
 export type HealthResponse = {
-	ok: boolean;
+  ok: boolean;
 };
 
 /** Error response with optional error code */
 export type ErrorResponse = {
-	ok: false;
-	error: string;
-	code?: string;
+  ok: false;
+  error: string;
+  code?: string;
 };
 
 /** Paginated list response */
 export type PaginatedResponse<T> = {
-	ok: true;
-	data: T[];
-	total: number;
-	page: number;
-	pageSize: number;
+  ok: true;
+  data: T[];
+  total: number;
+  page: number;
+  pageSize: number;
 };
 
 /** Paginated result, `ok` déjà retiré par le client API */
 export type Paginated<T> = {
-	data: T[];
-	total: number;
-	page: number;
-	pageSize: number;
+  data: T[];
+  total: number;
+  page: number;
+  pageSize: number;
 };
 
 /** POST /auth/login */
 export type LoginPayload = {
-	email: string;
-	motDePasse: string;
+  email: string;
+  motDePasse: string;
 };
 
 /** POST /auth/register */
 export type RegisterPayload = {
-	nom: string;
-	email: string;
-	motDePasse: string;
-	faculteId?: number;
-	filiereId?: number;
-	niveauId?: number;
+  nom: string;
+  email: string;
+  motDePasse: string;
+  faculteId?: number;
+  filiereId?: number;
+  niveauId?: number;
 };
 
 /**
@@ -80,10 +80,10 @@ export type RegisterPayload = {
  * profil. `null` efface explicitement la valeur.
  */
 export type UpdateProfilePayload = {
-	nom?: string;
-	faculteId?: number | null;
-	filiereId?: number | null;
-	niveauId?: number | null;
+  nom?: string;
+  faculteId?: number | null;
+  filiereId?: number | null;
+  niveauId?: number | null;
 };
 
 /**
@@ -92,86 +92,86 @@ export type UpdateProfilePayload = {
  * dernière connexion.
  */
 export type PublicUserProfile = {
-	id: number;
-	nom: string;
-	avatarUrl: string | null;
-	faculteId: number | null;
-	filiereId: number | null;
-	niveauId: number | null;
-	points: number;
-	stats: {
-		documents: number;
-		views: number;
-		downloads: number;
-	};
-	rank: {
-		position: number;
-		totalContributors: number;
-	};
+  id: number;
+  nom: string;
+  avatarUrl: string | null;
+  faculteId: number | null;
+  filiereId: number | null;
+  niveauId: number | null;
+  points: number;
+  stats: {
+    documents: number;
+    views: number;
+    downloads: number;
+  };
+  rank: {
+    position: number;
+    totalContributors: number;
+  };
 };
 
 /** Corps de POST /documents/:id/report. */
 export type ReportDocumentPayload = {
-	motif: MotifSignalement;
-	commentaire?: string;
+  motif: MotifSignalement;
+  commentaire?: string;
 };
 
 /** Paramètres de GET /reports. */
 export type ReportSearchParams = {
-	statut?: StatutSignalement;
-	motif?: MotifSignalement;
-	page?: number;
-	pageSize?: number;
+  statut?: StatutSignalement;
+  motif?: MotifSignalement;
+  page?: number;
+  pageSize?: number;
 };
 
 /** Document résumé joint à un signalement dans la file de modération. */
 export type SignalementDocumentSummary = {
-	id: number;
-	titre: string;
-	format: FormatDocument;
-	statut: StatutDocument;
+  id: number;
+  titre: string;
+  format: FormatDocument;
+  statut: StatutDocument;
 };
 
 /** Élément de la file de signalements (GET /reports). */
 export type SignalementListItem = {
-	id: number;
-	document: SignalementDocumentSummary;
-	signaleur: { id: number; nom: string };
-	motif: MotifSignalement;
-	commentaire: string | null;
-	statut: StatutSignalement;
-	dateSignalement: string;
+  id: number;
+  document: SignalementDocumentSummary;
+  signaleur: { id: number; nom: string };
+  motif: MotifSignalement;
+  commentaire: string | null;
+  statut: StatutSignalement;
+  dateSignalement: string;
 };
 
 /** Détail complet d'un signalement (GET /reports/:id). */
 export type SignalementDetail = Omit<SignalementListItem, "document"> & {
-	document: SignalementDocumentSummary & {
-		dateUpload: string;
-		nbVues: number;
-		nbTelechargements: number;
-		uploader: { id: number; nom: string };
-	};
-	traitePar: { id: number; nom: string } | null;
-	dateTraitement: string | null;
-	action: {
-		action: ActionModeration;
-		raison: string | null;
-		dateAction: string;
-	} | null;
-	previousReportsCount: number;
+  document: SignalementDocumentSummary & {
+    dateUpload: string;
+    nbVues: number;
+    nbTelechargements: number;
+    uploader: { id: number; nom: string };
+  };
+  traitePar: { id: number; nom: string } | null;
+  dateTraitement: string | null;
+  action: {
+    action: ActionModeration;
+    raison: string | null;
+    dateAction: string;
+  } | null;
+  previousReportsCount: number;
 };
 
 /** Corps de POST /moderation/actions. */
 export type ModerationActionPayload = {
-	reportId: number;
-	action: Exclude<ActionModeration, "valider">;
-	raison: string;
+  reportId: number;
+  action: Exclude<ActionModeration, "valider">;
+  raison: string;
 };
 
 /** Corps de PATCH /reports/:id pour rejeter un signalement. */
 export type RejectReportPayload = {
-	statut: "rejete";
-	raison: string;
+  statut: "rejete";
+  raison: string;
 };
 
 /**
@@ -179,109 +179,109 @@ export type RejectReportPayload = {
  * Un seul appel suffit : pas de jointure côté client.
  */
 export type DocumentListItem = {
-	id: number;
-	titre: string;
-	description: string | null;
-	type: TypeDocument;
-	format: FormatDocument;
-	nbPages: number | null;
-	anneeAcademique: string;
-	fichierUrl: string;
-	nbVues: number;
-	nbTelechargements: number;
-	noteMoyenne: number;
-	statut: StatutDocument;
-	/** `true` si l'utilisateur connecté a mis le document en favori. */
-	estFavori: boolean;
-	dateUpload: string;
-	ue: { id: number; nom: string };
-	niveau: string;
-	semestre: string;
-	filiere: { id: number; nom: string };
-	faculte: {
-		id: number;
-		nom: string;
-		categorie: CategorieFaculte;
-		code: string;
-	};
-	uploader: { id: number; nom: string };
+  id: number;
+  titre: string;
+  description: string | null;
+  type: TypeDocument;
+  format: FormatDocument;
+  nbPages: number | null;
+  anneeAcademique: string;
+  fichierUrl: string;
+  nbVues: number;
+  nbTelechargements: number;
+  noteMoyenne: number;
+  statut: StatutDocument;
+  /** `true` si l'utilisateur connecté a mis le document en favori. */
+  estFavori: boolean;
+  dateUpload: string;
+  ue: { id: number; nom: string };
+  niveau: string;
+  semestre: string;
+  filiere: { id: number; nom: string };
+  faculte: {
+    id: number;
+    nom: string;
+    categorie: CategorieFaculte;
+    code: string;
+  };
+  uploader: { id: number; nom: string };
 };
 
 /** Compteurs et vote de l'utilisateur courant sur un document. */
 export type DocumentReaction = {
-	votesUtiles: number;
-	votesInutiles: number;
-	voteUtilisateur: VoteDocument | null;
+  votesUtiles: number;
+  votesInutiles: number;
+  voteUtilisateur: VoteDocument | null;
 };
 
 /** Corps de PUT /documents/:id/reaction. */
 export type DocumentReactionPayload = {
-	valeur: VoteDocument | null;
+  valeur: VoteDocument | null;
 };
 
 /** Document complet (GET /documents/:id). */
 export type DocumentDetail = DocumentListItem & {
-	tailleKo: number;
-	langue: string;
-	dateMiseAJour: string;
-	enseignant: { id: number; nom: string } | null;
-	tags: { id: number; nom: string }[];
-	reaction: DocumentReaction;
+  tailleKo: number;
+  langue: string;
+  dateMiseAJour: string;
+  enseignant: { id: number; nom: string } | null;
+  tags: { id: number; nom: string }[];
+  reaction: DocumentReaction;
 };
 
 /** Corps multipart de POST /documents. */
 export type DocumentCreatePayload = {
-	titre: string;
-	description?: string;
-	type: TypeDocument;
-	ueId: number;
-	enseignantId?: number;
-	anneeAcademique: string;
-	langue?: string;
-	nbPages?: number;
-	certification: true;
-	fichier: File;
+  titre: string;
+  description?: string;
+  type: TypeDocument;
+  ueId: number;
+  enseignantId?: number;
+  anneeAcademique: string;
+  langue?: string;
+  nbPages?: number;
+  certification: true;
+  fichier: File;
 };
 
 /** Corps JSON de PATCH /documents/:id. */
 export type DocumentUpdatePayload = {
-	titre?: string;
-	description?: string | null;
-	type?: TypeDocument;
-	ueId?: number;
-	enseignantId?: number | null;
-	anneeAcademique?: string;
-	langue?: string;
-	nbPages?: number | null;
+  titre?: string;
+  description?: string | null;
+  type?: TypeDocument;
+  ueId?: number;
+  enseignantId?: number | null;
+  anneeAcademique?: string;
+  langue?: string;
+  nbPages?: number | null;
 };
 
 /** Paramètres de GET /documents. */
 export type DocumentSearchParams = {
-	q?: string;
-	faculteId?: number;
-	filiereId?: number;
-	/** Libellé du niveau, ex. "L1" (les ids diffèrent d'une filière à l'autre). */
-	niveau?: string;
-	/** Libellé du semestre, ex. "S1". */
-	semestre?: string;
-	ueId?: number;
-	type?: TypeDocument;
-	format?: FormatDocument;
-	anneeAcademique?: string;
-	tri?: TriDocuments;
-	page?: number;
-	pageSize?: number;
+  q?: string;
+  faculteId?: number;
+  filiereId?: number;
+  /** Libellé du niveau, ex. "L1" (les ids diffèrent d'une filière à l'autre). */
+  niveau?: string;
+  /** Libellé du semestre, ex. "S1". */
+  semestre?: string;
+  ueId?: number;
+  type?: TypeDocument;
+  format?: FormatDocument;
+  anneeAcademique?: string;
+  tri?: TriDocuments;
+  page?: number;
+  pageSize?: number;
 };
 
 /** Réponse de GET /academic/tree. */
 export type FaculteTree = Faculte & {
-	filieres: (Filiere & {
-		niveaux: (Niveau & {
-			semestres: (Semestre & {
-				ues: UE[];
-			})[];
-		})[];
-	})[];
+  filieres: (Filiere & {
+    niveaux: (Niveau & {
+      semestres: (Semestre & {
+        ues: UE[];
+      })[];
+    })[];
+  })[];
 };
 
 /**
@@ -289,188 +289,192 @@ export type FaculteTree = Faculte & {
  * `nbDocuments` couvre tout le sous-arbre, tous statuts confondus.
  */
 export type AdminAcademicCounts = {
-	nbDocuments: number;
-	nbUtilisateurs: number;
+  nbDocuments: number;
+  nbUtilisateurs: number;
 };
 
 export type AdminUeNode = UE & {
-	nbDocuments: number;
+  nbDocuments: number;
 };
 
 export type AdminSemestreNode = Semestre &
-	AdminAcademicCounts & {
-		ues: AdminUeNode[];
-	};
+  AdminAcademicCounts & {
+    ues: AdminUeNode[];
+  };
 
 export type AdminNiveauNode = Niveau &
-	AdminAcademicCounts & {
-		semestres: AdminSemestreNode[];
-	};
+  AdminAcademicCounts & {
+    semestres: AdminSemestreNode[];
+  };
 
 export type AdminFiliereNode = Filiere &
-	AdminAcademicCounts & {
-		niveaux: AdminNiveauNode[];
-	};
+  AdminAcademicCounts & {
+    niveaux: AdminNiveauNode[];
+  };
 
 export type AdminFaculteNode = Faculte &
-	AdminAcademicCounts & {
-		filieres: AdminFiliereNode[];
-	};
+  AdminAcademicCounts & {
+    filieres: AdminFiliereNode[];
+  };
 
 /** Réponse de GET /admin/academic/tree. */
 export type AdminFaculteTree = AdminFaculteNode[];
 
 export type AdminFaculteCreatePayload = {
-	nom: string;
-	/** Code unique dans toute l'université (ex. « FDD »). */
-	code: string;
-	categorie: CategorieFaculte;
-	description?: string | null;
+  nom: string;
+  /** Code unique dans toute l'université (ex. « FDD »). */
+  code: string;
+  categorie: CategorieFaculte;
+  description?: string | null;
 };
 
 export type AdminFaculteUpdatePayload = {
-	nom?: string;
-	code?: string;
-	categorie?: CategorieFaculte;
-	description?: string | null;
+  nom?: string;
+  code?: string;
+  categorie?: CategorieFaculte;
+  description?: string | null;
 };
 
 /** Identifiants des structures à supprimer dans une opération atomique. */
 export type AdminFaculteBulkDeletePayload = {
-	ids: number[];
+  ids: number[];
 };
 
 /** Structures supprimées après validation complète de la sélection. */
 export type AdminFaculteBulkDeleteResult = {
-	deletedIds: number[];
+  deletedIds: number[];
 };
 
 export type AdminFiliereCreatePayload = {
-	nom: string;
-	code?: string | null;
-	/** Niveaux créés automatiquement, avec leurs semestres standard. */
-	niveaux?: NiveauScolarite[];
+  nom: string;
+  code?: string | null;
+  /** Niveaux créés automatiquement, avec leurs semestres standard. */
+  niveaux?: NiveauScolarite[];
 };
 
 export type AdminFiliereUpdatePayload = {
-	nom?: string;
-	code?: string | null;
+  nom?: string;
+  code?: string | null;
 };
 
 export type AdminNiveauCreatePayload = {
-	nom: NiveauScolarite;
-	/** Dérivé de ORDRE_NIVEAU s'il est omis. */
-	ordre?: number;
-	/** Crée les deux semestres standard du niveau (défaut : true). */
-	creerSemestres?: boolean;
+  nom: NiveauScolarite;
+  /** Dérivé de ORDRE_NIVEAU s'il est omis. */
+  ordre?: number;
+  /** Crée les deux semestres standard du niveau (défaut : true). */
+  creerSemestres?: boolean;
 };
 
 export type AdminNiveauUpdatePayload = {
-	nom?: string;
-	ordre?: number;
+  nom?: string;
+  ordre?: number;
 };
 
 export type AdminSemestreCreatePayload = {
-	nom: string;
-	ordre?: number;
+  nom: string;
+  ordre?: number;
 };
 
 export type AdminSemestreUpdatePayload = {
-	nom?: string;
-	ordre?: number;
+  nom?: string;
+  ordre?: number;
 };
 
 export type AdminUeCreatePayload = {
-	nom: string;
-	code?: string | null;
-	aliases?: string | null;
+  nom: string;
+  code?: string | null;
+  aliases?: string | null;
 };
 
 export type AdminUeUpdatePayload = {
-	nom?: string;
-	code?: string | null;
-	aliases?: string | null;
+  nom?: string;
+  code?: string | null;
+  aliases?: string | null;
 };
 
 /** Point d'une série cumulée du graphique d'administration. */
 export type AdminStatsPoint = {
-	date: string;
-	utilisateurs: number;
-	documents: number;
-	telechargements: number;
-	signalements: number;
+  date: string;
+  utilisateurs: number;
+  documents: number;
+  telechargements: number;
+  signalements: number;
 };
 
 /** Réponse de GET /admin/stats. */
 export type AdminStats = {
-	utilisateurs: {
-		total: number;
-		actifs: number;
-		nouveauxCetteSemaine: number;
-	};
-	documents: {
-		total: number;
-		nouveauxCetteSemaine: number;
-	};
-	telechargements: {
-		total: number;
-		cetteSemaine: number;
-	};
-	signalements: {
-		enAttente: number;
-	};
-	/** Séries cumulées, du plus ancien au plus récent. */
-	evolution: AdminStatsPoint[];
+  utilisateurs: {
+    total: number;
+    actifs: number;
+    nouveauxCetteSemaine: number;
+  };
+  documents: {
+    total: number;
+    nouveauxCetteSemaine: number;
+  };
+  telechargements: {
+    total: number;
+    cetteSemaine: number;
+  };
+  signalements: {
+    enAttente: number;
+  };
+  /** Séries cumulées, du plus ancien au plus récent. */
+  evolution: AdminStatsPoint[];
 };
 
 /** Entrée du journal d'audit (GET /admin/audit). */
 export type AuditEntry = {
-	id: number;
-	acteur: { id: number; nom: string } | null;
-	action: AuditAction;
-	cible: {
-		type: AuditTargetType;
-		id: number | null;
-		libelle: string | null;
-	};
-	details: string | null;
-	dateAction: string;
+  id: number;
+  acteur: { id: number; nom: string } | null;
+  action: AuditAction;
+  cible: {
+    type: AuditTargetType;
+    id: number | null;
+    libelle: string | null;
+  };
+  details: string | null;
+  dateAction: string;
 };
+
+/** Période de consultation du journal d'audit. */
+export type AuditPeriod = Exclude<AdminStatsPeriod, "12m">;
 
 /** Paramètres de GET /admin/audit. */
 export type AuditSearchParams = {
-	action?: AuditAction;
-	page?: number;
-	pageSize?: number;
+  period?: AuditPeriod;
+  action?: AuditAction;
+  page?: number;
+  pageSize?: number;
 };
 
 /** Paramètres de GET /admin/documents. */
 export type AdminSearchParams = {
-	q?: string;
-	faculteId?: number;
-	type?: TypeDocument;
-	anneeAcademique?: string;
-	tri?: TriDocuments;
-	page?: number;
-	pageSize?: number;
+  q?: string;
+  faculteId?: number;
+  type?: TypeDocument;
+  anneeAcademique?: string;
+  tri?: TriDocuments;
+  page?: number;
+  pageSize?: number;
 };
 
 /** Élément de liste admin enrichi avec le nombre total d'uploads. */
 export type AdminUserListItem = Utilisateur & {
-	nbDocumentsUploades: number;
+  nbDocumentsUploades: number;
 };
 
 /** Paramètres de GET /admin/users. */
 export type AdminUserSearchParams = {
-	q?: string;
-	role?: Role;
-	contribution?: CategorieContribution;
-	statut?: StatutUtilisateur;
-	page?: number;
-	pageSize?: number;
+  q?: string;
+  role?: Role;
+  contribution?: CategorieContribution;
+  statut?: StatutUtilisateur;
+  page?: number;
+  pageSize?: number;
 };
 
 /** Modification admin : exactement un changement par requête. */
 export type AdminUserUpdatePayload =
-	| { role: "moderateur"; statut?: never; raison: string }
-	| { statut: StatutUtilisateur; role?: never; raison: string };
+  | { role: "moderateur"; statut?: never; raison: string }
+  | { statut: StatutUtilisateur; role?: never; raison: string };
