@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { AuditEntry } from "shared";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { SearchPagination } from "@/components/shared/search-pagination";
 import { Button } from "@/components/ui/button";
 import { SearchSelect } from "@/components/ui/search-select";
@@ -36,9 +37,13 @@ export function AdminAuditContent() {
   return (
     <section className="mx-auto w-full max-w-360">
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-black-50 xl:hidden">
-          Admin <span aria-hidden>›</span> Journal d'audit
-        </p>
+        <Breadcrumb
+          items={[
+            { label: "Admin", href: routes.admin },
+            { label: "Journal d'audit" },
+          ]}
+          className="xl:hidden"
+        />
         <h1 className="text-2xl font-semibold text-black lg:text-3xl">
           Journal d'audit
         </h1>
