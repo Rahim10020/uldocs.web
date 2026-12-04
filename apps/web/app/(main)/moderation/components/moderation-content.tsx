@@ -60,7 +60,7 @@ function ModerationDashboard({ context }: { context: ModerationContext }) {
     !reportsQuery.isPending && !reportsQuery.isError && total === 0;
 
   return (
-    <Container className="max-w-5xl py-8 lg:py-12">
+    <Container className="max-w-360 py-8 lg:py-12">
       <h1 className="text-2xl font-semibold text-black lg:text-3xl">
         Dashboard de modération
       </h1>
