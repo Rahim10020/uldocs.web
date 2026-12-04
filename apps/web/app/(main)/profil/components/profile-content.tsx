@@ -1,8 +1,7 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
 import type { Utilisateur } from "shared";
+import { MobileBackButton } from "@/components/shared/mobile-back-button";
 import { ProfileLocked } from "@/components/shared/profile-locked";
 import { Container } from "@/components/ui/container";
 import { useProfileSummary } from "@/hooks/use-profile-summary";
@@ -81,14 +80,12 @@ function ProfileDetails({
         showMobileOverview={showMobileOverview}
       />
       {showMobileOverview ? null : (
-        <Link
+        <MobileBackButton
           href={routes.profile}
           replace
-          aria-label="Retour au profil"
-          className="fixed left-3 top-1/2 z-60 flex size-13 -translate-y-1/2 items-center justify-center rounded-full border border-black-20 bg-white text-black shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 sm:hidden"
-        >
-          <ChevronLeft aria-hidden className="size-7" />
-        </Link>
+          label="Retour au profil"
+          className="sm:hidden"
+        />
       )}
     </Container>
   );

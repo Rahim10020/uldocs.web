@@ -1,14 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import {
-  Bell,
-  ChevronLeft,
-  ChevronRight,
-  Cog,
-  LockKeyhole,
-  Save,
-} from "lucide-react";
+import { Bell, ChevronRight, Cog, LockKeyhole, Save } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import {
   type AdminSettings,
@@ -17,6 +10,7 @@ import {
 } from "shared";
 import { AdminPageGuard } from "@/app/(admin)/components/admin-page-guard";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { MobileBackButton } from "@/components/shared/mobile-back-button";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Toggle } from "@/components/ui/toggle";
@@ -118,14 +112,10 @@ export function AdminSettingsContent() {
                 !mobileDetail && "hidden lg:block",
               )}
             >
-              <button
-                type="button"
+              <MobileBackButton
                 onClick={() => setMobileDetail(false)}
-                className="mb-5 inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-black-60 lg:hidden"
-              >
-                <ChevronLeft aria-hidden className="size-4" />
-                Toutes les sections
-              </button>
+                label="Retour aux sections des paramètres"
+              />
               {section === "security" ? (
                 <SecuritySection />
               ) : section === "notifications" ? (
