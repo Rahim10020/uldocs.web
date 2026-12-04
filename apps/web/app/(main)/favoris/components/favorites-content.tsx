@@ -50,8 +50,8 @@ function FavoritesLoading() {
 
 function FavoritesLocked() {
   return (
-    <div className="mx-auto mt-10 max-w-lg rounded-md border border-black-10 bg-surface p-8 text-center sm:p-12">
-      <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-white text-black-40">
+    <div className="mx-auto mt-10 max-w-lg rounded-md bg-surface p-8 text-center sm:p-12">
+      <span className="mx-auto flex size-14 items-center justify-center text-black-40">
         <Bookmark aria-hidden className="size-7" />
       </span>
 

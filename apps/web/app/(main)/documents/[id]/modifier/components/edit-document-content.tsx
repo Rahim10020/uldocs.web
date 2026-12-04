@@ -146,7 +146,7 @@ function EditDocumentPanel({ document: doc }: { document: DocumentDetail }) {
           {tree.isPending ? (
             <EditDocumentFormSkeleton />
           ) : tree.isError ? (
-            <div className="mt-6 rounded-md border border-black-10 bg-surface p-6 text-center">
+            <div className="mt-6 rounded-md bg-surface p-6 text-center">
               <p className="text-sm text-black-70">
                 Impossible de charger les informations académiques.
               </p>

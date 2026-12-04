@@ -25,7 +25,7 @@ export function UeTypeChips({
     <div className="relative lg:hidden">
       <div
         ref={scrollRef}
-        className="flex items-center gap-2 overflow-x-auto pb-1 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex items-center gap-2 overflow-x-auto pb-1 pr-12 scrollbar-none [&::-webkit-scrollbar]:hidden"
       >
         <button
           type="button"
@@ -53,9 +53,7 @@ export function UeTypeChips({
           <TypeChip
             key={option.value}
             active={value === option.value}
-            onClick={() =>
-              onChange(value === option.value ? "" : option.value)
-            }
+            onClick={() => onChange(value === option.value ? "" : option.value)}
           >
             {option.label}
           </TypeChip>
