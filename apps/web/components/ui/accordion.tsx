@@ -41,7 +41,7 @@ export function Accordion({
                 <Plus
                   aria-hidden
                   className={cn(
-                    "size-6 shrink-0 text-black transition-transform",
+                    "size-6 shrink-0 text-black transition-transform motion-reduce:transition-none",
                     isOpen && "rotate-45",
                   )}
                 />
@@ -53,10 +53,20 @@ export function Accordion({
             <section
               id={panelId}
               aria-labelledby={triggerId}
-              hidden={!isOpen}
-              className="pb-5 pl-9 pr-4 text-lg leading-relaxed text-black-60"
+              aria-hidden={!isOpen}
+              inert={!isOpen}
+              className={cn(
+                "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+                isOpen
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0",
+              )}
             >
-              {item.answer}
+              <div className="min-h-0 overflow-hidden">
+                <div className="pb-5 pl-9 pr-4 text-lg leading-relaxed text-black-60">
+                  {item.answer}
+                </div>
+              </div>
             </section>
           </div>
         );

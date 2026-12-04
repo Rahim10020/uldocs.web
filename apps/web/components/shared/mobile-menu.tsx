@@ -15,27 +15,34 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ContributeButtonLink,
   ContributeLink,
 } from "@/components/shared/contribute-link";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { useLogout } from "@/hooks/use-logout";
+import { usePresence } from "@/hooks/use-presence";
 import { useSession } from "@/hooks/use-session";
 import { MOBILE_NAV_LINKS } from "@/lib/navigation";
 import { profileTabHref } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { getRoleLabel } from "@/lib/user";
+import { cn } from "@/lib/utils";
 
 /** Bouton hamburger et tiroir de navigation mobile. */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { isPresent, isVisible } = usePresence(open);
   const { user, isLoading, isModerator, isAdmin } = useSession();
   const logoutMutation = useLogout();
   const roleLabel = user ? getRoleLabel(user.role) : null;
+
+  useBodyScrollLock(isPresent);
 
   useEffect(() => {
     if (pathname) {
@@ -48,22 +55,21 @@ export function MobileMenu() {
       return;
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        triggerRef.current?.focus();
       }
     };
 
     document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const closeMenu = () => setOpen(false);
+  const closeMenu = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   const handleLogout = () => {
     closeMenu();
@@ -73,6 +79,7 @@ export function MobileMenu() {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
@@ -80,25 +87,45 @@ export function MobileMenu() {
         aria-controls={panelId}
         className="relative z-20 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 lg:hidden"
       >
-        {open ? (
-          <X aria-hidden className="size-6" />
-        ) : (
-          <Menu aria-hidden className="size-5" />
-        )}
+        <Menu
+          aria-hidden
+          className={cn(
+            "absolute size-5 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            open ? "rotate-90 opacity-0" : "rotate-0 opacity-100",
+          )}
+        />
+        <X
+          aria-hidden
+          className={cn(
+            "absolute size-6 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            open ? "rotate-0 opacity-100" : "-rotate-90 opacity-0",
+          )}
+        />
       </button>
 
-      {open ? (
+      {isPresent ? (
         <>
           <button
             type="button"
+            tabIndex={isVisible ? 0 : -1}
             aria-label="Fermer le menu"
             onClick={closeMenu}
-            className="fixed inset-x-0 bottom-0 top-0 z-10 cursor-pointer bg-black-60 lg:hidden"
+            className={cn(
+              "fixed inset-x-0 bottom-0 top-0 z-10 cursor-pointer bg-black-60 transition-opacity duration-200 ease-out motion-reduce:transition-none lg:hidden",
+              isVisible ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
           />
           <aside
             id={panelId}
+            role="dialog"
             aria-label="Navigation mobile"
-            className="fixed bottom-0 left-0 top-0 z-20 flex w-[min(20rem,85vw)] flex-col overflow-y-auto bg-white pb-6 shadow-lg lg:hidden"
+            aria-modal={isVisible ? "true" : undefined}
+            aria-hidden={!isVisible}
+            inert={!isVisible}
+            className={cn(
+              "fixed bottom-0 left-0 top-0 z-20 flex w-[min(20rem,85vw)] flex-col overflow-y-auto bg-white pb-6 shadow-lg transition-transform duration-200 ease-out motion-reduce:transition-none lg:hidden",
+              isVisible ? "translate-x-0" : "-translate-x-full",
+            )}
           >
             <div className="shrink-0 bg-surface border-b border-black-30">
               <div className="flex items-center justify-between px-4 h-14">

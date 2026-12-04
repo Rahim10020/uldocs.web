@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
+import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
 /** Champ libellé d'une feuille de filtres. */
@@ -42,11 +43,12 @@ export function FilterSheet({
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const { isPresent, isVisible } = usePresence(open);
 
-  useBodyScrollLock(open);
+  useBodyScrollLock(isPresent);
 
   useEffect(() => {
-    if (!open) {
+    if (!isVisible) {
       return;
     }
 
@@ -68,32 +70,40 @@ export function FilterSheet({
       globalThis.document.removeEventListener("keydown", handleKeyDown);
       previousFocus?.focus();
     };
-  }, [open, onClose]);
+  }, [isVisible, onClose]);
 
-  if (!open) {
+  if (!isPresent) {
     return null;
   }
 
   return (
     <div
       role="dialog"
-      aria-modal="true"
+      aria-modal={isVisible ? "true" : undefined}
       aria-labelledby={titleId}
+      aria-hidden={!isVisible}
+      inert={!isVisible}
       className={cn(
         "fixed inset-0 z-60",
+        !isVisible && "pointer-events-none",
         breakpoint === "xl" ? "xl:hidden" : "lg:hidden",
       )}
     >
       <button
         type="button"
+        tabIndex={isVisible ? 0 : -1}
         aria-label="Fermer les filtres"
         onClick={onClose}
-        className="absolute inset-0 cursor-pointer bg-black-50"
+        className={cn(
+          "absolute inset-0 cursor-pointer bg-black-50 transition-opacity duration-200 ease-out motion-reduce:transition-none",
+          isVisible ? "opacity-100" : "opacity-0",
+        )}
       />
 
       <div
         className={cn(
-          "absolute inset-x-0 bottom-0 flex max-h-[90dvh] flex-col rounded-t-2xl bg-white shadow-xl",
+          "absolute inset-x-0 bottom-0 flex max-h-[90dvh] flex-col rounded-t-2xl bg-white shadow-xl transition-transform duration-200 ease-out motion-reduce:transition-none",
+          isVisible ? "translate-y-0" : "translate-y-full",
           className,
         )}
       >

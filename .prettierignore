@@ -1,0 +1,9 @@
+node_modules
+.next
+.turbo
+dist
+build
+coverage
+graphify-out
+apps/web/public/pdf.worker.min.mjs
+pnpm-lock.yaml

@@ -13,16 +13,19 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useLogout } from "@/hooks/use-logout";
+import { usePresence } from "@/hooks/use-presence";
 import { useSession } from "@/hooks/use-session";
 import { profileTabHref } from "@/lib/profile";
 import { routes } from "@/lib/routes";
 import { getRoleLabel } from "@/lib/user";
+import { cn } from "@/lib/utils";
 
 /** Menu du compte dans le header desktop, selon l'état de la session. */
 export function DesktopAccountMenu() {
   const { user, isLoading, isModerator, isAdmin } = useSession();
   const logoutMutation = useLogout();
   const [open, setOpen] = useState(false);
+  const { isPresent, isVisible } = usePresence(open, 150);
   const menuId = useId();
   const containerRef = useRef<HTMLFieldSetElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -103,10 +106,17 @@ export function DesktopAccountMenu() {
         </button>
       )}
 
-      {open && !isLoading ? (
+      {isPresent && !isLoading ? (
         <div
           id={menuId}
-          className="absolute right-0 top-full z-50 w-72 overflow-hidden rounded-md border border-black-10 bg-white shadow-lg"
+          aria-hidden={!isVisible}
+          inert={!isVisible}
+          className={cn(
+            "absolute right-0 top-full z-50 w-72 origin-top-right overflow-hidden rounded-md border border-black-10 bg-white shadow-lg transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+            isVisible
+              ? "translate-y-0 scale-100 opacity-100"
+              : "pointer-events-none -translate-y-1 scale-95 opacity-0",
+          )}
         >
           {user ? (
             <>

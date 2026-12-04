@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { DocumentDetail } from "shared";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
+import { usePresence } from "@/hooks/use-presence";
 import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import { DocumentDownloadButton } from "./document-download-button";
 import { DocumentFavoriteRow } from "./document-favorite-row";
 import { DocumentReaction } from "./document-reaction";
@@ -32,11 +34,12 @@ export function DocumentOptionsSheet({
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = "document-options-title";
+  const { isPresent, isVisible } = usePresence(open);
 
-  useBodyScrollLock(open);
+  useBodyScrollLock(isPresent);
 
   useEffect(() => {
-    if (!open) {
+    if (!isVisible) {
       return;
     }
 
@@ -58,27 +61,41 @@ export function DocumentOptionsSheet({
       globalThis.document.removeEventListener("keydown", handleKeyDown);
       previousFocus?.focus();
     };
-  }, [open, onClose]);
+  }, [isVisible, onClose]);
 
-  if (!open) {
+  if (!isPresent) {
     return null;
   }
 
   return (
     <div
       role="dialog"
-      aria-modal="true"
+      aria-modal={isVisible ? "true" : undefined}
       aria-labelledby={titleId}
-      className="fixed inset-0 z-80 flex items-end lg:hidden"
+      aria-hidden={!isVisible}
+      inert={!isVisible}
+      className={cn(
+        "fixed inset-0 z-80 flex items-end lg:hidden",
+        !isVisible && "pointer-events-none",
+      )}
     >
       <button
         type="button"
+        tabIndex={isVisible ? 0 : -1}
         aria-label="Fermer les options"
         onClick={onClose}
-        className="absolute inset-0 cursor-pointer bg-black-40"
+        className={cn(
+          "absolute inset-0 cursor-pointer bg-black-40 transition-opacity duration-200 ease-out motion-reduce:transition-none",
+          isVisible ? "opacity-100" : "opacity-0",
+        )}
       />
 
-      <div className="relative max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl bg-white">
+      <div
+        className={cn(
+          "relative max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl bg-white transition-transform duration-200 ease-out motion-reduce:transition-none",
+          isVisible ? "translate-y-0" : "translate-y-full",
+        )}
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-black-10 bg-white px-4 py-3">
           <h2 id={titleId} className="text-md font-semibold text-black">
             Plus d'options

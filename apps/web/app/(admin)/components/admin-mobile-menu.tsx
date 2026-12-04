@@ -4,10 +4,11 @@ import { Home, LogOut, Menu, Settings, UserRound, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { useLogout } from "@/hooks/use-logout";
+import { usePresence } from "@/hooks/use-presence";
 import { useSession } from "@/hooks/use-session";
 import { ADMIN_NAV_ITEMS, isAdminNavItemActive } from "@/lib/admin-navigation";
 import { profileTabHref } from "@/lib/profile";
@@ -19,10 +20,12 @@ export function AdminMobileMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { isPresent, isVisible } = usePresence(open);
   const { user } = useSession();
   const logoutMutation = useLogout();
 
-  useBodyScrollLock(open);
+  useBodyScrollLock(isPresent);
 
   useEffect(() => {
     if (pathname) {
@@ -38,6 +41,7 @@ export function AdminMobileMenu() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        triggerRef.current?.focus();
       }
     };
 
@@ -45,7 +49,10 @@ export function AdminMobileMenu() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const closeMenu = () => setOpen(false);
+  const closeMenu = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   const handleLogout = () => {
     closeMenu();
@@ -55,32 +62,53 @@ export function AdminMobileMenu() {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 lg:hidden"
+        className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 lg:hidden"
       >
-        {open ? (
-          <X aria-hidden className="size-5" />
-        ) : (
-          <Menu aria-hidden className="size-5" />
-        )}
+        <Menu
+          aria-hidden
+          className={cn(
+            "absolute size-5 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            open ? "rotate-90 opacity-0" : "rotate-0 opacity-100",
+          )}
+        />
+        <X
+          aria-hidden
+          className={cn(
+            "absolute size-5 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            open ? "rotate-0 opacity-100" : "-rotate-90 opacity-0",
+          )}
+        />
       </button>
 
-      {open ? (
+      {isPresent ? (
         <>
           <button
             type="button"
+            tabIndex={isVisible ? 0 : -1}
             aria-label="Fermer le menu"
             onClick={closeMenu}
-            className="fixed inset-0 z-40 cursor-pointer bg-black-60 lg:hidden"
+            className={cn(
+              "fixed inset-0 z-40 cursor-pointer bg-black-60 transition-opacity duration-200 ease-out motion-reduce:transition-none lg:hidden",
+              isVisible ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
           />
           <aside
             id={panelId}
+            role="dialog"
             aria-label="Navigation mobile de l'administration"
-            className="fixed bottom-0 left-0 top-0 z-50 flex w-[min(20rem,85vw)] flex-col overflow-y-auto bg-white shadow-lg lg:hidden"
+            aria-modal={isVisible ? "true" : undefined}
+            aria-hidden={!isVisible}
+            inert={!isVisible}
+            className={cn(
+              "fixed bottom-0 left-0 top-0 z-50 flex w-[min(20rem,85vw)] flex-col overflow-y-auto bg-white shadow-lg transition-transform duration-200 ease-out motion-reduce:transition-none lg:hidden",
+              isVisible ? "translate-x-0" : "-translate-x-full",
+            )}
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-black-10 bg-white px-4">
               <Link

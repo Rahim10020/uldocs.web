@@ -156,9 +156,10 @@ doivent être écrites ici, pas dans ce fichier généré.
 
 ## ✍️ Style de code
 
-- **Linter / formateur** : Biome (pas ESLint ni Prettier). `pnpm check` pour
-  vérifier, `pnpm format` pour corriger.
-- Indentation : **tabulations**. Guillemets : **doubles**. Point-virgules : **oui**.
+- **Formateur** : Prettier. `pnpm format` pour corriger, `pnpm format:check`
+  pour vérifier. Ne jamais formater avec Biome.
+- **Linter** : Biome. `pnpm check` pour vérifier.
+- Indentation : **2 espaces**. Guillemets : **doubles**. Point-virgules : **oui**.
 - Imports de types : `import type`. Biome organise les imports automatiquement.
 
 ## 🎨 Styling
@@ -258,7 +259,8 @@ ou d'une map de libellés apparaît, **arrête-toi et factorise**.
 - `pnpm test` — tous les tests.
 - `pnpm typecheck` — vérification des types.
 - `pnpm check` — lint Biome.
-- `pnpm format` — lint + correction automatique.
+- `pnpm format` — formatage Prettier.
+- `pnpm format:check` — vérifie le formatage sans modifier.
 
 ## 🤖 Astuces de workflow IA
 

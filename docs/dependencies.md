@@ -1,5 +1,10 @@
 # Dépendances autorisées du projet
 
+## Outils de qualité de code
+
+- **Formatage** : `prettier` (formateur unique).
+- **Lint** : `@biomejs/biome` (lint et organisation des imports uniquement).
+
 ## Frontend (`apps/web`)
 
 - **UI** : Tailwind CSS pur (pas de librairie de composants externe).

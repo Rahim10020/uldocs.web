@@ -5,6 +5,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
 export type ActionMenuItem = {
@@ -45,6 +46,7 @@ export function ActionMenu({
   triggerClassName,
 }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
+  const { isPresent, isVisible } = usePresence(open);
   const menuId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -93,19 +95,33 @@ export function ActionMenu({
     <div
       ref={sheetRef}
       role="dialog"
-      aria-modal="true"
+      aria-modal={isVisible ? "true" : undefined}
+      aria-hidden={!isVisible}
+      inert={!isVisible}
       aria-label={
         sheetDescription ? `${sheetTitle} : ${sheetDescription}` : sheetTitle
       }
-      className="fixed inset-0 z-80 flex items-end sm:hidden"
+      className={cn(
+        "fixed inset-0 z-80 flex items-end sm:hidden",
+        !isVisible && "pointer-events-none",
+      )}
     >
       <button
         type="button"
+        tabIndex={isVisible ? 0 : -1}
         aria-label="Fermer les options"
         onClick={() => setOpen(false)}
-        className="absolute inset-0 cursor-pointer bg-black-40"
+        className={cn(
+          "absolute inset-0 cursor-pointer bg-black-40 transition-opacity duration-200 ease-out motion-reduce:transition-none",
+          isVisible ? "opacity-100" : "opacity-0",
+        )}
       />
-      <div className="relative w-full rounded-t-2xl bg-white pb-2">
+      <div
+        className={cn(
+          "relative w-full rounded-t-2xl bg-white pb-2 transition-transform duration-200 ease-out motion-reduce:transition-none",
+          isVisible ? "translate-y-0" : "translate-y-full",
+        )}
+      >
         <div className="flex items-start justify-between gap-3 border-b border-black-10 px-4 py-3">
           <div className="min-w-0 flex-1">
             {sheetDescription ? (
@@ -164,14 +180,21 @@ export function ActionMenu({
         <Icon aria-hidden className="size-5" />
       </button>
 
-      {open ? (
+      {isPresent ? (
         <>
           <div
             id={menuId}
             role="menu"
+            aria-hidden={!isVisible}
+            inert={!isVisible}
             className={cn(
-              "absolute right-0 z-50 hidden w-56 overflow-hidden rounded-md border border-black-10 bg-white py-1 shadow-lg sm:block",
-              placement === "up" ? "bottom-full mb-1" : "top-full mt-1",
+              "absolute right-0 z-50 hidden w-56 overflow-hidden rounded-md border border-black-10 bg-white py-1 shadow-lg transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none sm:block",
+              placement === "up"
+                ? "bottom-full mb-1 origin-bottom-right"
+                : "top-full mt-1 origin-top-right",
+              isVisible
+                ? "scale-100 opacity-100"
+                : "pointer-events-none scale-95 opacity-0",
             )}
           >
             {items.map((item) => (

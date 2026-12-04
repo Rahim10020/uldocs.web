@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronsLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,6 +13,7 @@ const STORAGE_KEY = "uldocs-admin-sidebar-collapsed";
 export function AdminSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
     try {
@@ -20,6 +21,9 @@ export function AdminSidebar() {
     } catch {
       // Stockage indisponible : on garde l'état par défaut.
     }
+
+    const frame = window.requestAnimationFrame(() => setAnimate(true));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const toggle = () => {
@@ -40,6 +44,8 @@ export function AdminSidebar() {
     <aside
       className={cn(
         "hidden h-full min-h-0 shrink-0 flex-col overflow-hidden border-r border-black-10 bg-surface lg:flex",
+        animate &&
+          "transition-[width] duration-200 ease-out motion-reduce:transition-none",
         collapsed ? "w-16" : "w-56",
       )}
     >
@@ -56,9 +62,10 @@ export function AdminSidebar() {
               key={item.href}
               href={item.href}
               title={collapsed ? item.label : undefined}
+              aria-label={collapsed ? item.label : undefined}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-12 items-center gap-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
+                "flex h-12 items-center gap-3 text-sm font-medium transition-[color,padding] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 motion-reduce:transition-none",
                 collapsed ? "justify-center px-0" : "px-3",
                 active
                   ? "text-primary font-bold"
@@ -66,7 +73,17 @@ export function AdminSidebar() {
               )}
             >
               <Icon aria-hidden className="size-6 shrink-0" />
-              <span className={collapsed ? "sr-only" : "truncate"}>
+              <span
+                aria-hidden={collapsed}
+                className={cn(
+                  "overflow-hidden whitespace-nowrap",
+                  animate &&
+                    "transition-[max-width,opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+                  collapsed
+                    ? "max-w-0 -translate-x-1 opacity-0"
+                    : "max-w-44 translate-x-0 opacity-100",
+                )}
+              >
                 {item.label}
               </span>
             </Link>
@@ -84,16 +101,30 @@ export function AdminSidebar() {
           aria-expanded={!collapsed}
           title={collapsed ? "Déplier la navigation" : "Replier la navigation"}
           className={cn(
-            "flex h-10 w-full cursor-pointer items-center gap-3 text-sm font-medium text-black-60 transition-colors hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
+            "flex h-10 w-full cursor-pointer items-center gap-3 text-sm font-medium text-black-60 transition-[color,padding] duration-200 ease-out hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 motion-reduce:transition-none",
             collapsed ? "justify-center px-0" : "px-3",
           )}
         >
-          {collapsed ? (
-            <ChevronsRight aria-hidden className="size-6 shrink-0" />
-          ) : (
-            <ChevronsLeft aria-hidden className="size-6 shrink-0" />
-          )}
-          <span className={collapsed ? "sr-only" : "truncate"}>Replier</span>
+          <ChevronsLeft
+            aria-hidden
+            className={cn(
+              "size-6 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none",
+              collapsed && "rotate-180",
+            )}
+          />
+          <span
+            aria-hidden={collapsed}
+            className={cn(
+              "overflow-hidden whitespace-nowrap",
+              animate &&
+                "transition-[max-width,opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+              collapsed
+                ? "max-w-0 -translate-x-1 opacity-0"
+                : "max-w-44 translate-x-0 opacity-100",
+            )}
+          >
+            Replier
+          </span>
         </button>
       </div>
     </aside>

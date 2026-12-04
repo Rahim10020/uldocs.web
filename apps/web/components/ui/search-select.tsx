@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
 export type SearchSelectOption = {
@@ -48,6 +49,7 @@ export function SearchSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listboxRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const { isPresent, isVisible } = usePresence(open, 150);
   const [activeIndex, setActiveIndex] = useState(0);
   const allOptions = showAllOption
     ? [{ value: "", label: allLabel ?? label }, ...options]
@@ -62,6 +64,7 @@ export function SearchSelect({
   };
   const listboxId = `${id}-listbox`;
   const isIcon = trigger === "icon";
+  const showList = inline ? open : isPresent;
 
   useEffect(() => {
     if (!open) return;
@@ -164,7 +167,7 @@ export function SearchSelect({
           <ChevronDown
             aria-hidden
             className={cn(
-              "size-5 shrink-0 text-black-60 transition-transform",
+              "size-5 shrink-0 text-black-60 transition-transform motion-reduce:transition-none",
               open && "rotate-180",
             )}
           />
@@ -174,7 +177,7 @@ export function SearchSelect({
             <ChevronDown
               aria-hidden
               className={cn(
-                "size-5 shrink-0 text-black-60 transition-transform",
+                "size-5 shrink-0 text-black-60 transition-transform motion-reduce:transition-none",
                 open && "rotate-180",
               )}
             />
@@ -182,19 +185,24 @@ export function SearchSelect({
         )}
       </button>
 
-      {open && (
+      {showList && (
         <div
           ref={listboxRef}
           id={listboxId}
           role="listbox"
           aria-label={label}
+          aria-hidden={!isVisible}
+          inert={!isVisible}
           className={cn(
-            "z-50 mt-1 max-h-60 overflow-y-auto rounded-md border border-black-10 bg-white p-1 shadow-lg [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black-20",
+            "z-50 mt-1 max-h-60 origin-top overflow-y-auto rounded-md border border-black-10 bg-white p-1 shadow-lg transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black-20",
             inline
               ? "relative w-full"
               : isIcon
                 ? "absolute right-0 top-full w-60"
                 : "absolute left-0 top-full w-full",
+            isVisible
+              ? "translate-y-0 scale-100 opacity-100"
+              : "pointer-events-none -translate-y-1 scale-95 opacity-0",
           )}
         >
           {allOptions.map((option, index) => {

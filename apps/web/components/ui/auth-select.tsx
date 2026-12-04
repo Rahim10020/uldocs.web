@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
 type AuthSelectOption = {
@@ -68,6 +69,7 @@ export function AuthSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listboxRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const { isPresent, isVisible } = usePresence(open, 150);
   const [openUp, setOpenUp] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -288,22 +290,31 @@ export function AuthSelect({
           <ChevronDown
             aria-hidden
             className={cn(
-              "size-4 shrink-0 text-black-50 transition-transform",
+              "size-4 shrink-0 text-black-50 transition-transform motion-reduce:transition-none",
               open && "rotate-180",
             )}
           />
         </button>
 
-        {open ? (
+        {isPresent ? (
           <div
             ref={listboxRef}
             id={listboxId}
             role="listbox"
             aria-labelledby={labelId}
+            aria-hidden={!isVisible}
+            inert={!isVisible}
             tabIndex={-1}
             className={cn(
-              "absolute left-0 right-0 z-50 max-h-56 overflow-y-auto rounded-md border border-black-20 bg-white py-1 shadow-lg",
+              "absolute left-0 right-0 z-50 max-h-56 overflow-y-auto rounded-md border border-black-20 bg-white py-1 shadow-lg transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
               openUp ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]",
+              openUp ? "origin-bottom" : "origin-top",
+              isVisible
+                ? "translate-y-0 scale-100 opacity-100"
+                : cn(
+                    "pointer-events-none scale-95 opacity-0",
+                    openUp ? "translate-y-1" : "-translate-y-1",
+                  ),
             )}
           >
             {options.length === 0 ? (
