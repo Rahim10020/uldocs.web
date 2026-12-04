@@ -6,6 +6,7 @@ import type {
   AdminUserUpdatePayload,
   StatutUtilisateur,
 } from "shared";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { SearchPagination } from "@/components/shared/search-pagination";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -21,6 +22,7 @@ import {
 } from "@/lib/admin-users";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate, formatNumber } from "@/lib/format";
+import { routes } from "@/lib/routes";
 import {
   CATEGORIE_CONTRIBUTION_LABELS,
   getFullRoleLabel,
@@ -109,11 +111,15 @@ export function AdminUsersContent() {
         : "L'action n'a pas pu être appliquée. Réessaie.";
 
   return (
-    <section className="mx-auto w-full max-w-[90rem]">
+    <section className="mx-auto w-full max-w-360">
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-black-50 xl:hidden">
-          Admin <span aria-hidden>›</span> Utilisateurs
-        </p>
+        <Breadcrumb
+          items={[
+            { label: "Admin", href: routes.admin },
+            { label: "Utilisateurs" },
+          ]}
+          className="xl:hidden"
+        />
         <h1 className="text-2xl font-semibold text-black lg:text-3xl">
           Gestion des utilisateurs
         </h1>
@@ -172,7 +178,7 @@ export function AdminUsersContent() {
                   <col className="w-[7%]" />
                 </colgroup>
                 <thead>
-                  <tr className="border-b border-black-20 text-sm text-black-60">
+                  <tr className="border-b border-black-80 text-sm text-black">
                     <th scope="col" className="px-2 py-3 font-semibold">
                       Nom complet
                     </th>
@@ -203,7 +209,7 @@ export function AdminUsersContent() {
                   {users.map((user) => (
                     <tr
                       key={user.id}
-                      className="border-b border-black-10 text-sm text-black-80"
+                      className="border-b border-black-80 text-sm text-black-80"
                     >
                       <td className="px-2 py-3">
                         <div className="flex min-w-0 items-center gap-2">
@@ -256,7 +262,7 @@ export function AdminUsersContent() {
               {users.map((user) => (
                 <article
                   key={user.id}
-                  className="rounded-xl border border-black-10 bg-white p-4"
+                  className="rounded-xl border border-black-80 bg-white p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">

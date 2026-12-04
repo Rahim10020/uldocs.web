@@ -232,7 +232,7 @@ function AuditCard({ entry }: { entry: AuditEntry }) {
   const targetLabel = entry.cible.libelle ?? "Élément supprimé ou indisponible";
 
   return (
-    <li className="rounded-md border-2 border-black-80 bg-white p-3">
+    <li className="rounded-md border border-black-80 bg-white p-3">
       <div className="flex items-center justify-between gap-3">
         <AuditActor entry={entry} />
         <time
