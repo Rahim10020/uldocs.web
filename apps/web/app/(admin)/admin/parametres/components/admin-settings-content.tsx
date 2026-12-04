@@ -384,7 +384,7 @@ function ConfigurationSection({
                 type="checkbox"
                 checked={settings.allowedFormats.includes(format)}
                 onChange={() => toggleFormat(format)}
-                className="size-4 cursor-pointer accent-primary"
+                className="size-4 cursor-pointer accent-black"
               />
               {format === "image" ? "Images (JPG, PNG)" : format.toUpperCase()}
             </label>
