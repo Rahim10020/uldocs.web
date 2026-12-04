@@ -146,7 +146,7 @@ export function DesktopAccountMenu() {
                   Paramètres
                 </Link>
                 <Link
-                  href={routes.myDocuments}
+                  href={profileTabHref("documents")}
                   onClick={closeMenu}
                   className="inline-flex items-center gap-2 rounded-sm px-3 py-2.5 text-base text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
                 >

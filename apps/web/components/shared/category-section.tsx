@@ -9,26 +9,11 @@ import { useAcademicTree } from "@/hooks/use-academic-tree";
 import { routes } from "@/lib/routes";
 import { CategoryCard, CategoryCardSkeleton } from "./category-card";
 
-/** Les 6 facultés mises en avant sur l'accueil (données officielles). */
-const FEATURED_FACULTY_CODES = [
-  "FLLA",
-  "FDS",
-  "FSS",
-  "FDD",
-  "FASEG",
-  "FSHS",
-] as const;
-
 export function CategorySection() {
   const { data, isPending, isError } = useAcademicTree();
 
-  const faculties = data
-    ? FEATURED_FACULTY_CODES.flatMap((code) => {
-        const faculty = data.find((item) => item.code === code);
-
-        return faculty ? [faculty] : [];
-      })
-    : [];
+  const faculties =
+    data?.filter((faculty) => faculty.categorie === "faculte") ?? [];
 
   return (
     <section className="py-10 sm:py-12">

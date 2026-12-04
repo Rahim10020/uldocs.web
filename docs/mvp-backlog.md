@@ -149,7 +149,7 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 **Objectif** : couvrir les préférences et la langue, prévues en Must.
 
-- [ ] Créer la route `/profil/parametres`. `[Front]`
+- [ ] Créer l'onglet Paramètres du profil (`/profil?tab=parametres`). `[Front]`
 - [ ] Ajouter les préférences : langue, notifications, éventuellement affichage. `[Front]`
 - [ ] Définir le contrat et les types partagés. `[API][Shared]`
 - [ ] Ajouter le mock et le hook de mise à jour. `[Front]`

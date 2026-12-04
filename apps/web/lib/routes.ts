@@ -25,8 +25,6 @@ export const routes = {
 	profile: "/profil",
 	profileById: (id: string | number) => `/profil/${id}` as `/profil/${string}`,
 	profileEdit: "/profil/modifier",
-	profileSettings: "/profil/parametres",
-	myDocuments: "/profil/documents",
 	moderation: "/moderation",
 	moderationReport: (id: string | number) =>
 		`/moderation/${id}` as `/moderation/${string}`,

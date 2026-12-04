@@ -8,6 +8,7 @@ import {
   formatFileSize,
   formatRating,
 } from "@/lib/format";
+import { routes } from "@/lib/routes";
 import { DocumentReaction } from "./document-reaction";
 
 export function DocumentTop({
@@ -111,9 +112,12 @@ export function DocumentTop({
 
         <p className="order-3 mt-2 text-sm text-black-60 lg:mt-1.5">
           Téléversé par{" "}
-          <span className="font-medium text-black-80">
+          <Link
+            href={routes.profileById(document.uploader.id)}
+            className="font-medium text-black-80 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+          >
             {document.uploader.nom}
-          </span>{" "}
+          </Link>{" "}
           le {formatDate(document.dateUpload)}
         </p>
       </div>

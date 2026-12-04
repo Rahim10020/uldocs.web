@@ -7,7 +7,9 @@ describe("paramètre next", () => {
 		expect(getSafeNextPath("/documents/nouveau?from=profil#top")).toBe(
 			"/documents/nouveau?from=profil#top",
 		);
-		expect(getSafeNextPath("/profil/documents")).toBe("/profil/documents");
+		expect(getSafeNextPath("/profil?tab=documents")).toBe(
+			"/profil?tab=documents",
+		);
 	});
 
 	it("refuse les redirections externes ou dangereuses", () => {

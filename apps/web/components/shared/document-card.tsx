@@ -265,12 +265,14 @@ function SearchListContent({
 
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-xs text-black-60">
           {showStatus ? <DocumentStatusBadge statut={document.statut} /> : null}
-          {/* TODO : lier l'uploader à son profil une fois la page publique disponible. */}
           <span>
             Téléversé par{" "}
-            <span className="font-medium text-black-80">
+            <Link
+              href={routes.profileById(document.uploader.id)}
+              className="pointer-events-auto font-medium text-black-80 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+            >
               {document.uploader.nom}
-            </span>{" "}
+            </Link>{" "}
             le {formatDate(document.dateUpload)}
           </span>
           <span className="rounded border border-black-20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-black-70">
