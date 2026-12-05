@@ -90,7 +90,7 @@ export function AdminSettingsContent() {
                     setMobileDetail(true);
                   }}
                   className={cn(
-                    "flex min-h-14 w-full cursor-pointer items-center gap-3 px-3 text-left text-md font-medium transition-colors",
+                    "flex min-h-14 lg:min-h-12 w-full cursor-pointer items-center gap-3 px-3 text-left text-md lg:text-sm font-medium transition-colors",
                     section === id
                       ? "text-primary"
                       : "text-black-70 hover:text-black",
