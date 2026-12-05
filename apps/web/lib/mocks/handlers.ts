@@ -31,6 +31,7 @@ import {
   type LoginPayload,
   MOTIFS_SIGNALEMENT,
   type MotifSignalement,
+  type ProblemReportPayload,
   type RegisterPayload,
   type ReportDocumentPayload,
   type ReportSearchParams,
@@ -378,6 +379,12 @@ export async function mockRequest(
   if (method === "GET" && pathname === "/settings") {
     const { getMockAdminSettings } = await import("./admin-settings");
     return getMockAdminSettings();
+  }
+
+  if (method === "POST" && pathname === "/support/problem-reports") {
+    const { submitMockProblemReport } = await import("./support");
+    submitMockProblemReport(readJsonBody<ProblemReportPayload>(init));
+    return undefined;
   }
 
   if (method === "GET" && pathname === "/academic/tree") {

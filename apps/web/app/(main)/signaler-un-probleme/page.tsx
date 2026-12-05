@@ -1,25 +1,17 @@
-"use client";
-
+import { ProblemReportForm } from "@/components/shared/problem-report-form";
 import { Container } from "@/components/ui/container";
-import { useAdminSettings } from "@/hooks/use-admin-settings";
 
 export default function ReportPage() {
-  const { data: settings } = useAdminSettings();
   return (
-    <Container className="max-w-3xl py-12">
+    <Container className="max-w-2xl py-12">
       <h1 className="text-2xl font-bold text-black">Signaler un problème</h1>
       <p className="mt-2 text-black-60">
-        Pour signaler un document, ouvrez sa page et utilisez le bouton «
-        Signaler ». Pour toute autre demande (droit d&apos;auteur, contenu
-        illicite), contacte {settings?.contactName ?? "l’équipe UL Docs"} à{" "}
-        <a
-          className="font-semibold text-primary"
-          href={`mailto:${settings?.contactEmail ?? "contact@uldocs.tg"}`}
-        >
-          {settings?.contactEmail ?? "contact@uldocs.tg"}
-        </a>
-        .
+        Un bug ? Un document illisible ? Tu ne trouves pas ce que tu cherches ?
+        Écris-nous.
       </p>
+      <div className="mt-8 rounded-2xl border border-black-10 bg-white p-5 sm:p-7">
+        <ProblemReportForm />
+      </div>
     </Container>
   );
 }

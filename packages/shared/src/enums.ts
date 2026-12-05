@@ -61,6 +61,15 @@ export const MOTIFS_SIGNALEMENT = [
 ] as const;
 export type MotifSignalement = (typeof MOTIFS_SIGNALEMENT)[number];
 
+/** Sujets proposés dans le formulaire « Signaler un problème ». */
+export const SUJETS_PROBLEME_SUPPORT = [
+  "bug",
+  "document",
+  "compte",
+  "autre",
+] as const;
+export type SujetProblemeSupport = (typeof SUJETS_PROBLEME_SUPPORT)[number];
+
 /** Statut de traitement d'un signalement. */
 export const STATUTS_SIGNALEMENT = [
   "ouvert",

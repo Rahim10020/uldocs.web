@@ -20,6 +20,7 @@ import {
   ContributeButtonLink,
   ContributeLink,
 } from "@/components/shared/contribute-link";
+import { ProblemReportDialog } from "@/components/shared/problem-report-dialog";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { useLogout } from "@/hooks/use-logout";
@@ -34,6 +35,7 @@ import { cn } from "@/lib/utils";
 /** Bouton hamburger et tiroir de navigation mobile. */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
+  const [problemOpen, setProblemOpen] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -74,6 +76,11 @@ export function MobileMenu() {
   const handleLogout = () => {
     closeMenu();
     logoutMutation.mutate();
+  };
+
+  const openProblemReport = () => {
+    closeMenu();
+    setProblemOpen(true);
   };
 
   return (
@@ -263,16 +270,18 @@ export function MobileMenu() {
               </div>
 
               <nav className="flex flex-col gap-2 py-2">
-                {MOBILE_NAV_LINKS.slice(0, 1).map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeMenu}
-                    className="rounded-md px-3 py-2 text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                {MOBILE_NAV_LINKS.slice(0, 1).map((item) =>
+                  item.type === "link" ? (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMenu}
+                      className="rounded-md px-3 py-2 text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : null,
+                )}
                 <ContributeLink
                   onClick={closeMenu}
                   className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
@@ -288,21 +297,36 @@ export function MobileMenu() {
                   <Bookmark aria-hidden className="size-5" />
                   Enregistrés
                 </Link>
-                {MOBILE_NAV_LINKS.slice(1).map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeMenu}
-                    className="rounded-md px-3 py-2 text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                {MOBILE_NAV_LINKS.slice(1).map((item) =>
+                  item.type === "problem" ? (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={openProblemReport}
+                      className="cursor-pointer rounded-md px-3 py-2 text-left text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+                    >
+                      {item.label}
+                    </button>
+                  ) : (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMenu}
+                      className="rounded-md px-3 py-2 text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+                    >
+                      {item.label}
+                    </Link>
+                  ),
+                )}
               </nav>
             </div>
           </aside>
         </>
       ) : null}
+      <ProblemReportDialog
+        open={problemOpen}
+        onClose={() => setProblemOpen(false)}
+      />
     </>
   );
 }

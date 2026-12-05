@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FooterLinks } from "@/components/shared/footer-links";
 import { Container } from "@/components/ui/container";
-import { FOOTER_LINKS } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 
 export function Footer() {
@@ -24,20 +24,7 @@ export function Footer() {
             />
           </Link>
 
-          <nav
-            aria-label="Liens du pied de page"
-            className="flex flex-col items-center gap-3 text-sm text-black-70 sm:flex-row sm:gap-8"
-          >
-            {FOOTER_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="transition-colors hover:text-primary"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <FooterLinks />
 
           <p className="text-xs text-black-50 sm:hidden">
             © 2026 ulDocs. Tous droits réservés.

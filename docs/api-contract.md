@@ -158,6 +158,31 @@ retourne les codes de secours en clair une seule fois; le serveur ne conserve
 que leurs empreintes. `DELETE /auth/2fa/setup` annule la configuration
 provisoire. Ces endpoints sont réservés à une session administrateur.
 
+### Support
+
+```ts
+export const SUJETS_PROBLEME_SUPPORT = [
+  "bug",
+  "document",
+  "compte",
+  "autre",
+] as const;
+export type SujetProblemeSupport = (typeof SUJETS_PROBLEME_SUPPORT)[number];
+
+export type ProblemReportPayload = {
+  sujet: SujetProblemeSupport;
+  details: string;
+  email?: string;
+  documentUrl?: string;
+};
+```
+
+`POST /support/problem-reports` est public : une session n'est pas requise.
+`details` contient entre 20 et 2000 caractères après suppression des espaces
+superflus. `email` est facultatif, mais s'il est fourni il doit être valide.
+`documentUrl` est requis quand `sujet = "document"`. L'endpoint est rate-limité
+et ne révèle jamais si l'email correspond à un compte existant.
+
 ### 4.1 `DocumentListItem`
 
 Version dénormalisée destinée aux cartes : un seul appel suffit, pas de
@@ -585,6 +610,12 @@ export type ChangePasswordPayload = {
 - `null` efface explicitement la valeur.
 - `filiereId` doit appartenir à `faculteId`, et `niveauId` à `filiereId`.
 - L'endpoint exige une session (`401` sinon).
+
+### Support
+
+| Méthode | Chemin                     | Entrée                 | Sortie |
+| ------- | -------------------------- | ---------------------- | ------ |
+| `POST`  | `/support/problem-reports` | `ProblemReportPayload` | `204`  |
 
 ### Académique
 

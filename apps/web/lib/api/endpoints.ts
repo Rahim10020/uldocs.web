@@ -12,6 +12,9 @@ export const endpoints = {
     twoFactorVerify: "/auth/2fa/verify",
   },
   settings: "/settings",
+  support: {
+    problemReports: "/support/problem-reports",
+  },
   academic: {
     tree: "/academic/tree",
   },

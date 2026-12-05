@@ -9,6 +9,7 @@ export const routes = {
   about: "/a-propos",
   charter: "/charte-de-contribution",
   report: "/signaler-un-probleme",
+  copyrightReport: "/signaler-une-atteinte-au-droit-d-auteur" as Route,
 
   documents: "/documents",
   newDocument: "/documents/nouveau",

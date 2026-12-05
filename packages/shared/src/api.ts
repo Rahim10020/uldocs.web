@@ -20,6 +20,7 @@ import type {
   StatutDocument,
   StatutSignalement,
   StatutUtilisateur,
+  SujetProblemeSupport,
   TriDocuments,
   TypeDocument,
   VoteDocument,
@@ -496,6 +497,16 @@ export type AdminSettings = {
 };
 
 export type AdminSettingsUpdatePayload = Partial<AdminSettings>;
+
+/** Signalement libre envoyé depuis le formulaire « Signaler un problème ». */
+export type ProblemReportPayload = {
+  sujet: SujetProblemeSupport;
+  details: string;
+  /** Email de contact facultatif pour un visiteur non connecté. */
+  email?: string;
+  /** Lien du document concerné, requis quand `sujet = "document"`. */
+  documentUrl?: string;
+};
 
 export type AdminTwoFactorStatus = {
   enabled: boolean;
