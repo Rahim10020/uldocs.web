@@ -108,7 +108,7 @@ export function AdminSettingsContent() {
 
             <section
               className={cn(
-                "min-w-0 border border-black-10 bg-white p-4 sm:p-6",
+                "min-w-0 border-0 lg:border lg:border-black-10 rounded bg-white p-0 sm:p-6",
                 !mobileDetail && "hidden lg:block",
               )}
             >
