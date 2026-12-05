@@ -165,7 +165,7 @@ export function Modal({
       aria-hidden={!visible}
       inert={!visible}
       className={cn(
-        "fixed inset-0 z-50 flex items-end justify-center p-0 transition-opacity duration-200 ease-out sm:items-center sm:p-4 motion-reduce:transition-none",
+        "fixed inset-0 z-[70] flex items-end justify-center p-0 transition-opacity duration-200 ease-out sm:items-center sm:p-4 motion-reduce:transition-none",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
