@@ -77,7 +77,7 @@ export function AdminSettingsContent() {
             <nav
               aria-label="Sections des paramètres"
               className={cn(
-                "border border-black-10 bg-white p-2",
+                "border rounded border-black-10 bg-white p-2",
                 mobileDetail && "hidden lg:block",
               )}
             >
@@ -90,7 +90,7 @@ export function AdminSettingsContent() {
                     setMobileDetail(true);
                   }}
                   className={cn(
-                    "flex min-h-12 w-full cursor-pointer items-center gap-3 px-3 text-left text-sm font-medium transition-colors",
+                    "flex min-h-14 w-full cursor-pointer items-center gap-3 px-3 text-left text-md font-medium transition-colors",
                     section === id
                       ? "text-primary"
                       : "text-black-70 hover:text-black",
@@ -100,7 +100,7 @@ export function AdminSettingsContent() {
                   {label}
                   <ChevronRight
                     aria-hidden
-                    className="ml-auto size-5 lg:hidden"
+                    className="ml-auto size-6 lg:hidden"
                   />
                 </button>
               ))}
