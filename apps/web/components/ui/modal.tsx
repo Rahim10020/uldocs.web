@@ -27,6 +27,7 @@ export function Modal({
   children,
   className,
   dismissible = true,
+  closeLabel,
 }: {
   open: boolean;
   onClose: () => void;
@@ -34,6 +35,8 @@ export function Modal({
   description?: string;
   children: ReactNode;
   className?: string;
+  /** Libellé visible du bouton de fermeture sur desktop. */
+  closeLabel?: string;
   /** Empêche la fermeture par Échap ou clic sur le voile pendant une action. */
   dismissible?: boolean;
 }) {
@@ -182,7 +185,7 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out sm:rounded-lg sm:p-7 motion-reduce:transition-none",
+          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out sm:rounded-lg sm:p-7 motion-reduce:transition-none",
           visible
             ? "translate-y-0 opacity-100 sm:scale-100"
             : "translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95",
@@ -194,8 +197,11 @@ export function Modal({
           aria-label="Fermer"
           onClick={requestClose}
           disabled={!dismissible}
-          className="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-40"
+          className="absolute right-3 top-3 inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded px-1 text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-40"
         >
+          {closeLabel ? (
+            <span className="hidden text-sm sm:inline">{closeLabel}</span>
+          ) : null}
           <X aria-hidden className="size-5" />
         </button>
 

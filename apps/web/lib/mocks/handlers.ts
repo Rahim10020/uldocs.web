@@ -14,6 +14,7 @@ import {
   type AdminSemestreUpdatePayload,
   type AdminSettingsUpdatePayload,
   type AdminStatsPeriod,
+  type AdminTwoFactorVerifyPayload,
   type AdminUeCreatePayload,
   type AdminUeUpdatePayload,
   type AdminUserSearchParams,
@@ -385,6 +386,33 @@ export async function mockRequest(
 
   if (method === "GET" && pathname === "/auth/me") {
     return requireMockSession();
+  }
+
+  if (pathname.startsWith("/auth/2fa/")) {
+    const admin = requireMockAdmin();
+    const {
+      cancelMockTwoFactorSetup,
+      createMockTwoFactorSetup,
+      getMockTwoFactorStatus,
+      verifyMockTwoFactorSetup,
+    } = await import("./two-factor");
+
+    if (method === "GET" && pathname === "/auth/2fa/status") {
+      return getMockTwoFactorStatus(admin.id);
+    }
+    if (method === "POST" && pathname === "/auth/2fa/setup") {
+      return createMockTwoFactorSetup(admin.id);
+    }
+    if (method === "DELETE" && pathname === "/auth/2fa/setup") {
+      cancelMockTwoFactorSetup(admin.id);
+      return undefined;
+    }
+    if (method === "POST" && pathname === "/auth/2fa/verify") {
+      return verifyMockTwoFactorSetup(
+        admin.id,
+        readJsonBody<AdminTwoFactorVerifyPayload>(init),
+      );
+    }
   }
 
   if (method === "POST" && pathname === "/auth/login") {

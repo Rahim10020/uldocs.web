@@ -21,6 +21,7 @@ import {
 import { changePassword } from "@/lib/api/auth";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { AdminTwoFactorSetup } from "./admin-two-factor-setup";
 
 const SECTIONS = [
   { id: "security", label: "Sécurité", icon: LockKeyhole },
@@ -191,23 +192,19 @@ function SecuritySection() {
     <div>
       <h2 className="text-xl font-semibold text-black">Sécurité</h2>
       <p className="mt-1 text-sm text-black-60">
-        Protège l’accès à ton compte administrateur.
+        Protège l&apos;accès à ton compte administrateur.
       </p>
-      <div className="mt-6 rounded-xl border border-black-10 p-4">
+      <div className="mt-6">
         <h3 className="font-semibold text-black">
           Authentification à deux facteurs
         </h3>
         <p className="mt-2 text-sm text-black-60">
-          Le parcours d’activation sera ajouté avec son design dédié.
+          Renforce la sécurité de ton compte administrateur avec une application
+          d&apos;authentification.
         </p>
-        <button
-          type="button"
-          disabled
-          className="mt-4 inline-flex min-h-10 cursor-not-allowed items-center gap-2 rounded-md border border-black-20 px-4 text-sm font-semibold text-black-50"
-        >
-          <LockKeyhole aria-hidden className="size-4" />
-          Activation bientôt disponible
-        </button>
+        <div className="mt-4">
+          <AdminTwoFactorSetup />
+        </div>
       </div>
       <div className="mt-6">
         <h3 className="font-semibold text-black">Mot de passe</h3>

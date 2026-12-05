@@ -7,6 +7,9 @@ export const endpoints = {
     me: "/auth/me",
     forgotPassword: "/auth/forgot-password",
     changePassword: "/auth/change-password",
+    twoFactorStatus: "/auth/2fa/status",
+    twoFactorSetup: "/auth/2fa/setup",
+    twoFactorVerify: "/auth/2fa/verify",
   },
   settings: "/settings",
   academic: {

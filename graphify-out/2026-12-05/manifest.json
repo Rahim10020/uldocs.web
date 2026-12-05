@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/routes.ts": {
-    "mtime": 1796420537.5787332,
-    "seen": 1796420917.440955,
-    "ast_hash": "1302ef2e4c88982374bc848e7079fc0f",
+    "mtime": 1796477927.8515434,
+    "seen": 1796478086.833081,
+    "ast_hash": "f478c2bac6f578303996b3e35388701c",
     "semantic_hash": ""
   },
   "apps/web/lib/utils.ts": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796411387.2592964,
-    "seen": 1796414290.291524,
-    "ast_hash": "58fcbf1f6f60e69cdd502ecc7050258d",
+    "mtime": 1796477926.1420286,
+    "seen": 1796478086.8353436,
+    "ast_hash": "0e2b52e380b9e67dcdb57b2f13f8d43a",
     "semantic_hash": ""
   },
   "apps/web/public/downloads/art-de-la-guerre-sun-tzu.pdf": {
@@ -1380,9 +1380,9 @@
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/profile.test.ts": {
-    "mtime": 1796165727.139528,
-    "seen": 1796207406.2421474,
-    "ast_hash": "31f76d3bcc48a7916e8e8b524eb46d9b",
+    "mtime": 1796477973.4437509,
+    "seen": 1796478086.8041277,
+    "ast_hash": "e3de00d5d915d1c8b8473a41b79a2116",
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/reports.test.ts": {
@@ -1404,9 +1404,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-content.tsx": {
-    "mtime": 1796423145.8070426,
-    "seen": 1796423179.3949254,
-    "ast_hash": "7ee403c0cb233a69807cd41b4651c400",
+    "mtime": 1796478015.1137304,
+    "seen": 1796478086.8188152,
+    "ast_hash": "caacaba4ad171cf8242126d3ee4e43be",
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-header.tsx": {
@@ -1422,9 +1422,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-tabs.tsx": {
-    "mtime": 1796406881.9826531,
-    "seen": 1796409250.4755058,
-    "ast_hash": "f6b0b9befcfb5928df5632c69ba568f7",
+    "mtime": 1796478015.1157308,
+    "seen": 1796478086.81932,
+    "ast_hash": "79b843406382499234318788224f970b",
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/modifier/components/edit-profile-content.tsx": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/profile.ts": {
-    "mtime": 1796165727.5149267,
-    "seen": 1796207406.2630203,
-    "ast_hash": "1f9f42d106972f7a4df9ea516617746e",
+    "mtime": 1796477973.370814,
+    "seen": 1796478086.8329244,
+    "ast_hash": "18084595dc5be689b8a99c8bb4a6c171",
     "semantic_hash": ""
   },
   "apps/web/lib/reports.ts": {
@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/profil/components/profile-tab-content.tsx": {
-    "mtime": 1796406871.7915492,
-    "seen": 1796409250.4755044,
-    "ast_hash": "c68933d1663f8ff1baa60d361f63ef35",
+    "mtime": 1796478015.1067297,
+    "seen": 1796478086.8193166,
+    "ast_hash": "6254a8fcdfbeab710a9bb1cd473631fd",
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/format.test.ts": {
@@ -1812,9 +1812,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-account-menu.tsx": {
-    "mtime": 1796420410.8643162,
-    "seen": 1796420917.4241838,
-    "ast_hash": "465a55a0d02588b336a09a125000b9b1",
+    "mtime": 1796477927.8525434,
+    "seen": 1796478086.8094532,
+    "ast_hash": "8ef95ac846e77790e96f34fd9d68ae1a",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-header-search.tsx": {
@@ -1830,9 +1830,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-mobile-menu.tsx": {
-    "mtime": 1796420410.8643162,
-    "seen": 1796420917.4243238,
-    "ast_hash": "4096ad7aba345efbe55d1044d4f585c4",
+    "mtime": 1796477927.8535435,
+    "seen": 1796478086.8096364,
+    "ast_hash": "562c87be3521abe971ecdaa7c733d85b",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/components/admin-notifications.tsx": {
@@ -2352,8 +2352,8 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/parametres/components/admin-settings-content.tsx": {
-    "mtime": 1796423152.4929116,
-    "seen": 1796423179.3887346,
+    "mtime": 1796423219.827667,
+    "seen": 1796478086.8082314,
     "ast_hash": "f1afd7ae57fd9d37ac6703d2bb0b4356",
     "semantic_hash": ""
   },
@@ -2391,6 +2391,12 @@
     "mtime": 1796423145.8070426,
     "seen": 1796423179.3974357,
     "ast_hash": "54f7f6d1072cbb3ce11fd32a3e42616a",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/profil/page.tsx": {
+    "mtime": 1796478015.10773,
+    "seen": 1796478086.8083494,
+    "ast_hash": "ee9e1a678b96ec3669c740382a3450db",
     "semantic_hash": ""
   }
 }

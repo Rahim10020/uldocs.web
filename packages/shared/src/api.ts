@@ -493,11 +493,31 @@ export type AdminSettings = {
     newDocuments: boolean;
     userRegistrations: boolean;
   };
-  /** L'activation réelle attend le parcours 2FA dédié. */
-  twoFactorEnabled: boolean;
 };
 
 export type AdminSettingsUpdatePayload = Partial<AdminSettings>;
+
+export type AdminTwoFactorStatus = {
+  enabled: boolean;
+};
+
+export type AdminTwoFactorSetup = {
+  setupId: string;
+  manualKey: string;
+  /** URL HTTP(S) ou data URL de l'image QR temporaire. */
+  qrCodeImageUrl: string;
+};
+
+export type AdminTwoFactorVerifyPayload = {
+  setupId: string;
+  code: string;
+};
+
+export type AdminTwoFactorVerifyResponse = {
+  enabled: true;
+  /** Exactement cinq codes en clair, renvoyés une seule fois. */
+  recoveryCodes: string[];
+};
 
 export type ChangePasswordPayload = {
   currentPassword: string;

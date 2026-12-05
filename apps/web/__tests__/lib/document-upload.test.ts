@@ -79,7 +79,6 @@ describe("règles d'upload", () => {
         newDocuments: true,
         userRegistrations: false,
       },
-      twoFactorEnabled: false,
     } as AdminSettings;
     expect(
       validateUploadFile(fileLike("lourd.pdf", 1_048_577), settings),

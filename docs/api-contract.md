@@ -120,7 +120,6 @@ export type AdminSettings = {
     newDocuments: boolean;
     userRegistrations: boolean;
   };
-  twoFactorEnabled: boolean;
 };
 
 export type AdminSettingsUpdatePayload = Partial<AdminSettings>;
@@ -129,8 +128,35 @@ export type AdminSettingsUpdatePayload = Partial<AdminSettings>;
 Le document de configuration est global à la plateforme. `maxUploadSizeMb`
 est un entier strictement positif; `allowedFormats` est un sous-ensemble non
 vide des formats partagés. La mise à jour fusionne les champs fournis et
-renvoie la configuration complète. `twoFactorEnabled` est en lecture seule
-tant que le parcours de configuration 2FA n'est pas disponible.
+renvoie la configuration complète. L'état 2FA est propre à chaque compte
+administrateur et n'appartient pas à cette configuration globale.
+
+### Authentification à deux facteurs (compte administrateur)
+
+```ts
+export type AdminTwoFactorStatus = { enabled: boolean };
+export type AdminTwoFactorSetup = {
+  setupId: string;
+  manualKey: string;
+  qrCodeImageUrl: string;
+};
+export type AdminTwoFactorVerifyPayload = {
+  setupId: string;
+  code: string; // six chiffres
+};
+export type AdminTwoFactorVerifyResponse = {
+  enabled: true;
+  recoveryCodes: string[]; // exactement cinq, renvoyés une seule fois
+};
+```
+
+Le serveur conserve la configuration provisoire côté session, avec une
+expiration de dix minutes. `qrCodeImageUrl` peut être une URL HTTP(S) ou une
+data URL d'image. La clé manuelle et le QR correspondent au même secret.
+`POST /auth/2fa/verify` active la 2FA uniquement après validation du TOTP et
+retourne les codes de secours en clair une seule fois; le serveur ne conserve
+que leurs empreintes. `DELETE /auth/2fa/setup` annule la configuration
+provisoire. Ces endpoints sont réservés à une session administrateur.
 
 ### 4.1 `DocumentListItem`
 
@@ -522,16 +548,20 @@ export type AdminUeUpdatePayload = {
 
 ### Authentification
 
-| Méthode | Chemin                  | Entrée                  | Sortie        |
-| ------- | ----------------------- | ----------------------- | ------------- |
-| `POST`  | `/auth/register`        | `RegisterPayload`       | `Utilisateur` |
-| `POST`  | `/auth/login`           | `LoginPayload`          | `Utilisateur` |
-| `POST`  | `/auth/logout`          | —                       | `204`         |
-| `GET`   | `/auth/me`              | —                       | `Utilisateur` |
-| `PATCH` | `/auth/me`              | `UpdateProfilePayload`  | `Utilisateur` |
-| `POST`  | `/auth/forgot-password` | `{ email }`             | `204`         |
-| `POST`  | `/auth/reset-password`  | `{ token, motDePasse }` | `204`         |
-| `POST`  | `/auth/change-password` | `ChangePasswordPayload` | `204`         |
+| Méthode  | Chemin                  | Entrée                        | Sortie                         |
+| -------- | ----------------------- | ----------------------------- | ------------------------------ |
+| `POST`   | `/auth/register`        | `RegisterPayload`             | `Utilisateur`                  |
+| `POST`   | `/auth/login`           | `LoginPayload`                | `Utilisateur`                  |
+| `POST`   | `/auth/logout`          | —                             | `204`                          |
+| `GET`    | `/auth/me`              | —                             | `Utilisateur`                  |
+| `PATCH`  | `/auth/me`              | `UpdateProfilePayload`        | `Utilisateur`                  |
+| `POST`   | `/auth/forgot-password` | `{ email }`                   | `204`                          |
+| `POST`   | `/auth/reset-password`  | `{ token, motDePasse }`       | `204`                          |
+| `POST`   | `/auth/change-password` | `ChangePasswordPayload`       | `204`                          |
+| `GET`    | `/auth/2fa/status`      | —                             | `AdminTwoFactorStatus`         |
+| `POST`   | `/auth/2fa/setup`       | —                             | `AdminTwoFactorSetup`          |
+| `POST`   | `/auth/2fa/verify`      | `AdminTwoFactorVerifyPayload` | `AdminTwoFactorVerifyResponse` |
+| `DELETE` | `/auth/2fa/setup`       | —                             | `204`                          |
 
 `UpdateProfilePayload` permet de compléter ou de modifier le profil :
 

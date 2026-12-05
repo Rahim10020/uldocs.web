@@ -20,7 +20,6 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
     newDocuments: true,
     userRegistrations: false,
   },
-  twoFactorEnabled: false,
 };
 
 export function getMockAdminSettings(): AdminSettings {
@@ -45,7 +44,6 @@ export function updateMockAdminSettings(
       ...current.adminNotifications,
       ...payload.adminNotifications,
     },
-    twoFactorEnabled: current.twoFactorEnabled,
   };
 
   if (
