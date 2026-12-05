@@ -396,8 +396,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/footer.tsx": {
-    "mtime": 1796497893.5120504,
-    "seen": 1796498180.704586,
+    "mtime": 1796498524.1096973,
+    "seen": 1796500340.81693,
     "ast_hash": "35e4987695caecf85b8e4f8bac74ee94",
     "semantic_hash": ""
   },
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/ui/modal.tsx": {
-    "mtime": 1796485922.1490576,
-    "seen": 1796498180.7080889,
-    "ast_hash": "16d21fafb6f79b7bed9cc2dd32e5253a",
+    "mtime": 1796500601.6965542,
+    "seen": 1796500755.554586,
+    "ast_hash": "cb2fa8b44ec063070617148dcacc1435",
     "semantic_hash": ""
   },
   "apps/web/lib/admin-academic-tree.ts": {
@@ -2436,9 +2436,9 @@
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/mocks/support.test.ts": {
-    "mtime": 1796497955.6561167,
-    "seen": 1796498180.6713722,
-    "ast_hash": "abd293828f38e475fbe274123e244193",
+    "mtime": 1796498390.7139897,
+    "seen": 1796500340.7977889,
+    "ast_hash": "b42d6c96d5d06133d3e45b5500f10d1c",
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/support.test.ts": {
@@ -2454,21 +2454,21 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/footer-links.tsx": {
-    "mtime": 1796497879.977376,
-    "seen": 1796498180.7045774,
+    "mtime": 1796498482.3251708,
+    "seen": 1796500340.8169262,
     "ast_hash": "233bed09cbe81dd1a6942e247b80bc6e",
     "semantic_hash": ""
   },
   "apps/web/components/shared/problem-report-dialog.tsx": {
-    "mtime": 1796498287.1147692,
-    "seen": 1796498351.1817183,
-    "ast_hash": "5e1df263470470526541c52b2a8d4c00",
+    "mtime": 1796500619.0375488,
+    "seen": 1796500755.553299,
+    "ast_hash": "cff87023991ed673028974974e297452",
     "semantic_hash": ""
   },
   "apps/web/components/shared/problem-report-form.tsx": {
-    "mtime": 1796498287.1277697,
-    "seen": 1796498351.1817234,
-    "ast_hash": "3168d5d36cdf3880d6656ff1ecde9931",
+    "mtime": 1796500614.547806,
+    "seen": 1796500755.5533032,
+    "ast_hash": "ea95ec87f3b910762f531680a81e88ca",
     "semantic_hash": ""
   },
   "apps/web/hooks/use-support.ts": {

@@ -185,36 +185,40 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out sm:rounded-lg sm:p-7 motion-reduce:transition-none",
+          "relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-surface text-left shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out sm:rounded-lg motion-reduce:transition-none",
           visible
             ? "translate-y-0 opacity-100 sm:scale-100"
             : "translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95",
           className,
         )}
       >
-        <button
-          type="button"
-          aria-label="Fermer"
-          onClick={requestClose}
-          disabled={!dismissible}
-          className="absolute right-3 top-3 inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded px-1 text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {closeLabel ? (
-            <span className="hidden text-sm sm:inline">{closeLabel}</span>
+        <div className="relative shrink-0 px-5 pt-5 sm:px-7 sm:pt-7">
+          <button
+            type="button"
+            aria-label="Fermer"
+            onClick={requestClose}
+            disabled={!dismissible}
+            className="absolute right-3 top-3 inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded px-1 text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {closeLabel ? (
+              <span className="hidden text-sm sm:inline">{closeLabel}</span>
+            ) : null}
+            <X aria-hidden className="size-5" />
+          </button>
+
+          <h2 id={titleId} className="pr-10 text-xl font-bold text-black">
+            {title}
+          </h2>
+          {description ? (
+            <p id={descriptionId} className="mt-1 text-sm text-black-60">
+              {description}
+            </p>
           ) : null}
-          <X aria-hidden className="size-5" />
-        </button>
+        </div>
 
-        <h2 id={titleId} className="pr-10 text-xl font-bold text-black">
-          {title}
-        </h2>
-        {description ? (
-          <p id={descriptionId} className="mt-1 text-sm text-black-60">
-            {description}
-          </p>
-        ) : null}
-
-        <div className="mt-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-5 sm:px-7 sm:pb-7">
+          {children}
+        </div>
       </div>
     </div>
   );

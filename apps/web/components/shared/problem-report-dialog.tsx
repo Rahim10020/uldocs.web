@@ -30,7 +30,7 @@ export function ProblemReportDialog({
           ? undefined
           : "Un bug ? Un document illisible ? Tu ne trouves pas ce que tu cherches ? Écris-nous."
       }
-      className="sm:max-w-lg sm:rounded-none sm:border sm:border-black-70 sm:shadow-none"
+      className="sm:max-w-lg"
     >
       <ProblemReportForm onSubmittedChange={setSubmitted} onDone={onClose} />
     </Modal>

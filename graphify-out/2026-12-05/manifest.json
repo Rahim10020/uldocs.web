@@ -126,8 +126,8 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/a-propos/page.tsx": {
-    "mtime": 1793189102.8892362,
-    "seen": 1793189718.942237,
+    "mtime": 1796486326.984419,
+    "seen": 1796498180.683394,
     "ast_hash": "4486ebb44031f7824fd559af77856aa1",
     "semantic_hash": ""
   },
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/signaler-un-probleme/page.tsx": {
-    "mtime": 1796420846.928342,
-    "seen": 1796420917.4315572,
-    "ast_hash": "b60c2d3b936e38768c4352955b2ca5f6",
+    "mtime": 1796497936.8253093,
+    "seen": 1796498180.699928,
+    "ast_hash": "cb60ed5e20fc4459fa018fa2b80695d7",
     "semantic_hash": ""
   },
   "apps/web/app/error.tsx": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/footer.tsx": {
-    "mtime": 1793271198.806026,
-    "seen": 1793283885.7988627,
-    "ast_hash": "ecb6cc65e5fe749ca3956e82d2dca042",
+    "mtime": 1796498524.1096973,
+    "seen": 1796500340.81693,
+    "ast_hash": "35e4987695caecf85b8e4f8bac74ee94",
     "semantic_hash": ""
   },
   "apps/web/components/shared/header-search.tsx": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/mobile-menu.tsx": {
-    "mtime": 1796411099.399617,
-    "seen": 1796414290.284435,
-    "ast_hash": "0289059414fcc344b05aaa6013321dda",
+    "mtime": 1796498013.0579438,
+    "seen": 1796498180.7052891,
+    "ast_hash": "6200accbc5f28f9e2fc98d67243fbde4",
     "semantic_hash": ""
   },
   "apps/web/components/shared/providers.tsx": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/api/endpoints.ts": {
-    "mtime": 1796481898.2232978,
-    "seen": 1796482034.6718273,
-    "ast_hash": "4bc05123d0befefa4de5b7d039af29c8",
+    "mtime": 1796497739.7361841,
+    "seen": 1796498180.7216713,
+    "ast_hash": "7ab0d6bb4bd91a8505ff9b3d4d407870",
     "semantic_hash": ""
   },
   "apps/web/lib/api/errors.ts": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/handlers.ts": {
-    "mtime": 1796483940.678386,
-    "seen": 1796485641.3706002,
-    "ast_hash": "bfb38ee443c847d8f90f052f53b8443c",
+    "mtime": 1796497796.5575716,
+    "seen": 1796498180.7248216,
+    "ast_hash": "2cedefa609c97cf689b0f7b460df707a",
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/users.ts": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/navigation.ts": {
-    "mtime": 1793271198.831026,
-    "seen": 1793283885.7991085,
-    "ast_hash": "ac8e99078d87a5af9000f01699e4d8fb",
+    "mtime": 1796497879.9833758,
+    "seen": 1796498180.7258565,
+    "ast_hash": "53192de3e29db2e81b641fcee4f76a66",
     "semantic_hash": ""
   },
   "apps/web/lib/query-keys.ts": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/routes.ts": {
-    "mtime": 1796477927.8515434,
-    "seen": 1796478086.833081,
-    "ast_hash": "f478c2bac6f578303996b3e35388701c",
+    "mtime": 1796497879.9823759,
+    "seen": 1796498180.7268224,
+    "ast_hash": "cf7cdb61969f2e221629024cc812efcc",
     "semantic_hash": ""
   },
   "apps/web/lib/utils.ts": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/api.ts": {
-    "mtime": 1796481280.0485394,
-    "seen": 1796482034.6757107,
-    "ast_hash": "211c273c8fe0d4b0b188c1015fc3b2e9",
+    "mtime": 1796497739.79118,
+    "seen": 1796498180.7287683,
+    "ast_hash": "131402ac95b77b7bf093142652a4a9f7",
     "semantic_hash": ""
   },
   "packages/shared/src/data/academic.ts": {
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/enums.ts": {
-    "mtime": 1795970068.1470778,
-    "seen": 1795992361.6716309,
-    "ast_hash": "6b12d701185d069595d07c69d21fd4e8",
+    "mtime": 1796497739.7351842,
+    "seen": 1796498180.7291002,
+    "ast_hash": "3b57fa5c14af82fcceaf953f33c146dc",
     "semantic_hash": ""
   },
   "packages/shared/src/index.ts": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "docs/api-contract.md": {
-    "mtime": 1796481898.9901948,
-    "seen": 1796482034.6766171,
-    "ast_hash": "4fdfa88c4dd9f960a133948da8b38889",
+    "mtime": 1796497971.7300081,
+    "seen": 1796498180.7303088,
+    "ast_hash": "25aa5526e1ffc0fcae0d321faa475a5d",
     "semantic_hash": ""
   },
   "docs/dependencies.md": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/ui/modal.tsx": {
-    "mtime": 1796485613.1998332,
-    "seen": 1796485641.3617404,
-    "ast_hash": "f8d12cd4f2de6296ae9a188d29a90483",
+    "mtime": 1796500148.9236798,
+    "seen": 1796500340.8187869,
+    "ast_hash": "d769e52b32a5182c832e76ee850a69aa",
     "semantic_hash": ""
   },
   "apps/web/lib/admin-academic-tree.ts": {
@@ -2433,6 +2433,66 @@
     "mtime": 1796481319.5802116,
     "seen": 1796482034.6774428,
     "ast_hash": "665fc342a5968ef1167e3517a9e5eb66",
+    "semantic_hash": ""
+  },
+  "apps/web/__tests__/lib/mocks/support.test.ts": {
+    "mtime": 1796498390.7139897,
+    "seen": 1796500340.7977889,
+    "ast_hash": "b42d6c96d5d06133d3e45b5500f10d1c",
+    "semantic_hash": ""
+  },
+  "apps/web/__tests__/lib/support.test.ts": {
+    "mtime": 1796497973.6485941,
+    "seen": 1796498180.6720743,
+    "ast_hash": "0966d7a9bba8de418e6b742b9ebad781",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(main)/signaler-une-atteinte-au-droit-d-auteur/page.tsx": {
+    "mtime": 1796497936.8173094,
+    "seen": 1796498180.699936,
+    "ast_hash": "47f9ecab1d3a138ff3ee02ed51a5ea30",
+    "semantic_hash": ""
+  },
+  "apps/web/components/shared/footer-links.tsx": {
+    "mtime": 1796498482.3251708,
+    "seen": 1796500340.8169262,
+    "ast_hash": "233bed09cbe81dd1a6942e247b80bc6e",
+    "semantic_hash": ""
+  },
+  "apps/web/components/shared/problem-report-dialog.tsx": {
+    "mtime": 1796500172.5584726,
+    "seen": 1796500340.8174412,
+    "ast_hash": "5bf38d3b9d3fa0cd29da3949f7585e5c",
+    "semantic_hash": ""
+  },
+  "apps/web/components/shared/problem-report-form.tsx": {
+    "mtime": 1796500255.6502812,
+    "seen": 1796500340.8174455,
+    "ast_hash": "a07e6276bbb895f332fc69cec324f92c",
+    "semantic_hash": ""
+  },
+  "apps/web/hooks/use-support.ts": {
+    "mtime": 1796497786.921092,
+    "seen": 1796498180.7181342,
+    "ast_hash": "70a82805b3f8077f055da2cc8eaffb49",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/api/support.ts": {
+    "mtime": 1796497786.9190922,
+    "seen": 1796498180.7220266,
+    "ast_hash": "5b70fd8374e972fa27e94ffd732413ae",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/mocks/support.ts": {
+    "mtime": 1796497972.1960058,
+    "seen": 1796498180.7253463,
+    "ast_hash": "75343bfc42e1c4f0c76a0adc819706ba",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/support.ts": {
+    "mtime": 1796497775.395762,
+    "seen": 1796498180.7268288,
+    "ast_hash": "a3f746628da6f1f7de2f4e5354042191",
     "semantic_hash": ""
   }
 }

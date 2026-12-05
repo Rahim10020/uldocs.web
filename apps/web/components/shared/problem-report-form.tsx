@@ -244,7 +244,7 @@ export function ProblemReportForm({
           disabled={mutation.isPending}
           className="h-11 min-w-0 flex-1 rounded-md sm:min-w-32 sm:flex-none"
         >
-          {mutation.isPending ? "Envoi…" : "Envoyer le signalement"}
+          {mutation.isPending ? "Envoi…" : "Envoyer"}
         </Button>
         {onDone ? (
           <Button
