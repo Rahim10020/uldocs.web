@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import type { Utilisateur } from "shared";
 import { MobileBackButton } from "@/components/shared/mobile-back-button";
 import { ProfileLocked } from "@/components/shared/profile-locked";
@@ -18,9 +19,13 @@ import { ProfileTabs } from "./profile-tabs";
 export function ProfileContent({
   initialTab,
   showMobileOverview = false,
+  basePath = routes.profile,
+  editable = true,
 }: {
   initialTab: ProfileTab;
   showMobileOverview?: boolean;
+  basePath?: Route;
+  editable?: boolean;
 }) {
   const { user, isAuthenticated, isLoading } = useSession();
 
@@ -31,7 +36,7 @@ export function ProfileContent({
   if (!isAuthenticated || !user) {
     return (
       <Container className="py-8 sm:py-12">
-        <ProfileLocked nextPath={routes.profile} />
+        <ProfileLocked nextPath={basePath} />
       </Container>
     );
   }
@@ -41,6 +46,8 @@ export function ProfileContent({
       user={user}
       initialTab={initialTab}
       showMobileOverview={showMobileOverview}
+      basePath={basePath}
+      editable={editable}
     />
   );
 }
@@ -49,10 +56,14 @@ function ProfileDetails({
   user,
   initialTab,
   showMobileOverview,
+  basePath,
+  editable,
 }: {
   user: Utilisateur;
   initialTab: ProfileTab;
   showMobileOverview: boolean;
+  basePath: Route;
+  editable: boolean;
 }) {
   const summary = useProfileSummary(user);
 
@@ -64,6 +75,7 @@ function ProfileDetails({
           academicLabel={summary.academicLabel}
           isAcademicLoading={summary.isAcademicLoading}
           rank={summary.rank}
+          editable={editable}
         />
         <div className="mt-5 flex flex-col gap-5">
           <ProfileStats
@@ -78,10 +90,11 @@ function ProfileDetails({
       <ProfileTabs
         activeTab={initialTab}
         showMobileOverview={showMobileOverview}
+        basePath={basePath}
       />
       {showMobileOverview ? null : (
         <MobileBackButton
-          href={routes.profile}
+          href={basePath}
           replace
           label="Retour au profil"
           className="sm:hidden"

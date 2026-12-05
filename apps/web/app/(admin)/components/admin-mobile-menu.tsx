@@ -190,7 +190,7 @@ export function AdminMobileMenu() {
 
             <div className="mt-auto border-t border-black-10 p-3">
               <Link
-                href={routes.profile}
+                href={routes.adminProfile}
                 onClick={closeMenu}
                 className="flex h-11 items-center gap-3 rounded-lg px-3 text-base font-medium text-black-70 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
               >

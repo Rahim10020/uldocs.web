@@ -30,6 +30,7 @@ export const routes = {
     `/moderation/${id}` as `/moderation/${string}`,
 
   admin: "/admin",
+  adminProfile: "/admin/profil" as Route,
   adminSettings: "/admin/parametres" as Route,
   adminModeration: "/admin/moderation",
   adminModerationReport: (id: string | number) =>

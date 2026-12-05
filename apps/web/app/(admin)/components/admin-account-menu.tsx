@@ -112,7 +112,7 @@ export function AdminAccountMenu() {
 
           <nav aria-label="Compte" className="flex flex-col p-2">
             <Link
-              href={routes.profile}
+              href={routes.adminProfile}
               onClick={closeMenu}
               className="inline-flex items-center gap-2 rounded-sm px-3 py-2.5 text-base text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
             >

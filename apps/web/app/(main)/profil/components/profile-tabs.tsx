@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useProfileDocuments } from "@/hooks/use-profile-documents";
@@ -9,15 +10,16 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { ProfileDocumentGrid } from "./profile-document-grid";
 import { ProfileSettings } from "./profile-settings";
-import { ChevronRight } from "lucide-react";
 
 /** Onglets « Mes documents » et « Enregistrés » du profil. */
 export function ProfileTabs({
   activeTab,
   showMobileOverview,
+  basePath = routes.profile,
 }: {
   activeTab: ProfileTab;
   showMobileOverview: boolean;
+  basePath?: Route;
 }) {
   const {
     documents,
@@ -74,19 +76,19 @@ export function ProfileTabs({
       >
         <TabLink
           active={activeTab === "documents"}
-          href={profileTabHref("documents")}
+          href={profileTabHref("documents", basePath)}
           label="Mes documents"
           count={documentsCount}
         />
         <TabLink
           active={activeTab === "enregistres"}
-          href={profileTabHref("enregistres")}
+          href={profileTabHref("enregistres", basePath)}
           label="Enregistrés"
           count={favoritesCount}
         />
         <TabLink
           active={activeTab === "parametres"}
-          href={profileTabHref("parametres")}
+          href={profileTabHref("parametres", basePath)}
           label="Paramètres"
         />
       </nav>
@@ -97,17 +99,17 @@ export function ProfileTabs({
           className="divide-y divide-black-10 sm:hidden"
         >
           <MobileTabLink
-            href={profileTabHref("documents")}
+            href={profileTabHref("documents", basePath)}
             label="Mes documents"
             count={documentsCount}
           />
           <MobileTabLink
-            href={profileTabHref("enregistres")}
+            href={profileTabHref("enregistres", basePath)}
             label="Enregistrés"
             count={favoritesCount}
           />
           <MobileTabLink
-            href={profileTabHref("parametres")}
+            href={profileTabHref("parametres", basePath)}
             label="Paramètres"
           />
         </nav>
