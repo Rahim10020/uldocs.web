@@ -14,6 +14,7 @@ export const endpoints = {
   settings: "/settings",
   support: {
     problemReports: "/support/problem-reports",
+    copyrightReports: "/support/copyright-reports",
   },
   academic: {
     tree: "/academic/tree",

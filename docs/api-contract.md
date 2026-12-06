@@ -183,6 +183,26 @@ superflus. `email` est facultatif, mais s'il est fourni il doit être valide.
 `documentUrl` est requis quand `sujet = "document"`. L'endpoint est rate-limité
 et ne révèle jamais si l'email correspond à un compte existant.
 
+### Demande de retrait pour atteinte au droit d'auteur
+
+```ts
+export type CopyrightReportPayload = {
+  nomComplet: string;
+  email: string;
+  documentUrl: string;
+  titreDocument: string;
+  message: string;
+  certification: true;
+};
+```
+
+`POST /support/copyright-reports` est public et reçoit un
+`multipart/form-data`. Les champs texte sont ceux de `CopyrightReportPayload`;
+le fichier facultatif `preuve` accepte PDF, JPG ou PNG (10 Mo maximum).
+`nomComplet` contient entre 2 et 100 caractères, `titreDocument` entre 2 et 200,
+et `message` entre 20 et 2000. `documentUrl` doit être une URL HTTP(S).
+`certification` doit valoir `true`. L'endpoint est rate-limité.
+
 ### 4.1 `DocumentListItem`
 
 Version dénormalisée destinée aux cartes : un seul appel suffit, pas de
@@ -613,9 +633,10 @@ export type ChangePasswordPayload = {
 
 ### Support
 
-| Méthode | Chemin                     | Entrée                 | Sortie |
-| ------- | -------------------------- | ---------------------- | ------ |
-| `POST`  | `/support/problem-reports` | `ProblemReportPayload` | `204`  |
+| Méthode | Chemin                       | Entrée                 | Sortie |
+| ------- | ---------------------------- | ---------------------- | ------ |
+| `POST`  | `/support/problem-reports`   | `ProblemReportPayload` | `204`  |
+| `POST`  | `/support/copyright-reports` | `multipart/form-data`  | `204`  |
 
 ### Académique
 

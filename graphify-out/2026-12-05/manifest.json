@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/shared/mobile-menu.tsx": {
-    "mtime": 1796498013.0579438,
-    "seen": 1796498180.7052891,
-    "ast_hash": "6200accbc5f28f9e2fc98d67243fbde4",
+    "mtime": 1796511386.0329576,
+    "seen": 1796512181.6443863,
+    "ast_hash": "ac3a7ff28533970b059456b02a04f25d",
     "semantic_hash": ""
   },
   "apps/web/components/shared/providers.tsx": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/api/endpoints.ts": {
-    "mtime": 1796497739.7361841,
-    "seen": 1796498180.7216713,
-    "ast_hash": "7ab0d6bb4bd91a8505ff9b3d4d407870",
+    "mtime": 1796511042.7922745,
+    "seen": 1796512181.6529946,
+    "ast_hash": "1885a98d455de1a6c5c8eff37346edac",
     "semantic_hash": ""
   },
   "apps/web/lib/api/errors.ts": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/handlers.ts": {
-    "mtime": 1796497796.5575716,
-    "seen": 1796498180.7248216,
-    "ast_hash": "2cedefa609c97cf689b0f7b460df707a",
+    "mtime": 1796511500.6482303,
+    "seen": 1796512181.6555393,
+    "ast_hash": "089f242f9118ca32f5c6a3007e63bcbc",
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/users.ts": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/navigation.ts": {
-    "mtime": 1796497879.9833758,
-    "seen": 1796498180.7258565,
-    "ast_hash": "53192de3e29db2e81b641fcee4f76a66",
+    "mtime": 1796511364.4550965,
+    "seen": 1796512181.65614,
+    "ast_hash": "f16b6d46980fa7480f8ed36ad1635f5d",
     "semantic_hash": ""
   },
   "apps/web/lib/query-keys.ts": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/api.ts": {
-    "mtime": 1796497739.79118,
-    "seen": 1796498180.7287683,
-    "ast_hash": "131402ac95b77b7bf093142652a4a9f7",
+    "mtime": 1796511042.7922745,
+    "seen": 1796512181.6578548,
+    "ast_hash": "ccfaf37ec4104d3515a37f4d278621a6",
     "semantic_hash": ""
   },
   "packages/shared/src/data/academic.ts": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "docs/api-contract.md": {
-    "mtime": 1796497971.7300081,
-    "seen": 1796498180.7303088,
-    "ast_hash": "25aa5526e1ffc0fcae0d321faa475a5d",
+    "mtime": 1796511492.4592817,
+    "seen": 1796512181.6587937,
+    "ast_hash": "5ad98ee7fdfbb96009cccdfea10b0c43",
     "semantic_hash": ""
   },
   "docs/dependencies.md": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796477926.1420286,
-    "seen": 1796478086.8353436,
-    "ast_hash": "0e2b52e380b9e67dcdb57b2f13f8d43a",
+    "mtime": 1796511083.4519858,
+    "seen": 1796512181.6591337,
+    "ast_hash": "3a3b699b41aaef5e47bdc25adf29247b",
     "semantic_hash": ""
   },
   "apps/web/public/downloads/art-de-la-guerre-sun-tzu.pdf": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/ui/modal.tsx": {
-    "mtime": 1796500148.9236798,
-    "seen": 1796500340.8187869,
-    "ast_hash": "d769e52b32a5182c832e76ee850a69aa",
+    "mtime": 1796511261.8327682,
+    "seen": 1796512181.6460304,
+    "ast_hash": "94bf4afcde45f1c6215b39290806bad6",
     "semantic_hash": ""
   },
   "apps/web/lib/admin-academic-tree.ts": {
@@ -2448,27 +2448,27 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/signaler-une-atteinte-au-droit-d-auteur/page.tsx": {
-    "mtime": 1796497936.8173094,
-    "seen": 1796498180.699936,
-    "ast_hash": "47f9ecab1d3a138ff3ee02ed51a5ea30",
+    "mtime": 1796511404.8928366,
+    "seen": 1796512181.6415486,
+    "ast_hash": "5575279081585662072a8b70ebe26301",
     "semantic_hash": ""
   },
   "apps/web/components/shared/footer-links.tsx": {
-    "mtime": 1796498482.3251708,
-    "seen": 1796500340.8169262,
-    "ast_hash": "233bed09cbe81dd1a6942e247b80bc6e",
+    "mtime": 1796511364.4550965,
+    "seen": 1796512181.6438997,
+    "ast_hash": "4af93de6e8f98f4baa51234fadd56d27",
     "semantic_hash": ""
   },
   "apps/web/components/shared/problem-report-dialog.tsx": {
-    "mtime": 1796500172.5584726,
-    "seen": 1796500340.8174412,
-    "ast_hash": "5bf38d3b9d3fa0cd29da3949f7585e5c",
+    "mtime": 1796500619.0375488,
+    "seen": 1796500755.553299,
+    "ast_hash": "cff87023991ed673028974974e297452",
     "semantic_hash": ""
   },
   "apps/web/components/shared/problem-report-form.tsx": {
-    "mtime": 1796500255.6502812,
-    "seen": 1796500340.8174455,
-    "ast_hash": "a07e6276bbb895f332fc69cec324f92c",
+    "mtime": 1796500614.547806,
+    "seen": 1796500755.5533032,
+    "ast_hash": "ea95ec87f3b910762f531680a81e88ca",
     "semantic_hash": ""
   },
   "apps/web/hooks/use-support.ts": {
@@ -2478,9 +2478,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/api/support.ts": {
-    "mtime": 1796497786.9190922,
-    "seen": 1796498180.7220266,
-    "ast_hash": "5b70fd8374e972fa27e94ffd732413ae",
+    "mtime": 1796511170.580382,
+    "seen": 1796512181.6532044,
+    "ast_hash": "ef5ff548e1187424253a1a00d3f554d3",
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/support.ts": {
@@ -2493,6 +2493,60 @@
     "mtime": 1796497775.395762,
     "seen": 1796498180.7268288,
     "ast_hash": "a3f746628da6f1f7de2f4e5354042191",
+    "semantic_hash": ""
+  },
+  "apps/web/__tests__/lib/copyright.test.ts": {
+    "mtime": 1796511493.1312773,
+    "seen": 1796512181.6229482,
+    "ast_hash": "4bebf5d0ddc8b6e61510acb10ae57cbe",
+    "semantic_hash": ""
+  },
+  "apps/web/__tests__/lib/mocks/copyright.test.ts": {
+    "mtime": 1796511493.1602771,
+    "seen": 1796512181.6241612,
+    "ast_hash": "5bf6177479eed6d8f11152000711e01e",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(main)/signaler-une-atteinte-au-droit-d-auteur/components/copyright-report-page-content.tsx": {
+    "mtime": 1796511404.8848367,
+    "seen": 1796512181.6415439,
+    "ast_hash": "5901aa3195d7e29f8fa042e2c0a7c71a",
+    "semantic_hash": ""
+  },
+  "apps/web/components/shared/copyright-report-dialog.tsx": {
+    "mtime": 1796511314.7814193,
+    "seen": 1796512181.6429458,
+    "ast_hash": "6d8f02d1b1a5bb56bd60c3ad03e87aaa",
+    "semantic_hash": ""
+  },
+  "apps/web/components/shared/copyright-report-flow.tsx": {
+    "mtime": 1796512026.7401512,
+    "seen": 1796512181.6429493,
+    "ast_hash": "2c57dd69b2d32d5afe5c3555f7c2a6f5",
+    "semantic_hash": ""
+  },
+  "apps/web/components/ui/form-field.tsx": {
+    "mtime": 1796511283.5716243,
+    "seen": 1796512181.6458535,
+    "ast_hash": "143dfb894c08d5977f97c69e21a8690f",
+    "semantic_hash": ""
+  },
+  "apps/web/hooks/use-copyright-report.ts": {
+    "mtime": 1796511170.570382,
+    "seen": 1796512181.6483638,
+    "ast_hash": "8745ad55fbdc26598943b429317cf6a0",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/copyright.ts": {
+    "mtime": 1796511139.9185925,
+    "seen": 1796512181.6536703,
+    "ast_hash": "bccde39c2c2d6668fb38eada8bbca40c",
+    "semantic_hash": ""
+  },
+  "apps/web/lib/mocks/copyright.ts": {
+    "mtime": 1796511492.556281,
+    "seen": 1796512181.6554408,
+    "ast_hash": "a81f86740eb7b2e5db9786754b67a22b",
     "semantic_hash": ""
   }
 }

@@ -20,6 +20,7 @@ import {
   ContributeButtonLink,
   ContributeLink,
 } from "@/components/shared/contribute-link";
+import { CopyrightReportDialog } from "@/components/shared/copyright-report-dialog";
 import { ProblemReportDialog } from "@/components/shared/problem-report-dialog";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
@@ -36,6 +37,7 @@ import { cn } from "@/lib/utils";
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const [problemOpen, setProblemOpen] = useState(false);
+  const [copyrightOpen, setCopyrightOpen] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -81,6 +83,11 @@ export function MobileMenu() {
   const openProblemReport = () => {
     closeMenu();
     setProblemOpen(true);
+  };
+
+  const openCopyrightReport = () => {
+    closeMenu();
+    setCopyrightOpen(true);
   };
 
   return (
@@ -297,17 +304,34 @@ export function MobileMenu() {
                   <Bookmark aria-hidden className="size-5" />
                   Enregistrés
                 </Link>
-                {MOBILE_NAV_LINKS.slice(1).map((item) =>
-                  item.type === "problem" ? (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={openProblemReport}
-                      className="cursor-pointer rounded-md px-3 py-2 text-left text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-                    >
-                      {item.label}
-                    </button>
-                  ) : (
+                {MOBILE_NAV_LINKS.slice(1).map((item) => {
+                  if (item.type === "problem") {
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={openProblemReport}
+                        className="cursor-pointer rounded-md px-3 py-2 text-left text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  }
+
+                  if (item.type === "copyright") {
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={openCopyrightReport}
+                        className="cursor-pointer rounded-md px-3 py-2 text-left text-base font-medium text-black transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  }
+
+                  return (
                     <Link
                       key={item.href}
                       href={item.href}
@@ -316,8 +340,8 @@ export function MobileMenu() {
                     >
                       {item.label}
                     </Link>
-                  ),
-                )}
+                  );
+                })}
               </nav>
             </div>
           </aside>
@@ -326,6 +350,10 @@ export function MobileMenu() {
       <ProblemReportDialog
         open={problemOpen}
         onClose={() => setProblemOpen(false)}
+      />
+      <CopyrightReportDialog
+        open={copyrightOpen}
+        onClose={() => setCopyrightOpen(false)}
       />
     </>
   );

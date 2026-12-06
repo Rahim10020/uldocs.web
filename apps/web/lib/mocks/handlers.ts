@@ -387,6 +387,35 @@ export async function mockRequest(
     return undefined;
   }
 
+  if (method === "POST" && pathname === "/support/copyright-reports") {
+    const { submitMockCopyrightReport } = await import("./copyright");
+    const formData = readFormDataBody(init);
+
+    if (formData.get("certification") !== "true") {
+      throw new ApiError(
+        "La certification est obligatoire",
+        400,
+        "VALIDATION_ERROR",
+      );
+    }
+
+    const proof = formData.get("preuve");
+
+    submitMockCopyrightReport(
+      {
+        nomComplet: readRequiredFormString(formData, "nomComplet"),
+        email: readRequiredFormString(formData, "email"),
+        documentUrl: readRequiredFormString(formData, "documentUrl"),
+        titreDocument: readRequiredFormString(formData, "titreDocument"),
+        message: readRequiredFormString(formData, "message"),
+        certification: true,
+      },
+      proof instanceof File ? proof : null,
+    );
+
+    return undefined;
+  }
+
   if (method === "GET" && pathname === "/academic/tree") {
     return mockAcademic.facultes;
   }

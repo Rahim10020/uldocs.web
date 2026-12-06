@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import {
   type ReactNode,
   useCallback,
@@ -28,6 +28,7 @@ export function Modal({
   className,
   dismissible = true,
   closeLabel,
+  onBack,
 }: {
   open: boolean;
   onClose: () => void;
@@ -37,6 +38,8 @@ export function Modal({
   className?: string;
   /** Libellé visible du bouton de fermeture sur desktop. */
   closeLabel?: string;
+  /** Affiche un chevron de retour à gauche du titre (parcours multi-étapes). */
+  onBack?: () => void;
   /** Empêche la fermeture par Échap ou clic sur le voile pendant une action. */
   dismissible?: boolean;
 }) {
@@ -193,6 +196,16 @@ export function Modal({
         )}
       >
         <div className="relative shrink-0 px-5 pt-5 sm:px-7 sm:pt-7">
+          {onBack ? (
+            <button
+              type="button"
+              aria-label="Retour"
+              onClick={onBack}
+              className="absolute left-3 top-3 inline-flex h-8 cursor-pointer items-center justify-center rounded px-1 text-black-50 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+            >
+              <ChevronLeft aria-hidden className="size-5" />
+            </button>
+          ) : null}
           <button
             type="button"
             aria-label="Fermer"
@@ -206,7 +219,13 @@ export function Modal({
             <X aria-hidden className="size-5" />
           </button>
 
-          <h2 id={titleId} className="pr-10 text-xl font-bold text-black">
+          <h2
+            id={titleId}
+            className={cn(
+              "pr-10 text-xl font-bold text-black",
+              onBack && "pl-8",
+            )}
+          >
             {title}
           </h2>
           {description ? (

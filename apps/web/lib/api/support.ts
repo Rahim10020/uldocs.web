@@ -11,3 +11,11 @@ export function submitProblemReport(
     body: JSON.stringify(payload),
   });
 }
+
+/** POST /support/copyright-reports */
+export function submitCopyrightReport(formData: FormData): Promise<void> {
+  return apiFetch<void>(endpoints.support.copyrightReports, {
+    method: "POST",
+    body: formData,
+  });
+}

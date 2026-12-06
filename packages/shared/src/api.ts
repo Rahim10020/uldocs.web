@@ -508,6 +508,18 @@ export type ProblemReportPayload = {
   documentUrl?: string;
 };
 
+/** Demande de retrait pour atteinte au droit d'auteur. */
+export type CopyrightReportPayload = {
+  nomComplet: string;
+  email: string;
+  /** URL HTTP(S) de la page du document concerné. */
+  documentUrl: string;
+  titreDocument: string;
+  message: string;
+  /** Certification obligatoire de l'auteur ou de son représentant. */
+  certification: true;
+};
+
 export type AdminTwoFactorStatus = {
   enabled: boolean;
 };

@@ -37,4 +37,6 @@ dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le
 la partie securite de parametres
 
 -- plus de demande de plus de precision pour un signalement.
--- corriger l'affichage des parametres et profil admin sur mobile.
+-- on a besoin de voir le nom du document qu'on est en train de signaler. et aussi pour l'option 
+droit d'auteur, comme on a deja un parcours pour signaler des docs pour raison de droit d'auteur, 
+je fais comment pour ca ?
