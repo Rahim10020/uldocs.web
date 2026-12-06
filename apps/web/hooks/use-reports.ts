@@ -7,10 +7,10 @@ import { queryKeys } from "@/lib/query-keys";
 
 /** File de signalements paginée et filtrée. */
 export function useReports(params: ReportSearchParams, enabled = true) {
-	return useQuery({
-		queryKey: queryKeys.reports.list(params),
-		queryFn: () => listReports(params),
-		placeholderData: keepPreviousData,
-		enabled,
-	});
+  return useQuery({
+    queryKey: queryKeys.reports.list(params),
+    queryFn: () => listReports(params),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 }

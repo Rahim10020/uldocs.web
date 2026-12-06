@@ -11,29 +11,29 @@ import type { AuthMode } from "@/types/auth";
  * au-dessus de la page courante. En mode modale, le Link Next.js intercepte.
  */
 export function AuthLink({
-	href,
-	mode,
-	children,
-	className,
-	onClick,
+  href,
+  mode,
+  children,
+  className,
+  onClick,
 }: {
-	href: Route;
-	mode: AuthMode;
-	children: ReactNode;
-	className?: string;
-	onClick?: () => void;
+  href: Route;
+  mode: AuthMode;
+  children: ReactNode;
+  className?: string;
+  onClick?: () => void;
 }) {
-	if (mode === "page") {
-		return (
-			<a href={href} className={className} onClick={onClick}>
-				{children}
-			</a>
-		);
-	}
+  if (mode === "page") {
+    return (
+      <a href={href} className={className} onClick={onClick}>
+        {children}
+      </a>
+    );
+  }
 
-	return (
-		<Link href={href} className={className} onClick={onClick}>
-			{children}
-		</Link>
-	);
+  return (
+    <Link href={href} className={className} onClick={onClick}>
+      {children}
+    </Link>
+  );
 }

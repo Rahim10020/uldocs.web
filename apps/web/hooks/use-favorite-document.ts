@@ -12,90 +12,90 @@ import { useSession } from "./use-session";
 type DocumentsCache = Paginated<DocumentListItem> | DocumentDetail;
 
 type FavoriteVariables = {
-	id: number;
-	/** État visé : `true` pour ajouter, `false` pour retirer. */
-	estFavori: boolean;
+  id: number;
+  /** État visé : `true` pour ajouter, `false` pour retirer. */
+  estFavori: boolean;
 };
 
 function patchCache(
-	data: DocumentsCache | undefined,
-	id: number,
-	estFavori: boolean,
+  data: DocumentsCache | undefined,
+  id: number,
+  estFavori: boolean,
 ): DocumentsCache | undefined {
-	if (!data) {
-		return data;
-	}
+  if (!data) {
+    return data;
+  }
 
-	if ("data" in data) {
-		return {
-			...data,
-			data: data.data.map((document) =>
-				document.id === id ? { ...document, estFavori } : document,
-			),
-		};
-	}
+  if ("data" in data) {
+    return {
+      ...data,
+      data: data.data.map((document) =>
+        document.id === id ? { ...document, estFavori } : document,
+      ),
+    };
+  }
 
-	return data.id === id ? { ...data, estFavori } : data;
+  return data.id === id ? { ...data, estFavori } : data;
 }
 
 function removeFromFavorites(
-	data: Paginated<DocumentListItem> | undefined,
-	id: number,
+  data: Paginated<DocumentListItem> | undefined,
+  id: number,
 ): Paginated<DocumentListItem> | undefined {
-	if (!data) {
-		return data;
-	}
+  if (!data) {
+    return data;
+  }
 
-	const nextData = data.data.filter((document) => document.id !== id);
+  const nextData = data.data.filter((document) => document.id !== id);
 
-	if (nextData.length === data.data.length) {
-		return data;
-	}
+  if (nextData.length === data.data.length) {
+    return data;
+  }
 
-	return {
-		...data,
-		data: nextData,
-		total: Math.max(0, data.total - 1),
-	};
+  return {
+    ...data,
+    data: nextData,
+    total: Math.max(0, data.total - 1),
+  };
 }
 
 /** Ajoute ou retire un document des favoris, avec mise à jour optimiste. */
 export function useFavoriteDocument() {
-	const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
-	return useMutation({
-		mutationFn: ({ id, estFavori }: FavoriteVariables) =>
-			estFavori ? addFavorite(id) : removeFavorite(id),
-		onMutate: async ({ id, estFavori }) => {
-			await queryClient.cancelQueries({ queryKey: queryKeys.documents.all });
+  return useMutation({
+    mutationFn: ({ id, estFavori }: FavoriteVariables) =>
+      estFavori ? addFavorite(id) : removeFavorite(id),
+    onMutate: async ({ id, estFavori }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.documents.all });
 
-			const snapshot = queryClient.getQueriesData<DocumentsCache>({
-				queryKey: queryKeys.documents.all,
-			});
+      const snapshot = queryClient.getQueriesData<DocumentsCache>({
+        queryKey: queryKeys.documents.all,
+      });
 
-			queryClient.setQueriesData<DocumentsCache>(
-				{ queryKey: queryKeys.documents.all },
-				(data) => patchCache(data, id, estFavori),
-			);
+      queryClient.setQueriesData<DocumentsCache>(
+        { queryKey: queryKeys.documents.all },
+        (data) => patchCache(data, id, estFavori),
+      );
 
-			if (!estFavori) {
-				queryClient.setQueriesData<Paginated<DocumentListItem>>(
-					{ queryKey: queryKeys.documents.favoritesRoot },
-					(data) => removeFromFavorites(data, id),
-				);
-			}
+      if (!estFavori) {
+        queryClient.setQueriesData<Paginated<DocumentListItem>>(
+          { queryKey: queryKeys.documents.favoritesRoot },
+          (data) => removeFromFavorites(data, id),
+        );
+      }
 
-			return { snapshot };
-		},
-		onError: (_error, _variables, context) => {
-			for (const [key, data] of context?.snapshot ?? []) {
-				queryClient.setQueryData(key, data);
-			}
-		},
-		onSettled: () => {
-			void queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
-		},
-	});
+      return { snapshot };
+    },
+    onError: (_error, _variables, context) => {
+      for (const [key, data] of context?.snapshot ?? []) {
+        queryClient.setQueryData(key, data);
+      }
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
+    },
+  });
 }
 
 /**
@@ -103,34 +103,34 @@ export function useFavoriteDocument() {
  * redirige vers la connexion si la session n'est pas authentifiée.
  */
 export function useFavoriteToggle(
-	documentId: number,
-	estFavori: boolean,
-	options?: { onRequireAuth?: () => void },
+  documentId: number,
+  estFavori: boolean,
+  options?: { onRequireAuth?: () => void },
 ) {
-	const router = useRouter();
-	const { isAuthenticated, isLoading } = useSession();
-	const mutation = useFavoriteDocument();
+  const router = useRouter();
+  const { isAuthenticated, isLoading } = useSession();
+  const mutation = useFavoriteDocument();
 
-	function toggle() {
-		if (isLoading) {
-			return;
-		}
+  function toggle() {
+    if (isLoading) {
+      return;
+    }
 
-		if (!isAuthenticated) {
-			options?.onRequireAuth?.();
-			const nextPath =
-				typeof window !== "undefined"
-					? `${window.location.pathname}${window.location.search}`
-					: routes.documents;
-			router.push(withNextPath(routes.login, nextPath));
-			return;
-		}
+    if (!isAuthenticated) {
+      options?.onRequireAuth?.();
+      const nextPath =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : routes.documents;
+      router.push(withNextPath(routes.login, nextPath));
+      return;
+    }
 
-		mutation.mutate({ id: documentId, estFavori: !estFavori });
-	}
+    mutation.mutate({ id: documentId, estFavori: !estFavori });
+  }
 
-	return {
-		toggle,
-		isPending: mutation.isPending || isLoading,
-	};
+  return {
+    toggle,
+    isPending: mutation.isPending || isLoading,
+  };
 }

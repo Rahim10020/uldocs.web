@@ -7,9 +7,9 @@ import { queryKeys } from "@/lib/query-keys";
 
 /** Statistiques du tableau de bord admin pour une période donnée. */
 export function useAdminStats(period: AdminStatsPeriod) {
-	return useQuery({
-		queryKey: queryKeys.admin.stats(period),
-		queryFn: () => getAdminStats(period),
-		staleTime: 60_000,
-	});
+  return useQuery({
+    queryKey: queryKeys.admin.stats(period),
+    queryFn: () => getAdminStats(period),
+    staleTime: 60_000,
+  });
 }

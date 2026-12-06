@@ -281,7 +281,8 @@ export function AdminEvolutionChart({
       <div className="sr-only">
         <table>
           <caption>
-            Données du graphique des {metricLabel.toLowerCase()} sur {periodLabel}
+            Données du graphique des {metricLabel.toLowerCase()} sur{" "}
+            {periodLabel}
           </caption>
           <thead>
             <tr>

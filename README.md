@@ -16,14 +16,14 @@ Lome university docs plateform created by students for students
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `pnpm dev` | Start all apps concurrently |
-| `pnpm build` | Build all packages and apps |
-| `pnpm test` | Run all tests |
-| `pnpm typecheck` | Type-check all packages |
-| `pnpm check` | Lint with Biome |
-| `pnpm format` | Lint and auto-fix with Biome |
+| Command          | Description                  |
+| ---------------- | ---------------------------- |
+| `pnpm dev`       | Start all apps concurrently  |
+| `pnpm build`     | Build all packages and apps  |
+| `pnpm test`      | Run all tests                |
+| `pnpm typecheck` | Type-check all packages      |
+| `pnpm check`     | Lint with Biome              |
+| `pnpm format`    | Lint and auto-fix with Biome |
 
 ## Shared types
 

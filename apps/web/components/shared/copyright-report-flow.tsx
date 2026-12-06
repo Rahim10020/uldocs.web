@@ -382,7 +382,7 @@ export function CopyrightReportFlow({
         <Button
           type="submit"
           disabled={mutation.isPending}
-          className="h-11 flex-1"
+          className="h-11 w-full flex-none sm:flex-1"
         >
           {mutation.isPending ? "Envoi…" : "Envoyer ma demande de retrait"}
         </Button>
@@ -391,7 +391,7 @@ export function CopyrightReportFlow({
           variant="secondary"
           onClick={onCancel ?? (() => onStepChange(1))}
           disabled={mutation.isPending}
-          className="h-11 flex-1"
+          className="h-11 w-full flex-none sm:flex-1"
         >
           Annuler
         </Button>

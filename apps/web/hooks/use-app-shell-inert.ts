@@ -12,32 +12,32 @@ let previousFocus: HTMLElement | null = null;
  * Le focus est mémorisé au premier verrou puis restauré au dernier déverrouillage.
  */
 export function useAppShellInert(active: boolean): void {
-	useEffect(() => {
-		if (!active) {
-			return;
-		}
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
 
-		const appShell = document.getElementById(APP_SHELL_ID);
+    const appShell = document.getElementById(APP_SHELL_ID);
 
-		if (!appShell) {
-			return;
-		}
+    if (!appShell) {
+      return;
+    }
 
-		if (lockCount === 0) {
-			previousFocus = document.activeElement as HTMLElement | null;
-			appShell.setAttribute("inert", "");
-		}
+    if (lockCount === 0) {
+      previousFocus = document.activeElement as HTMLElement | null;
+      appShell.setAttribute("inert", "");
+    }
 
-		lockCount += 1;
+    lockCount += 1;
 
-		return () => {
-			lockCount = Math.max(0, lockCount - 1);
+    return () => {
+      lockCount = Math.max(0, lockCount - 1);
 
-			if (lockCount === 0) {
-				appShell.removeAttribute("inert");
-				previousFocus?.focus();
-				previousFocus = null;
-			}
-		};
-	}, [active]);
+      if (lockCount === 0) {
+        appShell.removeAttribute("inert");
+        previousFocus?.focus();
+        previousFocus = null;
+      }
+    };
+  }, [active]);
 }

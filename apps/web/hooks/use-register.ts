@@ -6,15 +6,15 @@ import { register } from "@/lib/api/auth";
 import { queryKeys } from "@/lib/query-keys";
 
 export function useRegister() {
-	const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
-	return useMutation({
-		mutationFn: (payload: RegisterPayload) => register(payload),
-		onSuccess: (user) => {
-			queryClient.setQueryData(queryKeys.auth.me, user);
-			void queryClient.invalidateQueries({
-				queryKey: queryKeys.documents.all,
-			});
-		},
-	});
+  return useMutation({
+    mutationFn: (payload: RegisterPayload) => register(payload),
+    onSuccess: (user) => {
+      queryClient.setQueryData(queryKeys.auth.me, user);
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.documents.all,
+      });
+    },
+  });
 }

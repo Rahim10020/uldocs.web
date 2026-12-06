@@ -10,37 +10,37 @@ export const MODERATION_PAGE_SIZE = 6;
 export type ModerationContext = "admin" | "general";
 
 export type ModerationSearchState = {
-	statut?: StatutSignalement;
-	motif?: MotifSignalement;
-	page: number;
+  statut?: StatutSignalement;
+  motif?: MotifSignalement;
+  page: number;
 };
 
 /** Lit l'état des filtres de modération depuis l'URL. */
 export function parseModerationSearchState(
-	searchParams: URLSearchParams,
+  searchParams: URLSearchParams,
 ): ModerationSearchState {
-	return {
-		statut: readStatutSignalement(searchParams.get("statut")),
-		motif: readMotifSignalement(searchParams.get("motif")),
-		page: readInt(searchParams.get("page")) ?? 1,
-	};
+  return {
+    statut: readStatutSignalement(searchParams.get("statut")),
+    motif: readMotifSignalement(searchParams.get("motif")),
+    page: readInt(searchParams.get("page")) ?? 1,
+  };
 }
 
 /** URL du tableau de modération dans le contexte courant. */
 export function moderationDashboardHref(context: ModerationContext): Route {
-	return (
-		context === "admin" ? routes.adminModeration : routes.moderation
-	) as Route;
+  return (
+    context === "admin" ? routes.adminModeration : routes.moderation
+  ) as Route;
 }
 
 /** URL du détail d'un signalement dans le contexte courant. */
 export function moderationReportHref(
-	id: number,
-	context: ModerationContext,
+  id: number,
+  context: ModerationContext,
 ): Route {
-	return (
-		context === "admin"
-			? routes.adminModerationReport(id)
-			: routes.moderationReport(id)
-	) as Route;
+  return (
+    context === "admin"
+      ? routes.adminModerationReport(id)
+      : routes.moderationReport(id)
+  ) as Route;
 }

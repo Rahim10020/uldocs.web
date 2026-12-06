@@ -6,7 +6,7 @@ export type RegisterStage = "form" | "onboarding" | "success";
 
 /** Sélection académique courante, avant sauvegarde du profil. */
 export type AcademicDraft = {
-	faculteId: number | null;
-	filiereId: number | null;
-	niveauId: number | null;
+  faculteId: number | null;
+  filiereId: number | null;
+  niveauId: number | null;
 };

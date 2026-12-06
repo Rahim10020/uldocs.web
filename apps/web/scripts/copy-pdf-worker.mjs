@@ -11,10 +11,10 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const appRoot = fileURLToPath(new URL("..", import.meta.url));
 const reactPdfPackage = require.resolve("react-pdf/package.json", {
-	paths: [appRoot],
+  paths: [appRoot],
 });
 const workerSource = require.resolve("pdfjs-dist/build/pdf.worker.min.mjs", {
-	paths: [dirname(reactPdfPackage)],
+  paths: [dirname(reactPdfPackage)],
 });
 const workerTarget = resolve(appRoot, "public/pdf.worker.min.mjs");
 

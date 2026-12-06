@@ -6,8 +6,8 @@ import { queryKeys } from "@/lib/query-keys";
 
 /** Arbre administratif complet, avec compteurs par nœud. */
 export function useAdminAcademicTree() {
-	return useQuery({
-		queryKey: queryKeys.admin.academicTree,
-		queryFn: getAdminAcademicTree,
-	});
+  return useQuery({
+    queryKey: queryKeys.admin.academicTree,
+    queryFn: getAdminAcademicTree,
+  });
 }
