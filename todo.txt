@@ -23,7 +23,7 @@ La méthode "sécurisée" (Recommandée) : C'est ton pote backend qui s'en occup
 Quand le frontend demande l'URL de l'aperçu, le backend génère un nouveau PDF contenant 
 seulement les 3 premières pages (à la volée), ou génère des images (thumbnails) 
 des 3 pages. Le frontend n'a jamais accès au fichier PDF complet. Le lien de 
-téléchargement complet n'est généré (via une URL pré-signée R2) que lorsque 
+téléchargement complet n'est généré (via une URL pré-signée R2) que loxrsque 
 l'utilisateur clique sur "Télécharger".
 
 L'option la plus simple pour vous deux :
@@ -33,3 +33,8 @@ dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le
 
 -- on enleve l'email du modal de modification de profil. ca va maintenant se retrouver dans 
 la partie securite de parametres
+
+-- voila le design de la page de detail d'un utilisateur auquel seul l'administrateur aura acces 
+(via Utilisateurs, et journal d'audit) quand on va cliquer sur l'acteur ou bien le Nom complet.. 
+tu vois ce que je veux dire non ? et au niveau de la page de detail, on peut voir le profil public.
+pose moi des questions si tu en as.
