@@ -5,8 +5,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
-import { usePresence } from "@/hooks/use-presence";
+import { useDialog } from "@/hooks/use-dialog";
 import { useReportDocument } from "@/hooks/use-report-document";
 import { useSession } from "@/hooks/use-session";
 import {
@@ -28,13 +27,11 @@ export function DocumentReportDialog({
   documentId: number;
   onClose: () => void;
 }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const successCloseRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const commentId = useId();
   const [step, setStep] = useState<"form" | "success">("form");
-  const { isPresent, isVisible } = usePresence(open);
   const { user } = useSession();
   const mutation = useReportDocument();
   const {
@@ -58,10 +55,13 @@ export function DocumentReportDialog({
     mutation.reset();
     onClose();
   }, [mutation, onClose]);
-  const closeRefCallback = useRef(close);
-  closeRefCallback.current = close;
 
-  useBodyScrollLock(isPresent);
+  const { isPresent, isVisible, dialogRef } = useDialog({
+    open,
+    onClose: close,
+    dismissible: !mutation.isPending,
+    initialFocusRef: closeRef,
+  });
 
   useEffect(() => {
     if (!isPresent) {
@@ -69,68 +69,6 @@ export function DocumentReportDialog({
       reset();
     }
   }, [isPresent, reset]);
-
-  useEffect(() => {
-    if (!isVisible) {
-      return;
-    }
-
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const dialog = dialogRef.current;
-    const focusTimer = window.setTimeout(() => {
-      closeRef.current?.focus();
-    }, 0);
-
-    function getFocusableElements() {
-      if (!dialog) {
-        return [];
-      }
-
-      return Array.from(
-        dialog.querySelectorAll<HTMLElement>(
-          "button:not([disabled]), [href], input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])",
-        ),
-      ).filter((element) => element.offsetParent !== null);
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeRefCallback.current();
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const focusable = getFocusableElements();
-
-      if (focusable.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus();
-    };
-  }, [isVisible]);
 
   useEffect(() => {
     if (isVisible && step === "success") {
@@ -166,7 +104,7 @@ export function DocumentReportDialog({
       aria-hidden={!isVisible}
       inert={!isVisible}
       className={cn(
-        "fixed inset-0 z-[90] flex cursor-pointer items-end justify-center bg-black-40 transition-opacity duration-200 ease-out motion-reduce:transition-none sm:items-center sm:p-4",
+        "fixed inset-x-0 top-0 z-[90] flex h-dvh cursor-pointer items-end justify-center bg-black-40 transition-opacity duration-200 ease-out motion-reduce:transition-none sm:items-center sm:p-4",
         isVisible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
       onMouseDown={(event) => {
@@ -177,7 +115,7 @@ export function DocumentReportDialog({
     >
       <div
         className={cn(
-          "max-h-[92dvh] w-full max-w-lg cursor-default overflow-y-auto rounded-t-2xl bg-white p-5 shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none sm:rounded-lg sm:p-6",
+          "max-h-[92dvh] w-full max-w-lg cursor-default overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none sm:rounded-lg sm:p-6",
           isVisible
             ? "translate-y-0 opacity-100 sm:scale-100"
             : "translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95",

@@ -1,10 +1,11 @@
 "use client";
 
-import { type LucideIcon, MoreHorizontal, MoreVertical, X } from "lucide-react";
+import { type LucideIcon, MoreHorizontal, MoreVertical } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,7 @@ export function ActionMenu({
 }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const { isPresent, isVisible } = usePresence(open);
+  const isMobile = useMediaQuery("(max-width: 639px)");
   const menuId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -91,76 +93,6 @@ export function ActionMenu({
     item.onSelect?.();
   }
 
-  const mobileSheet = (
-    <div
-      ref={sheetRef}
-      role="dialog"
-      aria-modal={isVisible ? "true" : undefined}
-      aria-hidden={!isVisible}
-      inert={!isVisible}
-      aria-label={
-        sheetDescription ? `${sheetTitle} : ${sheetDescription}` : sheetTitle
-      }
-      className={cn(
-        "fixed inset-0 z-80 flex items-end sm:hidden",
-        !isVisible && "pointer-events-none",
-      )}
-    >
-      <button
-        type="button"
-        tabIndex={isVisible ? 0 : -1}
-        aria-label="Fermer les options"
-        onClick={() => setOpen(false)}
-        className={cn(
-          "absolute inset-0 cursor-pointer bg-black-40 transition-opacity duration-200 ease-out motion-reduce:transition-none",
-          isVisible ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <div
-        className={cn(
-          "relative w-full rounded-t-2xl bg-white pb-2 transition-transform duration-200 ease-out motion-reduce:transition-none",
-          isVisible ? "translate-y-0" : "translate-y-full",
-        )}
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-black-10 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            {sheetDescription ? (
-              <>
-                <span className="block text-sm font-medium tracking-wide text-black-50">
-                  {sheetTitle}
-                </span>
-                <p className="mt-0.5 line-clamp-2 wrap-break-word text-md font-semibold text-black">
-                  {sheetDescription}
-                </p>
-              </>
-            ) : (
-              <span className="text-md font-semibold text-black">
-                {sheetTitle}
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Fermer les options"
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded text-black-60 transition-colors hover:bg-black-5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-        </div>
-        <div className="divide-y divide-black-10">
-          {items.map((item) => (
-            <MobileItem
-              key={item.key}
-              item={item}
-              onSelect={() => handleSelect(item)}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <div ref={containerRef} className={cn("relative", className)}>
       <button
@@ -181,35 +113,52 @@ export function ActionMenu({
       </button>
 
       {isPresent ? (
-        <>
-          <div
-            id={menuId}
-            role="menu"
-            aria-hidden={!isVisible}
-            inert={!isVisible}
-            className={cn(
-              "absolute right-0 z-50 hidden w-56 overflow-hidden rounded-md border border-black-10 bg-white py-1 shadow-lg transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none sm:block",
-              placement === "up"
-                ? "bottom-full mb-1 origin-bottom-right"
-                : "top-full mt-1 origin-top-right",
-              isVisible
-                ? "scale-100 opacity-100"
-                : "pointer-events-none scale-95 opacity-0",
-            )}
-          >
-            {items.map((item) => (
-              <DesktopItem
-                key={item.key}
-                item={item}
-                onSelect={() => handleSelect(item)}
-              />
-            ))}
-          </div>
+        <div
+          id={menuId}
+          role="menu"
+          aria-hidden={!isVisible}
+          inert={!isVisible}
+          className={cn(
+            "absolute right-0 z-50 hidden w-56 overflow-hidden rounded-md border border-black-10 bg-white py-1 shadow-lg transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none sm:block",
+            placement === "up"
+              ? "bottom-full mb-1 origin-bottom-right"
+              : "top-full mt-1 origin-top-right",
+            isVisible
+              ? "scale-100 opacity-100"
+              : "pointer-events-none scale-95 opacity-0",
+          )}
+        >
+          {items.map((item) => (
+            <DesktopItem
+              key={item.key}
+              item={item}
+              onSelect={() => handleSelect(item)}
+            />
+          ))}
+        </div>
+      ) : null}
 
-          {typeof document === "undefined"
-            ? null
-            : createPortal(mobileSheet, document.body)}
-        </>
+      {isMobile ? (
+        <BottomSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          title={sheetTitle}
+          description={sheetDescription}
+          size="sm"
+          breakpoint="sm"
+          overlayClassName="z-80"
+          panelRef={sheetRef}
+          contentClassName="divide-y divide-black-10"
+          portal
+        >
+          {items.map((item) => (
+            <MobileItem
+              key={item.key}
+              item={item}
+              onSelect={() => handleSelect(item)}
+            />
+          ))}
+        </BottomSheet>
       ) : null}
     </div>
   );

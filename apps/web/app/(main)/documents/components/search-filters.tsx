@@ -7,8 +7,8 @@ import { ResetFiltersButton } from "@/components/shared/reset-filters-button";
 import { Button } from "@/components/ui/button";
 import { ScrollArrowButton } from "@/components/ui/scroll-arrow-button";
 import { SearchSelect } from "@/components/ui/search-select";
-import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import type { useDocumentsSearch } from "@/hooks/use-documents-search";
+import { useHorizontalScroll } from "@/hooks/use-horizontal-scroll";
 import { formatNiveau, formatSemestre } from "@/lib/academic-labels";
 import {
   TRI_DOCUMENT_LABELS,
