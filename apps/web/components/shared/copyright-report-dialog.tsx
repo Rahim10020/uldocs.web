@@ -35,7 +35,7 @@ export function CopyrightReportDialog({
       open={open}
       onClose={onClose}
       title={step === "success" ? "Demande envoyée" : TITLE}
-      className="sm:max-w-2xl"
+      className="sm:max-w-lg"
       onBack={step === 2 ? () => setStep(1) : undefined}
     >
       <CopyrightReportFlow
