@@ -27,6 +27,11 @@ export type CopyrightReportStep = 1 | 2 | "success";
 type CopyrightReportFlowProps = {
   step: CopyrightReportStep;
   onStepChange: (step: CopyrightReportStep) => void;
+  /** Document prérempli quand la demande est lancée depuis sa fiche. */
+  initialDocument?: {
+    title: string;
+    url: string;
+  };
   /** Ferme la modale après succès. Absent sur la page. */
   onDone?: () => void;
   /** Annule la demande depuis l'étape 2. */
@@ -37,6 +42,7 @@ type CopyrightReportFlowProps = {
 export function CopyrightReportFlow({
   step,
   onStepChange,
+  initialDocument,
   onDone,
   onCancel,
 }: CopyrightReportFlowProps) {
@@ -80,13 +86,13 @@ export function CopyrightReportFlow({
     reset({
       nomComplet: user.nom,
       email: user.email,
-      documentUrl: "",
-      titreDocument: "",
+      documentUrl: initialDocument?.url ?? "",
+      titreDocument: initialDocument?.title ?? "",
       message: "",
       certification: false,
     });
     prefilledRef.current = true;
-  }, [user, reset]);
+  }, [initialDocument, user, reset]);
 
   async function continueToStepTwo() {
     const valid = await trigger(["nomComplet", "email", "documentUrl"]);
@@ -129,8 +135,8 @@ export function CopyrightReportFlow({
     reset({
       nomComplet: user?.nom ?? "",
       email: user?.email ?? "",
-      documentUrl: "",
-      titreDocument: "",
+      documentUrl: initialDocument?.url ?? "",
+      titreDocument: initialDocument?.title ?? "",
       message: "",
       certification: false,
     });

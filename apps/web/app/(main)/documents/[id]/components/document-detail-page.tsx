@@ -4,6 +4,7 @@ import { FileQuestion, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { CopyrightReportDialog } from "@/components/shared/copyright-report-dialog";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { useDeleteDocument } from "@/hooks/use-delete-document";
@@ -36,11 +37,19 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [copyrightReportOpen, setCopyrightReportOpen] = useState(false);
+  const [copyrightReportDocument, setCopyrightReportDocument] = useState<
+    { title: string; url: string } | undefined
+  >();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const closeOptions = useCallback(() => setOptionsOpen(false), []);
   const closeReport = useCallback(() => setReportOpen(false), []);
+  const closeCopyrightReport = useCallback(
+    () => setCopyrightReportOpen(false),
+    [],
+  );
   const closeDelete = useCallback(() => setDeleteOpen(false), []);
   const openReport = useCallback(() => {
     if (!isAuthenticated) {
@@ -51,6 +60,17 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
     setOptionsOpen(false);
     setReportOpen(true);
   }, [isAuthenticated, router, documentId]);
+  const openCopyrightReport = useCallback(() => {
+    setReportOpen(false);
+    setCopyrightReportDocument({
+      title: query.data?.titre ?? "",
+      url: new URL(
+        routes.document(documentId),
+        window.location.origin,
+      ).toString(),
+    });
+    setCopyrightReportOpen(true);
+  }, [documentId, query.data?.titre]);
   const openDelete = useCallback(() => {
     setOptionsOpen(false);
     deleteMutation.reset();
@@ -140,7 +160,15 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
       <DocumentReportDialog
         open={reportOpen}
         documentId={doc.id}
+        documentTitle={doc.titre}
         onClose={closeReport}
+        onCopyrightReport={openCopyrightReport}
+      />
+
+      <CopyrightReportDialog
+        open={copyrightReportOpen}
+        onClose={closeCopyrightReport}
+        initialDocument={copyrightReportDocument}
       />
 
       <ConfirmDialog

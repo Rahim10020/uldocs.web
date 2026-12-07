@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { MOTIFS_SIGNALEMENT } from "shared";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/hooks/use-dialog";
 import { useReportDocument } from "@/hooks/use-report-document";
@@ -17,15 +18,23 @@ import {
 import { getFirstName } from "@/lib/user";
 import { cn } from "@/lib/utils";
 
+const COPYRIGHT_MOTIF = MOTIFS_SIGNALEMENT.find((motif) =>
+  motif.includes("auteur"),
+);
+
 /** Signalement d'un document : formulaire, puis confirmation. */
 export function DocumentReportDialog({
   open,
   documentId,
+  documentTitle,
   onClose,
+  onCopyrightReport,
 }: {
   open: boolean;
   documentId: number;
+  documentTitle: string;
   onClose: () => void;
+  onCopyrightReport: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const successCloseRef = useRef<HTMLButtonElement>(null);
@@ -49,6 +58,7 @@ export function DocumentReportDialog({
   });
 
   const selectedMotif = useWatch({ control, name: "motif" });
+  const isCopyrightMotif = selectedMotif === COPYRIGHT_MOTIF;
   const firstName = user ? getFirstName(user.nom) : "";
 
   const close = useCallback(() => {
@@ -77,6 +87,11 @@ export function DocumentReportDialog({
   }, [isVisible, step]);
 
   const onSubmit = handleSubmit(async (values) => {
+    if (values.motif === COPYRIGHT_MOTIF) {
+      onCopyrightReport();
+      return;
+    }
+
     try {
       await mutation.mutateAsync({
         id: documentId,
@@ -130,6 +145,12 @@ export function DocumentReportDialog({
                 </h2>
                 <p className="mt-1 text-sm text-black-60">
                   Aide-nous à garder ulDocs fiable.
+                </p>
+                <p className="mt-2 rounded-md bg-black-5 px-3 py-2 text-sm text-black-70">
+                  Document concerné :{" "}
+                  <span className="font-semibold text-black">
+                    {documentTitle}
+                  </span>
                 </p>
               </div>
               <button
@@ -187,6 +208,13 @@ export function DocumentReportDialog({
                     {errors.motif.message}
                   </p>
                 ) : null}
+                {isCopyrightMotif ? (
+                  <p className="mt-2 text-sm leading-relaxed text-black-60">
+                    Une demande de retrait pour droit d’auteur nécessite des
+                    informations et une certification spécifiques. Tu vas
+                    continuer vers le formulaire dédié.
+                  </p>
+                ) : null}
               </fieldset>
 
               <div>
@@ -237,9 +265,11 @@ export function DocumentReportDialog({
                   disabled={mutation.isPending}
                   className="w-full sm:w-auto"
                 >
-                  {mutation.isPending
-                    ? "Envoi du signalement…"
-                    : "Envoyer le signalement"}
+                  {isCopyrightMotif
+                    ? "Continuer vers la demande de retrait"
+                    : mutation.isPending
+                      ? "Envoi du signalement…"
+                      : "Envoyer le signalement"}
                 </Button>
               </div>
             </form>
