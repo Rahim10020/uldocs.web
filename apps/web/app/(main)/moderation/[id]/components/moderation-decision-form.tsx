@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, ButtonLink } from "@/components/ui/button";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { useModerationForm } from "@/hooks/use-moderation-form";
 import {
   type ModerationContext,
@@ -80,7 +81,7 @@ export function ModerationDecisionForm({
           placeholder={reasonField.placeholder}
           {...register("raison")}
           aria-invalid={errors.raison ? true : undefined}
-          className="mt-3 w-full resize-y rounded border border-black-40 bg-white px-4 py-3 text-sm text-black placeholder:text-black-50 focus:border-black-90 focus:outline-none focus:ring focus:ring-black-90"
+          className={`mt-3 w-full resize-y rounded border border-black-40 bg-white px-4 py-3 text-sm text-black placeholder:text-black-50 ${TEXT_FIELD_FOCUS_CLASS}`}
         />
         <div className="mt-2 flex items-start justify-between gap-4">
           <div>

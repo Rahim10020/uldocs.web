@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, RefreshCw } from "lucide-react";
 import { useId } from "react";
 import { AuthSelect } from "@/components/ui/auth-select";
 import { Button } from "@/components/ui/button";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import type { NewDocumentFlowController } from "@/hooks/use-new-document-flow";
 import { TYPE_DOCUMENT_OPTIONS } from "@/lib/document-labels";
 import { cn } from "@/lib/utils";
@@ -84,7 +85,8 @@ export function DetailsStep({ flow }: { flow: NewDocumentFlowController }) {
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? errorId : undefined}
                   className={cn(
-                    "h-12 w-full rounded-md border border-black-30 bg-white px-4 text-md text-black outline-none transition-colors focus:border-primary",
+                    "h-12 w-full rounded-md border border-black-30 bg-white px-4 text-md text-black outline-none transition-colors",
+                    TEXT_FIELD_FOCUS_CLASS,
                     error && "border-error focus:border-error",
                   )}
                 />

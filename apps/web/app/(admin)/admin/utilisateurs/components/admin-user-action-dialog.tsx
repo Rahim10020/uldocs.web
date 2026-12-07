@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import {
   ADMIN_USER_ACTION_LABELS,
   ADMIN_USER_REASON_MAX_LENGTH,
@@ -11,6 +12,7 @@ import {
   type AdminUserReasonValues,
   adminUserReasonSchema,
 } from "@/lib/admin-users";
+import { cn } from "@/lib/utils";
 
 const ACTION_CONFIRM_LABELS: Record<AdminUserActionKind, string> = {
   promote: "Promouvoir",
@@ -110,7 +112,10 @@ export function AdminUserActionDialog({
                 ? "admin-user-action-reason-error"
                 : "admin-user-action-reason-hint"
             }
-            className="mt-2 w-full resize-y rounded-lg border border-black-20 bg-white px-4 py-3 text-sm text-black placeholder:text-black-50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20"
+            className={cn(
+              "mt-2 w-full resize-y rounded-lg border border-black-20 bg-white px-4 py-3 text-sm text-black placeholder:text-black-50",
+              TEXT_FIELD_FOCUS_CLASS,
+            )}
           />
           <div className="mt-2 flex min-h-5 justify-between gap-4 text-xs text-black-60">
             {errors.raison ? (

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { MOTIFS_SIGNALEMENT } from "shared";
 import { Button } from "@/components/ui/button";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { useDialog } from "@/hooks/use-dialog";
 import { useReportDocument } from "@/hooks/use-report-document";
 import { useSession } from "@/hooks/use-session";
@@ -229,7 +230,10 @@ export function DocumentReportDialog({
                   rows={4}
                   maxLength={1000}
                   placeholder="Explique brièvement le problème…"
-                  className="mt-2 w-full resize-none rounded-md border border-black-20 bg-white px-3 py-2 text-sm text-black placeholder:text-black-40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20"
+                  className={cn(
+                    "mt-2 w-full resize-none rounded-md border border-black-20 bg-white px-3 py-2 text-sm text-black placeholder:text-black-40",
+                    TEXT_FIELD_FOCUS_CLASS,
+                  )}
                   {...register("commentaire")}
                 />
                 {errors.commentaire ? (

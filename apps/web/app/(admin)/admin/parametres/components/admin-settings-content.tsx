@@ -12,6 +12,7 @@ import { AdminPageGuard } from "@/app/(admin)/components/admin-page-guard";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { MobileBackButton } from "@/components/shared/mobile-back-button";
 import { Button } from "@/components/ui/button";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Toggle } from "@/components/ui/toggle";
 import {
@@ -329,7 +330,7 @@ function ConfigurationSection({
         <label className="text-sm font-medium text-black">
           Nom de contact
           <input
-            className="mt-2 min-h-11 w-full rounded-md border border-black-20 px-3"
+            className={`mt-2 min-h-11 w-full rounded-md border border-black-20 px-3 ${TEXT_FIELD_FOCUS_CLASS}`}
             value={settings.contactName}
             onChange={(event) => onChange("contactName", event.target.value)}
           />
@@ -338,7 +339,7 @@ function ConfigurationSection({
           Email de contact
           <input
             type="email"
-            className="mt-2 min-h-11 w-full rounded-md border border-black-20 px-3"
+            className={`mt-2 min-h-11 w-full rounded-md border border-black-20 px-3 ${TEXT_FIELD_FOCUS_CLASS}`}
             value={settings.contactEmail}
             onChange={(event) => onChange("contactEmail", event.target.value)}
           />
@@ -349,7 +350,7 @@ function ConfigurationSection({
             type="number"
             min={1}
             step={1}
-            className="mt-2 min-h-11 w-full rounded-md border border-black-20 px-3"
+            className={`mt-2 min-h-11 w-full rounded-md border border-black-20 px-3 ${TEXT_FIELD_FOCUS_CLASS}`}
             value={settings.maxUploadSizeMb}
             onChange={(event) =>
               onChange("maxUploadSizeMb", Number(event.target.value))

@@ -14,6 +14,7 @@ import type {
   AdminTwoFactorVerifyResponse,
 } from "shared";
 import { Button } from "@/components/ui/button";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { Modal } from "@/components/ui/modal";
 import {
   useAdminTwoFactorMutations,
@@ -548,7 +549,7 @@ function OtpCodeInput({
               setDigits(index, pasted);
             }
           }}
-          className="size-11 rounded-xl border-2 border-black-30 bg-transparent text-center text-lg font-semibold text-black outline-none focus:border-black focus:ring-2 focus:ring-black-20 sm:size-12"
+          className={`size-11 rounded-xl border-2 border-black-30 bg-transparent text-center text-lg font-semibold text-black outline-none sm:size-12 ${TEXT_FIELD_FOCUS_CLASS}`}
         />
       ))}
     </fieldset>

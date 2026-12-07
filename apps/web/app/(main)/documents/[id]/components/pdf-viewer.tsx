@@ -19,6 +19,7 @@ import {
 import { Document, Page, pdfjs } from "react-pdf";
 import type { DocumentDetail } from "shared";
 import { Button } from "@/components/ui/button";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import {
@@ -558,7 +559,10 @@ function PagePicker({
           onBlur={commit}
           inputMode="numeric"
           aria-label="Numéro de page de l'aperçu"
-          className="h-8 w-10 rounded border border-black-20 bg-white px-1 text-center text-sm text-black focus:border-primary focus:outline-none"
+          className={cn(
+            "h-8 w-10 rounded border border-black-20 bg-white px-1 text-center text-sm text-black",
+            TEXT_FIELD_FOCUS_CLASS,
+          )}
         />
         <span aria-hidden>/</span>
         <span>{numPages}</span>

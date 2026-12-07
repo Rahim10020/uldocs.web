@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronUp, ZoomIn, ZoomOut } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { clampPage } from "@/lib/document-detail";
 import { cn } from "@/lib/utils";
 
@@ -121,7 +122,10 @@ function PageStepper({
           disabled={!numPages}
           inputMode="numeric"
           aria-label="Numéro de page de l'aperçu"
-          className="h-8 w-10 rounded border border-black-20 bg-white px-1 text-center text-sm text-black transition-colors focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+          className={cn(
+            "h-8 w-10 rounded border border-black-20 bg-white px-1 text-center text-sm text-black transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+            TEXT_FIELD_FOCUS_CLASS,
+          )}
         />
         <span className="text-[11px] leading-none text-black-60">
           {numPages ? `/ ${numPages}` : "/ …"}

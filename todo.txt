@@ -31,9 +31,5 @@ Vous stockez le PDF complet sur R2. Pour la page de détail, vous utilisez l'URL
 dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le MVP. 
 (Ne vous cassez pas la tête avec la génération de mini-PDF pour l'instant).
 
--- checker profil et dashboard de moderation sur vue mobile
-
 -- on enleve l'email du modal de modification de profil. ca va maintenant se retrouver dans 
 la partie securite de parametres
-
--- plus de demande de plus de precision pour un signalement.

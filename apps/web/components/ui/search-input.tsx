@@ -2,6 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import { useRef } from "react";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
 
 type SearchInputProps = {
@@ -72,7 +73,8 @@ export function SearchInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          "w-full rounded-md bg-white text-left text-black placeholder:text-black-50 focus:border-black-90 focus:outline-none focus:ring focus:ring-black-90 [&::-webkit-search-cancel-button]:appearance-none",
+          "w-full rounded-md bg-white text-left text-black placeholder:text-black-50 [&::-webkit-search-cancel-button]:appearance-none",
+          TEXT_FIELD_FOCUS_CLASS,
           appearance === "square" && "rounded-none",
           isHero
             ? "h-18 border border-transparent text-lg shadow-lg"

@@ -12,6 +12,7 @@ import { AuthSelect } from "@/components/ui/auth-select";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { FloatingInput } from "@/components/ui/floating-input";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAcademicTree } from "@/hooks/use-academic-tree";
 import { useDocument } from "@/hooks/use-document";
@@ -325,7 +326,8 @@ function EditDocumentForm({
           aria-invalid={Boolean(errors.description)}
           aria-describedby={errors.description ? descriptionErrorId : undefined}
           className={cn(
-            "w-full rounded-md border border-black-30 bg-white px-4 py-3 text-md text-black outline-none transition-colors placeholder:text-black-40 focus:border-primary",
+            "w-full rounded-md border border-black-30 bg-white px-4 py-3 text-md text-black outline-none transition-colors placeholder:text-black-40",
+            TEXT_FIELD_FOCUS_CLASS,
             errors.description && "border-error focus:border-error",
           )}
           {...register("description")}

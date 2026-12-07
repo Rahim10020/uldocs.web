@@ -4,6 +4,7 @@ import {
   type ReactNode,
   useId,
 } from "react";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
 
 type FloatingInputProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -43,7 +44,8 @@ export const FloatingInput = forwardRef<HTMLInputElement, FloatingInputProps>(
             aria-describedby={error ? errorId : undefined}
             placeholder=" "
             className={cn(
-              "peer h-12 w-full rounded-md border border-black-30 bg-white px-4 text-md text-black outline-none transition-colors placeholder:text-transparent focus:border-black-80 disabled:cursor-not-allowed disabled:bg-black-5",
+              "peer h-12 w-full rounded-md border border-black-30 bg-white px-4 text-md text-black outline-none transition-colors placeholder:text-transparent disabled:cursor-not-allowed disabled:bg-black-5",
+              TEXT_FIELD_FOCUS_CLASS,
               error && "border-error focus:border-error",
               trailing ? "pr-12" : "",
               className,

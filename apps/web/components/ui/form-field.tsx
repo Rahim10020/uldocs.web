@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/** Focus unifié des champs texte et zones de saisie. */
+export const TEXT_FIELD_FOCUS_CLASS =
+  "focus:border-black-90 focus:outline-none focus:ring focus:ring-black-90";
+
 /** Classes communes aux champs texte et zones de saisie des formulaires. */
 export const formControlClass =
-  "w-full rounded-md border border-black-20 bg-transparent px-3 py-2 text-sm text-black outline-none transition-colors placeholder:text-black-40 focus:border-primary focus:ring-2 focus:ring-primary-20";
+  "w-full rounded-md border border-black-20 bg-transparent px-3 py-2 text-sm text-black outline-none transition-colors placeholder:text-black-40 " +
+  TEXT_FIELD_FOCUS_CLASS;
 
 /** Libellé au-dessus d'un champ, avec erreur ou aide. */
 export function FormField({

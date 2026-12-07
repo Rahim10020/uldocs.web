@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { formControlClass } from "@/components/ui/form-field";
 import { useSession } from "@/hooks/use-session";
 import { useSubmitProblemReport } from "@/hooks/use-support";
 import {
@@ -170,7 +171,7 @@ export function ProblemReportForm({
             type="url"
             maxLength={PROBLEM_DOCUMENT_URL_MAX_LENGTH}
             placeholder="https://uldocs.tg/documents/…"
-            className="mt-2 w-full rounded-md border border-black-20 bg-transparent px-3 py-2 text-sm text-black placeholder:text-black-40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20"
+            className={cn(formControlClass, "mt-2")}
             {...register("documentUrl")}
           />
           {errors.documentUrl ? (
@@ -190,7 +191,7 @@ export function ProblemReportForm({
           rows={5}
           maxLength={PROBLEM_DETAILS_MAX_LENGTH}
           placeholder="Décris ce qui se passe…"
-          className="mt-2 w-full resize-none rounded-md border border-black-20 bg-transparent px-3 py-2 text-sm text-black placeholder:text-black-40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20"
+          className={cn(formControlClass, "mt-2 resize-none")}
           {...register("details")}
         />
         {errors.details ? (
@@ -215,7 +216,7 @@ export function ProblemReportForm({
             maxLength={PROBLEM_EMAIL_MAX_LENGTH}
             autoComplete="email"
             placeholder="toi@exemple.com"
-            className="mt-2 w-full rounded-md border border-black-20 bg-transparent px-3 py-2 text-sm text-black placeholder:text-black-40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20"
+            className={cn(formControlClass, "mt-2")}
             {...register("email")}
           />
           {errors.email ? (
