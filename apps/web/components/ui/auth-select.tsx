@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { usePresence } from "@/hooks/use-presence";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,8 @@ type AuthSelectProps = {
   required?: boolean;
   autoFocus?: boolean;
   className?: string;
+  /** Classes complémentaires du bouton, notamment pour adapter son fond. */
+  triggerClassName?: string;
 };
 
 const MENU_MAX_HEIGHT = 224;
@@ -59,6 +62,7 @@ export function AuthSelect({
   required,
   autoFocus,
   className,
+  triggerClassName,
 }: AuthSelectProps) {
   const labelId = useId();
   const triggerId = useId();
@@ -279,7 +283,9 @@ export function AuthSelect({
           }}
           onKeyDown={handleKeyDown}
           className={cn(
-            "flex h-12 cursor-pointer w-full items-center justify-between gap-3 rounded-md border border-black-30 bg-white px-4 text-left text-md text-black outline-none transition-colors hover:border-black-40 focus:border-primary disabled:cursor-not-allowed disabled:bg-black-5 disabled:text-black-50",
+            "flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-black-30 bg-white px-4 text-left text-md text-black outline-none transition-colors hover:border-black-40 disabled:cursor-not-allowed disabled:bg-black-5 disabled:text-black-50",
+            TEXT_FIELD_FOCUS_CLASS,
+            triggerClassName,
             !selectedOption && "text-black-50",
             error && "border-error focus:border-error",
           )}

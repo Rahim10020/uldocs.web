@@ -22,7 +22,7 @@ import type { AcademicNode, NodeKind } from "@/lib/admin-academic-tree";
 import { getMotionDuration } from "@/lib/utils";
 
 const INPUT_CLASS =
-  "mt-1 h-11 w-full rounded border border-black-20 bg-white px-3 text-sm text-black outline-none " +
+  "mt-1 h-11 w-full rounded border border-black-20 bg-transparent px-3 text-sm text-black outline-none " +
   TEXT_FIELD_FOCUS_CLASS;
 
 /** Dialogue de création et d'édition d'un nœud académique. */
@@ -105,6 +105,7 @@ export function EntityDialog({
                 value={field.value}
                 options={NIVEAU_OPTIONS}
                 onChange={field.onChange}
+                triggerClassName="bg-transparent"
                 error={errors.nom?.message}
                 required
               />
@@ -151,6 +152,7 @@ export function EntityDialog({
                     value={field.value}
                     options={CATEGORIE_FACULTE_OPTIONS}
                     onChange={field.onChange}
+                    triggerClassName="bg-transparent"
                     error={errors.categorie?.message}
                     required
                   />
@@ -164,7 +166,7 @@ export function EntityDialog({
                 {...register("description")}
                 rows={3}
                 aria-invalid={Boolean(errors.description)}
-                className={`mt-1 w-full rounded border border-black-20 bg-white p-3 text-sm text-black outline-none ${TEXT_FIELD_FOCUS_CLASS}`}
+                className={`mt-1 w-full rounded border border-black-20 bg-transparent p-3 text-sm text-black outline-none ${TEXT_FIELD_FOCUS_CLASS}`}
               />
             </label>
             {errors.description ? (
