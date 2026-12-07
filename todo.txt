@@ -33,8 +33,3 @@ dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le
 
 -- on enleve l'email du modal de modification de profil. ca va maintenant se retrouver dans 
 la partie securite de parametres
-
--- voila le design de la page de detail d'un utilisateur auquel seul l'administrateur aura acces 
-(via Utilisateurs, et journal d'audit) quand on va cliquer sur l'acteur ou bien le Nom complet.. 
-tu vois ce que je veux dire non ? et au niveau de la page de detail, on peut voir le profil public.
-pose moi des questions si tu en as.
