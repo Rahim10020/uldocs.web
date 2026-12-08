@@ -2178,9 +2178,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-floating-controls.tsx": {
-    "mtime": 1796417144.3716483,
-    "seen": 1796420917.4217849,
-    "ast_hash": "9171a3dfedd120ed2926b3e47f0d8bcd",
+    "mtime": 1796723714.34654,
+    "seen": 1796723858.2702155,
+    "ast_hash": "87284ce31a12db125200da9b7975d280",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/components/admin-search-results.tsx": {
@@ -2568,9 +2568,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-detail-content.tsx": {
-    "mtime": 1796722332.7374053,
-    "seen": 1796722398.135193,
-    "ast_hash": "1d0d9f9b124f3d942e48579b746b196c",
+    "mtime": 1796723812.3433022,
+    "seen": 1796723858.273674,
+    "ast_hash": "6f448823b95a2aabbb2cce9c105dac57",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/[id]/page.tsx": {

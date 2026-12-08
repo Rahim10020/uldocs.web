@@ -3,13 +3,14 @@
 import {
   ArrowDownLeft,
   ArrowUp,
+  ChevronDown,
   CircleUserRound,
   ExternalLink,
   Power,
   ShieldAlert,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AdminUserActionDialog } from "@/app/(admin)/admin/utilisateurs/components/admin-user-action-dialog";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useAcademicTree } from "@/hooks/use-academic-tree";
@@ -32,6 +33,8 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
   const academicTree = useAcademicTree();
   const { user: currentUser } = useSession();
   const updateMutation = useAdminUserUpdate();
+  const mobileActionsId = useId();
+  const [mobileActionsOpen, setMobileActionsOpen] = useState(false);
   const [pendingAction, setPendingAction] =
     useState<AdminUserActionKind | null>(null);
 
@@ -210,48 +213,114 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
         </section>
       </main>
 
-      {actions.length ? (
-        <aside className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3">
-          <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-md bg-white p-2 shadow-md">
-            {actions.map((action, index) => (
-              <div
-                key={action}
-                className={index > 0 ? "border-l border-black-80 pl-1" : ""}
+      <aside className="pointer-events-none fixed inset-x-0 bottom-4 z-50 hidden justify-center px-4 sm:flex">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-md border border-black bg-white p-2 shadow-md">
+          {actions.map((action, index) => (
+            <div
+              key={action}
+              className={index > 0 ? "border-l border-black-80 pl-1" : ""}
+            >
+              <Button
+                disabled={protectedAccount || updateMutation.isPending}
+                onClick={() => setPendingAction(action)}
+                className={actionColor(action)}
+                size="sm"
               >
+                <ActionIcon action={action} />
+                {actionLabel(action)}
+              </Button>
+            </div>
+          ))}
+          <div
+            className={
+              actions.length ? "border-l border-black-80 pl-1" : undefined
+            }
+          >
+            <ButtonLink
+              href={routes.profileById(account.id)}
+              variant="ghost"
+              size="sm"
+              aria-label="Voir le profil public"
+              title="Voir le profil public"
+              className="size-7 px-0"
+            >
+              <ExternalLink aria-hidden className="size-4" />
+            </ButtonLink>
+          </div>
+        </div>
+      </aside>
+
+      <aside className="pointer-events-none fixed right-3 top-24 z-50 sm:hidden">
+        <div className="pointer-events-auto flex max-h-[calc(100dvh-7rem)] flex-col items-center overflow-y-auto rounded-md border border-black bg-white p-2 shadow-md">
+          {actions[0] ? (
+            <MobileActionButton
+              action={actions[0]}
+              disabled={protectedAccount || updateMutation.isPending}
+              userName={account.nom}
+              onClick={() => setPendingAction(actions[0])}
+            />
+          ) : (
+            <PublicProfileButton userId={account.id} />
+          )}
+
+          {actions.length > 1 || actions.length > 0 ? (
+            <>
+              <div
+                id={mobileActionsId}
+                aria-hidden={!mobileActionsOpen}
+                inert={!mobileActionsOpen}
+                className={`grid w-full overflow-hidden transition-[grid-template-rows,opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+                  mobileActionsOpen
+                    ? "grid-rows-[1fr] translate-y-0 opacity-100"
+                    : "grid-rows-[0fr] -translate-y-2 opacity-0"
+                }`}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  {actions.slice(1).map((action) => (
+                    <div
+                      key={action}
+                      className="mt-1 border-t border-black-30 pt-1"
+                    >
+                      <MobileActionButton
+                        action={action}
+                        disabled={protectedAccount || updateMutation.isPending}
+                        userName={account.nom}
+                        onClick={() => setPendingAction(action)}
+                      />
+                    </div>
+                  ))}
+                  <div className="mt-1 border-t border-black-30 pt-1">
+                    <PublicProfileButton userId={account.id} />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-1 w-full border-t border-black-30 pt-1">
                 <Button
-                  disabled={protectedAccount || updateMutation.isPending}
-                  onClick={() => setPendingAction(action)}
-                  className={actionColor(action)}
+                  type="button"
+                  aria-label={
+                    mobileActionsOpen
+                      ? "Replier les actions"
+                      : "Afficher les actions"
+                  }
+                  aria-expanded={mobileActionsOpen}
+                  aria-controls={mobileActionsId}
+                  onClick={() => setMobileActionsOpen((open) => !open)}
+                  variant="ghost"
                   size="sm"
+                  className="size-8 px-0"
                 >
-                  {action === "promote" ? (
-                    <ArrowUp aria-hidden className="size-4" />
-                  ) : action === "suspend" ? (
-                    <ArrowDownLeft aria-hidden className="size-4" />
-                  ) : action === "ban" ? (
-                    <Power aria-hidden className="size-4" />
-                  ) : (
-                    <Power aria-hidden className="size-4" />
-                  )}
-                  {actionLabel(action)}
+                  <ChevronDown
+                    aria-hidden
+                    className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${
+                      mobileActionsOpen ? "rotate-180" : ""
+                    }`}
+                  />
                 </Button>
               </div>
-            ))}
-            <div className="border-l border-black-80 pl-1">
-              <ButtonLink
-                href={routes.profileById(account.id)}
-                variant="ghost"
-                size="sm"
-                aria-label="Voir le profil public"
-                title="Voir le profil public"
-                className="size-7 px-0"
-              >
-                <ExternalLink aria-hidden className="size-4" />
-              </ButtonLink>
-            </div>
-          </div>
-        </aside>
-      ) : null}
+            </>
+          ) : null}
+        </div>
+      </aside>
 
       {pendingAction ? (
         <AdminUserActionDialog
@@ -265,6 +334,61 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
       ) : null}
     </>
   );
+}
+
+function MobileActionButton({
+  action,
+  disabled,
+  userName,
+  onClick,
+}: {
+  action: AdminUserActionKind;
+  disabled: boolean;
+  userName: string;
+  onClick: () => void;
+}) {
+  const label = actionLabel(action);
+
+  return (
+    <Button
+      type="button"
+      aria-label={`${label} — ${userName}`}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={`size-8 px-0 ${actionColor(action)}`}
+      size="sm"
+    >
+      <ActionIcon action={action} />
+    </Button>
+  );
+}
+
+function PublicProfileButton({ userId }: { userId: number }) {
+  return (
+    <ButtonLink
+      href={routes.profileById(userId)}
+      variant="ghost"
+      size="sm"
+      aria-label="Voir le profil public"
+      title="Voir le profil public"
+      className="size-8 px-0"
+    >
+      <ExternalLink aria-hidden className="size-4" />
+    </ButtonLink>
+  );
+}
+
+function ActionIcon({ action }: { action: AdminUserActionKind }) {
+  switch (action) {
+    case "promote":
+    case "reactivate":
+      return <ArrowUp aria-hidden className="size-4" />;
+    case "suspend":
+      return <ArrowDownLeft aria-hidden className="size-4" />;
+    case "ban":
+      return <Power aria-hidden className="size-4" />;
+  }
 }
 
 function actionColor(action: AdminUserActionKind): string {
