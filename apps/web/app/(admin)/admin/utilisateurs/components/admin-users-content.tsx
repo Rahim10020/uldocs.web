@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type {
   AdminUserListItem,
@@ -217,9 +218,12 @@ export function AdminUsersContent() {
                             nom={user.nom}
                             className="size-9 shrink-0"
                           />
-                          <span className="truncate font-medium text-black">
+                          <Link
+                            href={routes.adminUserById(user.id)}
+                            className="truncate font-medium text-black hover:underline"
+                          >
                             {user.nom}
-                          </span>
+                          </Link>
                         </div>
                       </td>
                       <td className="px-2 py-3">
@@ -267,9 +271,12 @@ export function AdminUsersContent() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
                       <UserAvatar nom={user.nom} className="size-9 shrink-0" />
-                      <p className="truncate font-semibold text-black">
+                      <Link
+                        href={routes.adminUserById(user.id)}
+                        className="truncate font-semibold text-black hover:underline"
+                      >
                         {user.nom}
-                      </p>
+                      </Link>
                     </div>
                     <UserStatusBadge statut={user.statut} />
                   </div>

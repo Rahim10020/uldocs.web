@@ -467,6 +467,17 @@ export type AdminUserListItem = Utilisateur & {
   nbDocumentsUploades: number;
 };
 
+export type AdminUserDetail = {
+  utilisateur: AdminUserListItem;
+  statistiques: {
+    documents: number;
+    telechargements: number;
+    signalementsRecus: number;
+  };
+  historiqueModeration: AuditEntry[];
+  documentsRecents: DocumentListItem[];
+};
+
 export type AdminUserSearchParams = {
   q?: string;
   role?: Role;
@@ -760,6 +771,7 @@ export type DocumentUpdatePayload = {
 | `GET`    | `/settings`                             | —                               | `AdminSettings`                  |
 | `GET`    | `/admin/audit`                          | `AuditSearchParams`             | `Paginated<AuditEntry>`          |
 | `GET`    | `/admin/users`                          | `AdminUserSearchParams`         | `Paginated<AdminUserListItem>`   |
+| `GET`    | `/admin/users/:id`                      | —                               | `AdminUserDetail`                |
 | `PATCH`  | `/admin/users/:id`                      | `AdminUserUpdatePayload`        | `AdminUserListItem`              |
 | `GET`    | `/admin/documents`                      | `AdminSearchParams`             | `Paginated<DocumentListItem>`    |
 | `GET`    | `/admin/academic/tree`                  | —                               | `AdminFaculteTree`               |
@@ -806,6 +818,12 @@ export type DocumentUpdatePayload = {
   un étudiant sans document uploadé.
 - `nbDocumentsUploades` compte tous les documents rattachés à l'uploader, quel
   que soit leur statut.
+- `GET /admin/users/:id` est réservé aux administrateurs. Il renvoie les
+  informations privées du compte (sans téléphone ni mot de passe), les
+  statistiques calculées sur tous ses documents, les entrées d'audit où le
+  compte est la cible d'une action de modération et ses cinq documents les
+  plus récents tous statuts confondus. Un identifiant inexistant renvoie
+  `404 NOT_FOUND`.
 - `GET /admin/documents` accepte `q`, `faculteId`, `type`, `anneeAcademique`,
   `tri`, `page` et `pageSize`. Les filtres se combinent en `AND`; `q` cherche
   dans le titre, l'UE et l'uploader. `tri` accepte `pertinence` (défaut),

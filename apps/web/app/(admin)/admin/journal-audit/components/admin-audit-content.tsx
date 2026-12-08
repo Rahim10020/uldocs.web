@@ -188,7 +188,7 @@ function AuditActor({ entry }: { entry: AuditEntry }) {
 
   return (
     <Link
-      href={routes.profileById(entry.acteur.id)}
+      href={routes.adminUserById(entry.acteur.id)}
       className="inline-flex min-w-0 items-center gap-2 font-medium text-black hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
     >
       <UserAvatar nom={entry.acteur.nom} className="size-7 text-xs" />

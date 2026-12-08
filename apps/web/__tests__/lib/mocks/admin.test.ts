@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   getMockAdminStats,
+  getMockAdminUser,
   listMockAudit,
   searchMockAdminDocuments,
   searchMockUsers,
@@ -37,6 +38,32 @@ describe("mocks admin", () => {
       documents: stats.documents.total,
       telechargements: stats.telechargements.total,
     });
+  });
+
+  it("construit la fiche privée à partir des documents et de l'audit", () => {
+    const detail = getMockAdminUser(2);
+    const documents = MOCK_DOCUMENTS.filter(
+      (document) => document.uploader.id === 2,
+    );
+
+    expect(detail.utilisateur.id).toBe(2);
+    expect(detail.utilisateur.nbDocumentsUploades).toBe(documents.length);
+    expect(detail.statistiques).toEqual({
+      documents: documents.length,
+      telechargements: documents.reduce(
+        (sum, document) => sum + document.nbTelechargements,
+        0,
+      ),
+      signalementsRecus: expect.any(Number),
+    });
+    expect(detail.documentsRecents.length).toBeLessThanOrEqual(5);
+    expect(
+      detail.historiqueModeration.every((entry) => entry.cible.id === 2),
+    ).toBe(true);
+  });
+
+  it("renvoie une erreur 404 pour une fiche utilisateur inexistante", () => {
+    expect(() => getMockAdminUser(9999)).toThrow("Utilisateur introuvable");
   });
 
   it("produit des séries cumulées croissantes pour chaque période", () => {

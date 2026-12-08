@@ -2,6 +2,7 @@ import type {
   AdminSearchParams,
   AdminStats,
   AdminStatsPeriod,
+  AdminUserDetail,
   AdminUserListItem,
   AdminUserSearchParams,
   AdminUserUpdatePayload,
@@ -64,6 +65,11 @@ export function listAdminUsers(
   return apiFetchPaginated<AdminUserListItem>(
     `${endpoints.admin.users}${search}`,
   );
+}
+
+/** GET /admin/users/:id */
+export function getAdminUser(id: number): Promise<AdminUserDetail> {
+  return apiFetch<AdminUserDetail>(endpoints.admin.userById(id));
 }
 
 /** PATCH /admin/users/:id */

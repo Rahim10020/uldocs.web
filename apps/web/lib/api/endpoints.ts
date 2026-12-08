@@ -47,6 +47,7 @@ export const endpoints = {
     stats: "/admin/stats",
     audit: "/admin/audit",
     users: "/admin/users",
+    userById: (id: number) => `/admin/users/${id}`,
     documents: "/admin/documents",
     academic: {
       tree: "/admin/academic/tree",

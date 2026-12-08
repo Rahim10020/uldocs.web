@@ -3,6 +3,7 @@ import type {
   AdminStats,
   AdminStatsPeriod,
   AdminStatsPoint,
+  AdminUserDetail,
   AdminUserListItem,
   AdminUserSearchParams,
   AdminUserUpdatePayload,
@@ -15,7 +16,7 @@ import type {
 import { STATUTS_UTILISATEUR } from "shared";
 import { ApiError } from "../api/errors";
 import { MOCK_DOCUMENTS } from "./documents";
-import { listMockReports } from "./reports";
+import { countMockReportsForUploader, listMockReports } from "./reports";
 import { MOCK_USERS, requireMockAdmin } from "./users";
 
 /**
@@ -452,6 +453,38 @@ export function searchMockUsers(
     );
 
   return paginate(filtered, params, 8);
+}
+
+/** GET /admin/users/:id — fiche privée, historique et contributions récentes. */
+export function getMockAdminUser(id: number): AdminUserDetail {
+  const user = MOCK_USERS.find((item) => item.id === id);
+
+  if (!user) {
+    throw new ApiError("Utilisateur introuvable", 404, "NOT_FOUND");
+  }
+
+  const documents = MOCK_DOCUMENTS.filter(
+    (document) => document.uploader.id === id,
+  ).sort((a, b) => b.dateUpload.localeCompare(a.dateUpload));
+
+  return {
+    utilisateur: {
+      ...user,
+      nbDocumentsUploades: documents.length,
+    },
+    statistiques: {
+      documents: documents.length,
+      telechargements: documents.reduce(
+        (total, document) => total + document.nbTelechargements,
+        0,
+      ),
+      signalementsRecus: countMockReportsForUploader(id),
+    },
+    historiqueModeration: AUDIT_ENTRIES.filter(
+      (entry) => entry.cible.type === "utilisateur" && entry.cible.id === id,
+    ).sort((a, b) => b.dateAction.localeCompare(a.dateAction)),
+    documentsRecents: documents.slice(0, 5),
+  };
 }
 
 /** PATCH /admin/users/:id — mutation simulée et inscrite à l'audit. */

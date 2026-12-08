@@ -465,6 +465,18 @@ export type AdminUserListItem = Utilisateur & {
   nbDocumentsUploades: number;
 };
 
+/** Détail privé d'un compte réservé à l'administration. */
+export type AdminUserDetail = {
+  utilisateur: AdminUserListItem;
+  statistiques: {
+    documents: number;
+    telechargements: number;
+    signalementsRecus: number;
+  };
+  historiqueModeration: AuditEntry[];
+  documentsRecents: DocumentListItem[];
+};
+
 /** Paramètres de GET /admin/users. */
 export type AdminUserSearchParams = {
   q?: string;

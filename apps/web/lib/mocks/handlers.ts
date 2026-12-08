@@ -54,6 +54,7 @@ import { getDocumentFormat } from "../document-upload";
 import { getUeContext, mockAcademic } from "./academic";
 import {
   getMockAdminStats,
+  getMockAdminUser,
   listMockAudit,
   searchMockAdminDocuments,
   searchMockUsers,
@@ -522,7 +523,13 @@ export async function mockRequest(
 
   const adminUserMatch = /^\/admin\/users\/(\d+)$/.exec(pathname);
 
+  if (method === "GET" && adminUserMatch) {
+    requireMockAdmin();
+    return getMockAdminUser(Number(adminUserMatch[1]));
+  }
+
   if (method === "PATCH" && adminUserMatch) {
+    requireMockAdmin();
     return updateMockAdminUser(
       Number(adminUserMatch[1]),
       readJsonBody<AdminUserUpdatePayload>(init),

@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/api/endpoints.ts": {
-    "mtime": 1796511042.7922745,
-    "seen": 1796512181.6529946,
-    "ast_hash": "1885a98d455de1a6c5c8eff37346edac",
+    "mtime": 1796693751.674175,
+    "seen": 1796694102.994044,
+    "ast_hash": "55477ad3d81aadd55a073017f9955911",
     "semantic_hash": ""
   },
   "apps/web/lib/api/errors.ts": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/handlers.ts": {
-    "mtime": 1796511500.6482303,
-    "seen": 1796512181.6555393,
-    "ast_hash": "089f242f9118ca32f5c6a3007e63bcbc",
+    "mtime": 1796693751.6771753,
+    "seen": 1796694102.9958053,
+    "ast_hash": "b754049f6e3fc256e393ababcee37003",
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/users.ts": {
@@ -642,15 +642,15 @@
     "semantic_hash": ""
   },
   "apps/web/lib/query-keys.ts": {
-    "mtime": 1796567823.9941795,
-    "seen": 1796568023.5568173,
-    "ast_hash": "569a5c20d38e6baa10e0f95ec02ccb00",
+    "mtime": 1796693784.4106755,
+    "seen": 1796694102.996783,
+    "ast_hash": "302fac096afed3f40cdc945b2f934ea4",
     "semantic_hash": ""
   },
   "apps/web/lib/routes.ts": {
-    "mtime": 1796497879.9823759,
-    "seen": 1796498180.7268224,
-    "ast_hash": "cf7cdb61969f2e221629024cc812efcc",
+    "mtime": 1796693948.3399677,
+    "seen": 1796694102.9968646,
+    "ast_hash": "c5b61d4bfce4c62ff84b57383ed5581e",
     "semantic_hash": ""
   },
   "apps/web/lib/utils.ts": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/api.ts": {
-    "mtime": 1796511042.7922745,
-    "seen": 1796512181.6578548,
-    "ast_hash": "ccfaf37ec4104d3515a37f4d278621a6",
+    "mtime": 1796722223.1146145,
+    "seen": 1796722398.1667123,
+    "ast_hash": "4cbdeae8f8ad7267830b5d7b541f393d",
     "semantic_hash": ""
   },
   "packages/shared/src/data/academic.ts": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "docs/api-contract.md": {
-    "mtime": 1796511492.4592817,
-    "seen": 1796512181.6587937,
-    "ast_hash": "5ad98ee7fdfbb96009cccdfea10b0c43",
+    "mtime": 1796722223.1156144,
+    "seen": 1796722398.1677878,
+    "ast_hash": "fe14385047bfb4c6b33cd876ffd6bde8",
     "semantic_hash": ""
   },
   "docs/dependencies.md": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796684273.2885163,
-    "seen": 1796684282.2759864,
-    "ast_hash": "66a6367539662a578f0f1607237c5ad0",
+    "mtime": 1796685457.4088898,
+    "seen": 1796694102.999067,
+    "ast_hash": "55f2cc13a2050066434bce642b759a26",
     "semantic_hash": ""
   },
   "apps/web/public/downloads/art-de-la-guerre-sun-tzu.pdf": {
@@ -1464,9 +1464,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/reports.ts": {
-    "mtime": 1796567823.8061788,
-    "seen": 1796568023.5563345,
-    "ast_hash": "b193079a491824484e6e5a3b35809239",
+    "mtime": 1796722333.0614107,
+    "seen": 1796722398.1645029,
+    "ast_hash": "48c6f8e55bb0c9408d7772aff4f76f09",
     "semantic_hash": ""
   },
   "apps/web/lib/profile-schema.ts": {
@@ -1710,9 +1710,9 @@
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/mocks/admin.test.ts": {
-    "mtime": 1796414105.3987625,
-    "seen": 1796414290.2729986,
-    "ast_hash": "43fa64acca9f64b3958a6dfd71756c61",
+    "mtime": 1796722223.1186144,
+    "seen": 1796722398.1275158,
+    "ast_hash": "9b4e37f065a58234b8e128eccfbfe567",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/page.tsx": {
@@ -1902,9 +1902,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/api/admin.ts": {
-    "mtime": 1796414105.4617496,
-    "seen": 1796414290.2887683,
-    "ast_hash": "f68fef4185bce381db1c0fc247cec85c",
+    "mtime": 1796693751.675175,
+    "seen": 1796694102.993789,
+    "ast_hash": "2a1065b7eae07bfc0f431905a3140140",
     "semantic_hash": ""
   },
   "apps/web/lib/audit.ts": {
@@ -1914,9 +1914,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/admin.ts": {
-    "mtime": 1796414365.5871775,
-    "seen": 1796414381.4284534,
-    "ast_hash": "33c717fbc465e93b68b05b1f60022a5a",
+    "mtime": 1796722332.9394085,
+    "seen": 1796722398.1640549,
+    "ast_hash": "28eff5b8e1b129349302c3d1c1ea7931",
     "semantic_hash": ""
   },
   "docs/mvp-backlog.md": {
@@ -1950,9 +1950,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/components/admin-users-content.tsx": {
-    "mtime": 1796415521.030887,
-    "seen": 1796420917.4238255,
-    "ast_hash": "0427dca019f7d64dcdd372e0923be3a5",
+    "mtime": 1796693946.61386,
+    "seen": 1796694102.9704535,
+    "ast_hash": "880eec0bf0b52bbcf655e89af4163a31",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/components/admin-users-skeleton.tsx": {
@@ -1962,9 +1962,9 @@
     "semantic_hash": ""
   },
   "apps/web/hooks/use-admin-user-update.ts": {
-    "mtime": 1796567821.7651696,
-    "seen": 1796568023.5531368,
-    "ast_hash": "c2d47d883916f494b26cdd47348f6ee6",
+    "mtime": 1796693784.4116757,
+    "seen": 1796694102.989143,
+    "ast_hash": "7fc59cef7dcf631c42ef1540c4bc447d",
     "semantic_hash": ""
   },
   "apps/web/lib/admin-users.ts": {
@@ -2340,9 +2340,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/journal-audit/components/admin-audit-content.tsx": {
-    "mtime": 1796419009.0471866,
-    "seen": 1796420917.4230826,
-    "ast_hash": "bc0282db662573db74ded2ad043f4fb4",
+    "mtime": 1796693896.1664243,
+    "seen": 1796694102.9689534,
+    "ast_hash": "a6acdba36cfde2e465f9a36da88d6918",
     "semantic_hash": ""
   },
   "apps/web/hooks/use-admin-audit-search.ts": {
@@ -2565,6 +2565,24 @@
     "mtime": 1796569691.2033818,
     "seen": 1796570356.0153081,
     "ast_hash": "527cf63c892a44a1998242eea7849707",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-detail-content.tsx": {
+    "mtime": 1796722332.7374053,
+    "seen": 1796722398.135193,
+    "ast_hash": "1d0d9f9b124f3d942e48579b746b196c",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/page.tsx": {
+    "mtime": 1796693872.6155877,
+    "seen": 1796694102.9702282,
+    "ast_hash": "6362503b791cfc9a9f5657715a11bbf0",
+    "semantic_hash": ""
+  },
+  "apps/web/hooks/use-admin-user.ts": {
+    "mtime": 1796693784.4116757,
+    "seen": 1796694102.9891467,
+    "ast_hash": "3912cfed4cbbacb03c3c336d883491a3",
     "semantic_hash": ""
   }
 }

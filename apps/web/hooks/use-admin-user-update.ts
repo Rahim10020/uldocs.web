@@ -23,6 +23,9 @@ export function useAdminUserUpdate() {
           queryKey: queryKeys.admin.usersRoot,
         }),
         queryClient.invalidateQueries({
+          queryKey: queryKeys.admin.all,
+        }),
+        queryClient.invalidateQueries({
           queryKey: queryKeys.admin.auditRoot,
         }),
         queryClient.invalidateQueries({

@@ -412,6 +412,17 @@ export function listMockReports(params: ReportSearchParams = {}): {
   };
 }
 
+/** Nombre de signalements reçus sur les documents d'un uploader. */
+export function countMockReportsForUploader(uploaderId: number): number {
+  const documentIds = new Set(
+    MOCK_DOCUMENTS.filter(
+      (document) => document.uploader.id === uploaderId,
+    ).map((document) => document.id),
+  );
+
+  return REPORTS.filter((report) => documentIds.has(report.documentId)).length;
+}
+
 /** GET /reports/:id — détail enrichi d'un signalement. */
 export function getMockReport(id: number): SignalementDetail {
   const report = getReportOrThrow(id);

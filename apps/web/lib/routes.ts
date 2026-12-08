@@ -24,7 +24,7 @@ export const routes = {
   matiere: (id: string | number) => `/matieres/${id}` as `/matieres/${string}`,
 
   profile: "/profil",
-  profileById: (id: string | number) => `/profil/${id}` as `/profil/${string}`,
+  profileById: (id: string | number) => `/profil/${id}` as Route,
   profileEdit: "/profil/modifier",
   moderation: "/moderation",
   moderationReport: (id: string | number) =>
@@ -37,6 +37,7 @@ export const routes = {
   adminModerationReport: (id: string | number) =>
     `/admin/moderation/${id}` as `/admin/moderation/${string}`,
   adminUsers: "/admin/utilisateurs",
+  adminUserById: (id: string | number) => `/admin/utilisateurs/${id}` as Route,
   adminDocuments: "/admin/documents",
   adminDocumentEdit: (id: string | number) =>
     `/admin/documents/${id}/modifier` as Route,
