@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/api.ts": {
-    "mtime": 1796693751.674175,
-    "seen": 1796694102.9979005,
-    "ast_hash": "563966d08dfd485bd343466a3b7ee464",
+    "mtime": 1796722223.1146145,
+    "seen": 1796722398.1667123,
+    "ast_hash": "4cbdeae8f8ad7267830b5d7b541f393d",
     "semantic_hash": ""
   },
   "packages/shared/src/data/academic.ts": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "docs/api-contract.md": {
-    "mtime": 1796693751.6721747,
-    "seen": 1796694102.9987423,
-    "ast_hash": "0c246500e4c4102cd47b2bc6af09e25d",
+    "mtime": 1796722223.1156144,
+    "seen": 1796722398.1677878,
+    "ast_hash": "fe14385047bfb4c6b33cd876ffd6bde8",
     "semantic_hash": ""
   },
   "docs/dependencies.md": {
@@ -1464,9 +1464,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/reports.ts": {
-    "mtime": 1796567823.8061788,
-    "seen": 1796568023.5563345,
-    "ast_hash": "b193079a491824484e6e5a3b35809239",
+    "mtime": 1796722333.0614107,
+    "seen": 1796722398.1645029,
+    "ast_hash": "48c6f8e55bb0c9408d7772aff4f76f09",
     "semantic_hash": ""
   },
   "apps/web/lib/profile-schema.ts": {
@@ -1710,9 +1710,9 @@
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/mocks/admin.test.ts": {
-    "mtime": 1796694027.591172,
-    "seen": 1796694102.964774,
-    "ast_hash": "5eeae0637dd2097b847399577013b15b",
+    "mtime": 1796722223.1186144,
+    "seen": 1796722398.1275158,
+    "ast_hash": "9b4e37f065a58234b8e128eccfbfe567",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/arborescence/page.tsx": {
@@ -1914,9 +1914,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/admin.ts": {
-    "mtime": 1796693948.3121955,
-    "seen": 1796694102.9956357,
-    "ast_hash": "07b52947e1a07a936e02d01972c9f045",
+    "mtime": 1796722332.9394085,
+    "seen": 1796722398.1640549,
+    "ast_hash": "28eff5b8e1b129349302c3d1c1ea7931",
     "semantic_hash": ""
   },
   "docs/mvp-backlog.md": {
@@ -2568,9 +2568,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-detail-content.tsx": {
-    "mtime": 1796693948.1159537,
-    "seen": 1796694102.9702249,
-    "ast_hash": "9fff3c006e882abf4a4d245632608ee3",
+    "mtime": 1796722332.7374053,
+    "seen": 1796722398.135193,
+    "ast_hash": "1d0d9f9b124f3d942e48579b746b196c",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/[id]/page.tsx": {

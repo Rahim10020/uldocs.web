@@ -18,6 +18,7 @@ import { useAdminUserUpdate } from "@/hooks/use-admin-user-update";
 import { useSession } from "@/hooks/use-session";
 import type { AdminUserActionKind } from "@/lib/admin-users";
 import { ApiError } from "@/lib/api/errors";
+import { AUDIT_ACTION_LABELS, formatAuditDate } from "@/lib/audit";
 import {
   STATUT_DOCUMENT_LABELS,
   TYPE_DOCUMENT_LABELS,
@@ -25,15 +26,6 @@ import {
 import { formatNumber } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { getFullRoleLabel, STATUT_UTILISATEUR_LABELS } from "@/lib/user";
-
-const HISTORY_LABELS: Record<string, string> = {
-  utilisateur_averti: "Avertissement",
-  utilisateur_suspendu: "Compte suspendu",
-  utilisateur_reactive: "Compte réactivé",
-  utilisateur_banni: "Compte banni",
-  role_modifie: "Rôle modifié",
-  signalement_traite: "Signalement traité",
-};
 
 export function AdminUserDetailContent({ userId }: { userId: number }) {
   const { data, isPending, isError, error, refetch } = useAdminUser(userId);
@@ -159,11 +151,11 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
             </h2>
             <ul className="mt-1 space-y-1 text-sm">
               <li>Rôle actuel : {getFullRoleLabel(account.role)}</li>
-              <li>Inscrit le : {formatDateTime(account.dateInscription)}</li>
+              <li>Inscrit le : {formatAuditDate(account.dateInscription)}</li>
               <li>
                 Dernière connexion :{" "}
                 {account.derniereConnexion
-                  ? formatDateTime(account.derniereConnexion)
+                  ? formatAuditDate(account.derniereConnexion)
                   : "Jamais connecté"}
               </li>
               <li>Email vérifié : {account.emailVerifie ? "Oui" : "Non"}</li>
@@ -182,10 +174,8 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
               <ul className="mt-1 space-y-1 text-sm">
                 {historiqueModeration.map((entry) => (
                   <li key={entry.id}>
-                    - {formatShortDate(entry.dateAction)} :{" "}
-                    {entry.details ||
-                      HISTORY_LABELS[entry.action] ||
-                      entry.action}
+                    - {formatAuditDate(entry.dateAction)} :{" "}
+                    {entry.details || AUDIT_ACTION_LABELS[entry.action]}
                   </li>
                 ))}
               </ul>
@@ -300,24 +290,6 @@ function actionLabel(action: AdminUserActionKind): string {
     case "ban":
       return "Bannir définitivement";
   }
-}
-
-function formatDateTime(value: string): string {
-  return new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
-}
-
-function formatShortDate(value: string): string {
-  return new Intl.DateTimeFormat("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(new Date(value));
 }
 
 function DetailLoading() {
