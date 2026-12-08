@@ -22,21 +22,21 @@ export function AdminFloatingControls({
 }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 hidden justify-center px-4 md:flex">
-      <div className="pointer-events-auto flex items-center gap-2 rounded border border-black bg-white p-2 shadow-md">
-        <Button onClick={onAdd} className="h-9 px-4 text-sm">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-md bg-white p-2 shadow-md">
+        <Button onClick={onAdd} className="h-8 px-4 text-sm">
           <Plus aria-hidden className="size-4" />
           Ajouter une structure
         </Button>
 
         <div
           className={cn(
-            "flex items-center gap-2 border transition-[padding,border-color] duration-200 motion-reduce:transition-none",
+            "flex items-center gap-2 border rounded-md transition-[padding,border-color] duration-200 motion-reduce:transition-none",
             selected ? "border-black p-1" : "border-transparent p-0",
           )}
         >
           <label
             className={cn(
-              "relative flex size-8 shrink-0 items-center justify-center",
+              "relative flex size-6 shrink-0 items-center justify-center",
               canSelect ? "cursor-pointer" : "cursor-not-allowed opacity-40",
             )}
           >
@@ -54,7 +54,7 @@ export function AdminFloatingControls({
             />
             <span
               aria-hidden
-              className="pointer-events-none flex size-8 items-center justify-center border border-black bg-white text-black transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary-40"
+              className="pointer-events-none flex size-6 items-center justify-center border border-black bg-white text-black transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary-40"
             >
               <Check
                 aria-hidden
@@ -81,7 +81,7 @@ export function AdminFloatingControls({
               type="button"
               onClick={onDeleteSelected}
               disabled={!selected || !canDelete}
-              className="flex h-8 w-max cursor-pointer items-center gap-2 px-2 text-sm font-medium text-error transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-6 w-max cursor-pointer items-center gap-2 px-2 text-sm font-medium text-error transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 aria-hidden className="size-4" />
               Tout supprimer
