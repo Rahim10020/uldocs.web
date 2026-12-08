@@ -19,7 +19,7 @@ export function AdminUserDesktopActionBar({
 }) {
   return (
     <aside className="pointer-events-none fixed inset-x-0 bottom-4 z-50 hidden justify-center px-4 sm:flex">
-      <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-md border border-black bg-white p-2 shadow-md">
+      <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-md border border-black-40 bg-white p-2 shadow-md">
         {actions.map((action, index) => (
           <div
             key={action}

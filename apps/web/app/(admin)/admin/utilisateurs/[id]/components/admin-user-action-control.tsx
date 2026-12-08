@@ -70,7 +70,7 @@ export function AdminUserPublicProfileIconLink({
         size === "touch" ? "size-12 min-h-12 min-w-12 p-0" : "size-7 px-0"
       }
     >
-      <ExternalLink aria-hidden className="size-4" />
+      <ExternalLink aria-hidden className="size-5" />
     </ButtonLink>
   );
 }
@@ -79,11 +79,11 @@ function AdminUserActionIcon({ action }: { action: AdminUserActionKind }) {
   switch (action) {
     case "promote":
     case "reactivate":
-      return <ArrowUp aria-hidden className="size-4" />;
+      return <ArrowUp aria-hidden className="size-5" />;
     case "suspend":
-      return <ArrowDownLeft aria-hidden className="size-4" />;
+      return <ArrowDownLeft aria-hidden className="size-5" />;
     case "ban":
-      return <Power aria-hidden className="size-4" />;
+      return <Power aria-hidden className="size-5" />;
   }
 }
 

@@ -30,7 +30,7 @@ export function AdminUserMobileActionRail({
 
   return (
     <aside className="pointer-events-none fixed right-3 top-24 z-50 sm:hidden">
-      <div className="pointer-events-auto flex max-h-[calc(100dvh-7rem)] flex-col items-center overflow-y-auto rounded-md border border-black bg-white p-2 shadow-md">
+      <div className="pointer-events-auto flex max-h-[calc(100dvh-7rem)] flex-col items-center overflow-y-auto rounded-md border border-black-40 bg-white p-2 shadow-md">
         {firstAction ? (
           <AdminUserActionIconButton
             action={firstAction}
@@ -91,7 +91,7 @@ export function AdminUserMobileActionRail({
               >
                 <ChevronDown
                   aria-hidden
-                  className={`size-5 transition-transform duration-300 motion-reduce:transition-none ${
+                  className={`size-6 transition-transform duration-300 motion-reduce:transition-none ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 />
