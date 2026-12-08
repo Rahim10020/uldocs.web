@@ -1,4 +1,4 @@
-import type { CategorieContribution } from "shared";
+import type { CategorieContribution, Role, StatutUtilisateur } from "shared";
 import { z } from "zod";
 
 export const ADMIN_USERS_PAGE_SIZE = 8;
@@ -13,6 +13,26 @@ export const ADMIN_USER_ACTION_LABELS: Record<AdminUserActionKind, string> = {
   reactivate: "Réactiver",
   ban: "Bannir",
 };
+
+/** Actions possibles selon le rôle et le statut du compte ciblé. */
+export function getAdminUserActions(
+  role: Role,
+  statut: StatutUtilisateur,
+): AdminUserActionKind[] {
+  if (statut === "actif") {
+    return [
+      ...(role === "etudiant" ? (["promote"] as const) : []),
+      "suspend",
+      "ban",
+    ];
+  }
+
+  if (statut === "suspendu") {
+    return ["reactivate", "ban"];
+  }
+
+  return [];
+}
 
 export function getContributionCategory(
   nbDocumentsUploades: number,

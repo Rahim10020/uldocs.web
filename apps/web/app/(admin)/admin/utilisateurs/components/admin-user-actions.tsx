@@ -6,6 +6,7 @@ import type { AdminUserListItem } from "shared";
 import {
   ADMIN_USER_ACTION_LABELS,
   type AdminUserActionKind,
+  getAdminUserActions,
 } from "@/lib/admin-users";
 
 export function AdminUserActions({
@@ -22,16 +23,7 @@ export function AdminUserActions({
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const protectedAccount = user.id === currentUserId || user.role === "admin";
-  const actions: AdminUserActionKind[] =
-    user.statut === "actif"
-      ? [
-          ...(user.role === "etudiant" ? (["promote"] as const) : []),
-          "suspend",
-          "ban",
-        ]
-      : user.statut === "suspendu"
-        ? ["reactivate", "ban"]
-        : [];
+  const actions = getAdminUserActions(user.role, user.statut);
 
   useEffect(() => {
     if (!open) {

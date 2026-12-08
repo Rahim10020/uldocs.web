@@ -816,8 +816,8 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796724891.5537152,
-    "seen": 1796726976.0922003,
+    "mtime": 1796727119.1623385,
+    "seen": 1796727841.0865045,
     "ast_hash": "e401c5c0c0ff83b6ab6219a38be71df7",
     "semantic_hash": ""
   },
@@ -1932,9 +1932,9 @@
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/admin-users.test.ts": {
-    "mtime": 1796567815.0061393,
-    "seen": 1796568023.5336893,
-    "ast_hash": "df1cb0c7da9261dd6da63ec1bc43b3f9",
+    "mtime": 1796727683.9148264,
+    "seen": 1796727841.0515869,
+    "ast_hash": "91c46d7ebfab45f76c2ac67801f8dc6d",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/components/admin-user-action-dialog.tsx": {
@@ -1944,9 +1944,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/components/admin-user-actions.tsx": {
-    "mtime": 1796567817.660151,
-    "seen": 1796568023.5369132,
-    "ast_hash": "382f6e405609fee5d9ce2bdf41b76ad8",
+    "mtime": 1796727760.9783738,
+    "seen": 1796727841.0581188,
+    "ast_hash": "1e8a777d53cf123fa750c91b3a3a8714",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/components/admin-users-content.tsx": {
@@ -1968,9 +1968,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/admin-users.ts": {
-    "mtime": 1796567822.6251733,
-    "seen": 1796568023.554644,
-    "ast_hash": "a2ee0c95d990e96a9acd9ee949d473df",
+    "mtime": 1796727718.0199854,
+    "seen": 1796727841.080396,
+    "ast_hash": "d65f7e01c6174e5a4039e30f0acec530",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/components/admin-users-filters.tsx": {
@@ -2568,21 +2568,75 @@
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-detail-content.tsx": {
-    "mtime": 1796726898.9432485,
-    "seen": 1796726976.0622013,
-    "ast_hash": "ed839876dbc317777038adddf04988ae",
+    "mtime": 1796727763.1058764,
+    "seen": 1796727841.0579886,
+    "ast_hash": "927dfacb2f08e8be71794aba00e86cf6",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/utilisateurs/[id]/page.tsx": {
-    "mtime": 1796693872.6155877,
-    "seen": 1796694102.9702282,
-    "ast_hash": "6362503b791cfc9a9f5657715a11bbf0",
+    "mtime": 1796727645.4827769,
+    "seen": 1796727841.0580075,
+    "ast_hash": "025cfa57ca01e4d81797d8b85fd5c9f4",
     "semantic_hash": ""
   },
   "apps/web/hooks/use-admin-user.ts": {
     "mtime": 1796693784.4116757,
     "seen": 1796694102.9891467,
     "ast_hash": "3912cfed4cbbacb03c3c336d883491a3",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-action-control.tsx": {
+    "mtime": 1796727762.9918795,
+    "seen": 1796727841.0579815,
+    "ast_hash": "77b5e46bdfbbf47bcf415bae54f72854",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-desktop-action-bar.tsx": {
+    "mtime": 1796727585.2982717,
+    "seen": 1796727841.057985,
+    "ast_hash": "16834352b0232e6558cdebafd1f75789",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-detail-identity.tsx": {
+    "mtime": 1796727572.2965956,
+    "seen": 1796727841.0579915,
+    "ast_hash": "17801d970e643d42f6b62ff7d4e57a01",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-detail-skeleton.tsx": {
+    "mtime": 1796727543.6088982,
+    "seen": 1796727841.0579937,
+    "ast_hash": "4579fff37e449d6e4871ecef5e96cb0d",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-detail-statistics.tsx": {
+    "mtime": 1796727763.1618752,
+    "seen": 1796727841.0579958,
+    "ast_hash": "fb9b95ad08bde3514e43f650f0ab02ac",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-mobile-action-rail.tsx": {
+    "mtime": 1796727763.1998742,
+    "seen": 1796727841.0579982,
+    "ast_hash": "b76a058cd6c43acf89a07643710eca02",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-moderation-history.tsx": {
+    "mtime": 1796727543.6080594,
+    "seen": 1796727841.0580006,
+    "ast_hash": "9adad7678d30809307e58d93cda3cc9c",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-private-information.tsx": {
+    "mtime": 1796727543.6073117,
+    "seen": 1796727841.058003,
+    "ast_hash": "56fc9a006c859eadabea669888494022",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(admin)/admin/utilisateurs/[id]/components/admin-user-recent-documents.tsx": {
+    "mtime": 1796727543.608421,
+    "seen": 1796727841.0580053,
+    "ast_hash": "c3eb9b2e9ba557096848eb042f5e6d6e",
     "semantic_hash": ""
   }
 }

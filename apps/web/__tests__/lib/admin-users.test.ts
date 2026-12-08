@@ -2,6 +2,7 @@ import { CATEGORIES_CONTRIBUTION, ROLES, STATUTS_UTILISATEUR } from "shared";
 import { describe, expect, it } from "vitest";
 import {
   adminUserReasonSchema,
+  getAdminUserActions,
   getContributionCategory,
 } from "@/lib/admin-users";
 import {
@@ -20,6 +21,23 @@ describe("données de gestion admin des utilisateurs", () => {
 
   it("affiche le statut supprimé comme un bannissement dans l'admin", () => {
     expect(STATUT_UTILISATEUR_LABELS.supprime).toBe("Banni");
+  });
+
+  it("dérive les actions disponibles du rôle et du statut du compte", () => {
+    expect(getAdminUserActions("etudiant", "actif")).toEqual([
+      "promote",
+      "suspend",
+      "ban",
+    ]);
+    expect(getAdminUserActions("moderateur", "actif")).toEqual([
+      "suspend",
+      "ban",
+    ]);
+    expect(getAdminUserActions("etudiant", "suspendu")).toEqual([
+      "reactivate",
+      "ban",
+    ]);
+    expect(getAdminUserActions("etudiant", "supprime")).toEqual([]);
   });
 
   it("dérive les options de filtre des énumérations partagées", () => {
