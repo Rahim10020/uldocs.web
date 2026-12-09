@@ -42,5 +42,5 @@ Parce que je trouve que la personne peut, peut-être avoir fait des trucs qui n'
 nécessiterait de le rétrograder. Mais si cette fonctionnalité n'existe pas, ce serait difficile de 
 le faire, quoi. Sinon, tu en penses quoi?
 
--- corriger le bug quand on clique sur les actions d'admin dans le detail de user detail. 
+-- corriger le bug quand on clique sur les actions d'admin dans le detail de user detail sur mobile. 
 ca recharge et ca revient dans le dashboard admin
