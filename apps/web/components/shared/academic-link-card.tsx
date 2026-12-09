@@ -23,7 +23,7 @@ export function AcademicLinkCard({
       href={href as Route}
       aria-label={`Voir ${label}`}
       className={cn(
-        "group relative flex h-24 items-start overflow-hidden bg-white p-4 transition-colors hover:border-black-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 sm:h-28",
+        "group relative flex h-24 items-start overflow-hidden border border-black-40 bg-white p-4 transition-colors hover:border-black-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40 sm:h-28",
         className,
       )}
     >
