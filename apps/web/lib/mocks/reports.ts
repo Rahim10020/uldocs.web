@@ -59,7 +59,7 @@ const SEED_REPORTS: SeedReport[] = [
   {
     documentId: 1,
     signaleurId: 2,
-    motif: "droit_auteur",
+    motif: "autre",
     statut: "ouvert",
     commentaire:
       "Ce document est mon cours, je n'ai pas autorisé sa diffusion.",
@@ -112,7 +112,7 @@ const SEED_REPORTS: SeedReport[] = [
   {
     documentId: 1,
     signaleurId: 4,
-    motif: "droit_auteur",
+    motif: "autre",
     statut: "traite",
     hoursAgo: 24,
     decision: {
@@ -190,7 +190,7 @@ const SEED_REPORTS: SeedReport[] = [
   {
     documentId: 16,
     signaleurId: 4,
-    motif: "droit_auteur",
+    motif: "autre",
     statut: "traite",
     hoursAgo: 60,
     decision: {
@@ -604,6 +604,14 @@ export function createMockReport({
   signaleurId: number;
   payload: ReportDocumentPayload;
 }): Signalement {
+  if (payload.motif === "droit_auteur") {
+    throw new ApiError(
+      "Utilise le formulaire dédié aux demandes de retrait",
+      400,
+      "VALIDATION_ERROR",
+    );
+  }
+
   if (!getMockDocument(documentId)) {
     throw new ApiError("Document introuvable", 404, "NOT_FOUND");
   }

@@ -47,6 +47,8 @@ export const endpoints = {
     settings: "/admin/settings",
     stats: "/admin/stats",
     audit: "/admin/audit",
+    copyrightReports: "/admin/copyright-reports",
+    copyrightReportById: (id: number) => `/admin/copyright-reports/${id}`,
     users: "/admin/users",
     userById: (id: number) => `/admin/users/${id}`,
     documents: "/admin/documents",

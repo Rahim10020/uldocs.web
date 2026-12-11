@@ -37,13 +37,11 @@ describe("signalements mockés", () => {
     expect(secondPage.data[0]?.id).not.toBe(firstPage.data[0]?.id);
   });
 
-  it("filtre par motif", () => {
+  it("ne mélange pas les demandes de droit d'auteur à la file classique", () => {
     const reports = listMockReports({ motif: "droit_auteur", pageSize: 50 });
 
-    expect(reports.total).toBeGreaterThan(0);
-    expect(
-      reports.data.every((report) => report.motif === "droit_auteur"),
-    ).toBe(true);
+    expect(reports.total).toBe(0);
+    expect(reports.data).toEqual([]);
   });
 
   it("enrichit le détail avec le document, l'historique et l'action", () => {

@@ -3,7 +3,9 @@ import {
   type ActionModeration,
   MOTIFS_SIGNALEMENT,
   type MotifSignalement,
+  STATUTS_DEMANDE_RETRAIT,
   STATUTS_SIGNALEMENT,
+  type StatutDemandeRetrait,
   type StatutSignalement,
 } from "shared";
 import { z } from "zod";
@@ -37,6 +39,32 @@ export const STATUT_SIGNALEMENT_OPTIONS = STATUTS_SIGNALEMENT.map((statut) => ({
   value: statut,
   label: STATUT_SIGNALEMENT_LABELS[statut],
 }));
+
+/** Libellés français des statuts des demandes de retrait. */
+export const STATUT_DEMANDE_RETRAIT_LABELS: Record<
+  StatutDemandeRetrait,
+  string
+> = {
+  en_attente: "En attente",
+  retiree: "Document retiré",
+  refusee: "Refusée",
+};
+
+export const STATUT_DEMANDE_RETRAIT_OPTIONS = STATUTS_DEMANDE_RETRAIT.map(
+  (statut) => ({
+    value: statut,
+    label: STATUT_DEMANDE_RETRAIT_LABELS[statut],
+  }),
+);
+
+export function readStatutDemandeRetrait(
+  value: string | null,
+): StatutDemandeRetrait | undefined {
+  return value &&
+    STATUTS_DEMANDE_RETRAIT.includes(value as StatutDemandeRetrait)
+    ? (value as StatutDemandeRetrait)
+    : undefined;
+}
 
 export function readMotifSignalement(
   value: string | null,

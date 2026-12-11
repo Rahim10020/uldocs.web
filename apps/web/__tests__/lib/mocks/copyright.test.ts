@@ -25,8 +25,14 @@ describe("mock droit d'auteur", () => {
   it("enregistre une demande valide", () => {
     submitMockCopyrightReport(validReport);
 
-    expect(getMockCopyrightReports()).toEqual([
-      { ...validReport, preuveNom: null },
+    expect(getMockCopyrightReports()).toMatchObject([
+      {
+        ...validReport,
+        preuveNom: null,
+        statut: "en_attente",
+        traitePar: null,
+        decision: null,
+      },
     ]);
   });
 

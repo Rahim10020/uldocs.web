@@ -8,6 +8,7 @@ import type {
   Utilisateur,
 } from "./entities.js";
 import type {
+  ActionDemandeRetrait,
   ActionModeration,
   AdminStatsPeriod,
   AuditAction,
@@ -18,6 +19,7 @@ import type {
   Langue,
   MotifSignalement,
   Role,
+  StatutDemandeRetrait,
   StatutDocument,
   StatutSignalement,
   StatutUtilisateur,
@@ -150,6 +152,43 @@ export type ReportSearchParams = {
   motif?: MotifSignalement;
   page?: number;
   pageSize?: number;
+};
+
+/** Paramètres de GET /admin/copyright-reports. */
+export type CopyrightReportSearchParams = {
+  statut?: StatutDemandeRetrait;
+  page?: number;
+  pageSize?: number;
+};
+
+/** Élément de la file admin des demandes de retrait. */
+export type CopyrightReportListItem = {
+  id: number;
+  nomComplet: string;
+  email: string;
+  documentUrl: string;
+  titreDocument: string;
+  preuveNom: string | null;
+  statut: StatutDemandeRetrait;
+  dateSoumission: string;
+};
+
+/** Détail admin d'une demande de retrait. */
+export type CopyrightReportDetail = CopyrightReportListItem & {
+  message: string;
+  certification: true;
+  /** URL temporaire de consultation de la preuve, visible uniquement par admin. */
+  preuveUrl: string | null;
+  traitePar: { id: number; nom: string } | null;
+  dateTraitement: string | null;
+  decision: ActionDemandeRetrait | null;
+  raisonDecision: string | null;
+};
+
+/** Décision de l'administrateur sur une demande de retrait. */
+export type DecideCopyrightReportPayload = {
+  decision: ActionDemandeRetrait;
+  raison: string;
 };
 
 /** Document résumé joint à un signalement dans la file de modération. */

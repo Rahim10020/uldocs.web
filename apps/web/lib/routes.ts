@@ -36,6 +36,9 @@ export const routes = {
   adminModeration: "/admin/moderation",
   adminModerationReport: (id: string | number) =>
     `/admin/moderation/${id}` as `/admin/moderation/${string}`,
+  adminCopyrightReports: "/admin/retraits-auteur" as Route,
+  adminCopyrightReport: (id: string | number) =>
+    `/admin/retraits-auteur/${id}` as Route,
   adminUsers: "/admin/utilisateurs",
   adminUserById: (id: string | number) => `/admin/utilisateurs/${id}` as Route,
   adminDocuments: "/admin/documents",

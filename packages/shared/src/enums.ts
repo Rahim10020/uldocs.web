@@ -87,6 +87,18 @@ export const STATUTS_SIGNALEMENT = [
 ] as const;
 export type StatutSignalement = (typeof STATUTS_SIGNALEMENT)[number];
 
+/** Statut d'une demande de retrait pour atteinte au droit d'auteur. */
+export const STATUTS_DEMANDE_RETRAIT = [
+  "en_attente",
+  "retiree",
+  "refusee",
+] as const;
+export type StatutDemandeRetrait = (typeof STATUTS_DEMANDE_RETRAIT)[number];
+
+/** Décisions possibles sur une demande de retrait pour droit d'auteur. */
+export const ACTIONS_DEMANDE_RETRAIT = ["retirer", "refuser"] as const;
+export type ActionDemandeRetrait = (typeof ACTIONS_DEMANDE_RETRAIT)[number];
+
 /** Action prise par un modérateur. */
 export const ACTIONS_MODERATION = [
   "valider",

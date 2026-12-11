@@ -194,6 +194,49 @@ export type CopyrightReportPayload = {
   message: string;
   certification: true;
 };
+
+export const STATUTS_DEMANDE_RETRAIT = [
+  "en_attente",
+  "retiree",
+  "refusee",
+] as const;
+export type StatutDemandeRetrait = (typeof STATUTS_DEMANDE_RETRAIT)[number];
+
+export const ACTIONS_DEMANDE_RETRAIT = ["retirer", "refuser"] as const;
+export type ActionDemandeRetrait = (typeof ACTIONS_DEMANDE_RETRAIT)[number];
+
+export type CopyrightReportSearchParams = {
+  statut?: StatutDemandeRetrait;
+  page?: number;
+  pageSize?: number;
+};
+
+export type CopyrightReportListItem = {
+  id: number;
+  nomComplet: string;
+  email: string;
+  documentUrl: string;
+  titreDocument: string;
+  preuveNom: string | null;
+  statut: StatutDemandeRetrait;
+  dateSoumission: string;
+};
+
+export type CopyrightReportDetail = CopyrightReportListItem & {
+  message: string;
+  certification: true;
+  /** URL temporaire, accessible uniquement à un administrateur. */
+  preuveUrl: string | null;
+  traitePar: { id: number; nom: string } | null;
+  dateTraitement: string | null;
+  decision: ActionDemandeRetrait | null;
+  raisonDecision: string | null;
+};
+
+export type DecideCopyrightReportPayload = {
+  decision: ActionDemandeRetrait;
+  raison: string;
+};
 ```
 
 `POST /support/copyright-reports` est public et reçoit un
@@ -695,8 +738,9 @@ long).
 - `POST` / `DELETE /documents/:id/favorite` exigent une session (401 sinon) et
   sont idempotents.
 - `POST /documents/:id/report` exige une session (401 sinon). `motif` doit
-  appartenir à `MotifSignalement`, `commentaire` est optionnel (1000 caractères
-  max). Le signalement est créé avec le statut `ouvert`.
+  appartenir à `MotifSignalement`, sauf `droit_auteur` qui utilise le formulaire
+  public `/support/copyright-reports`; `commentaire` est optionnel (1000
+  caractères max). Le signalement est créé avec le statut `ouvert`.
 
 ```ts
 export type ReportDocumentPayload = {
@@ -812,42 +856,62 @@ export type UpdateUserPreferencesPayload = {
 
 ### Modération et administration (phase finale V1)
 
-| Méthode  | Chemin                                  | Entrée                          | Sortie                           |
-| -------- | --------------------------------------- | ------------------------------- | -------------------------------- |
-| `GET`    | `/reports`                              | `ReportSearchParams`            | `Paginated<SignalementListItem>` |
-| `GET`    | `/reports/:id`                          | —                               | `SignalementDetail`              |
-| `PATCH`  | `/reports/:id`                          | `RejectReportPayload`           | `SignalementDetail`              |
-| `POST`   | `/moderation/actions`                   | `ModerationActionPayload`       | `SignalementDetail`              |
-| `GET`    | `/admin/stats`                          | `AdminStatsPeriod`              | `AdminStats`                     |
-| `PATCH`  | `/admin/settings`                       | `AdminSettingsUpdatePayload`    | `AdminSettings`                  |
-| `GET`    | `/settings`                             | —                               | `AdminSettings`                  |
-| `GET`    | `/admin/audit`                          | `AuditSearchParams`             | `Paginated<AuditEntry>`          |
-| `GET`    | `/admin/users`                          | `AdminUserSearchParams`         | `Paginated<AdminUserListItem>`   |
-| `GET`    | `/admin/users/:id`                      | —                               | `AdminUserDetail`                |
-| `PATCH`  | `/admin/users/:id`                      | `AdminUserUpdatePayload`        | `AdminUserListItem`              |
-| `GET`    | `/admin/documents`                      | `AdminSearchParams`             | `Paginated<DocumentListItem>`    |
-| `GET`    | `/admin/academic/tree`                  | —                               | `AdminFaculteTree`               |
-| `POST`   | `/admin/academic/facultes`              | `AdminFaculteCreatePayload`     | `AdminFaculteNode`               |
-| `PATCH`  | `/admin/academic/facultes/:id`          | `AdminFaculteUpdatePayload`     | `AdminFaculteNode`               |
-| `DELETE` | `/admin/academic/facultes/:id`          | —                               | `204`                            |
-| `POST`   | `/admin/academic/facultes/bulk-delete`  | `AdminFaculteBulkDeletePayload` | `AdminFaculteBulkDeleteResult`   |
-| `POST`   | `/admin/academic/facultes/:id/filieres` | `AdminFiliereCreatePayload`     | `AdminFiliereNode`               |
-| `PATCH`  | `/admin/academic/filieres/:id`          | `AdminFiliereUpdatePayload`     | `AdminFiliereNode`               |
-| `DELETE` | `/admin/academic/filieres/:id`          | —                               | `204`                            |
-| `POST`   | `/admin/academic/filieres/:id/niveaux`  | `AdminNiveauCreatePayload`      | `AdminNiveauNode`                |
-| `PATCH`  | `/admin/academic/niveaux/:id`           | `AdminNiveauUpdatePayload`      | `AdminNiveauNode`                |
-| `DELETE` | `/admin/academic/niveaux/:id`           | —                               | `204`                            |
-| `POST`   | `/admin/academic/niveaux/:id/semestres` | `AdminSemestreCreatePayload`    | `AdminSemestreNode`              |
-| `PATCH`  | `/admin/academic/semestres/:id`         | `AdminSemestreUpdatePayload`    | `AdminSemestreNode`              |
-| `DELETE` | `/admin/academic/semestres/:id`         | —                               | `204`                            |
-| `POST`   | `/admin/academic/semestres/:id/ues`     | `AdminUeCreatePayload`          | `AdminUeNode`                    |
-| `PATCH`  | `/admin/academic/ues/:id`               | `AdminUeUpdatePayload`          | `AdminUeNode`                    |
-| `DELETE` | `/admin/academic/ues/:id`               | —                               | `204`                            |
+| Méthode  | Chemin                                  | Entrée                          | Sortie                               |
+| -------- | --------------------------------------- | ------------------------------- | ------------------------------------ |
+| `GET`    | `/reports`                              | `ReportSearchParams`            | `Paginated<SignalementListItem>`     |
+| `GET`    | `/reports/:id`                          | —                               | `SignalementDetail`                  |
+| `PATCH`  | `/reports/:id`                          | `RejectReportPayload`           | `SignalementDetail`                  |
+| `POST`   | `/moderation/actions`                   | `ModerationActionPayload`       | `SignalementDetail`                  |
+| `GET`    | `/admin/copyright-reports`              | `CopyrightReportSearchParams`   | `Paginated<CopyrightReportListItem>` |
+| `GET`    | `/admin/copyright-reports/:id`          | —                               | `CopyrightReportDetail`              |
+| `PATCH`  | `/admin/copyright-reports/:id`          | `DecideCopyrightReportPayload`  | `CopyrightReportDetail`              |
+| `GET`    | `/admin/stats`                          | `AdminStatsPeriod`              | `AdminStats`                         |
+| `PATCH`  | `/admin/settings`                       | `AdminSettingsUpdatePayload`    | `AdminSettings`                      |
+| `GET`    | `/settings`                             | —                               | `AdminSettings`                      |
+| `GET`    | `/admin/audit`                          | `AuditSearchParams`             | `Paginated<AuditEntry>`              |
+| `GET`    | `/admin/users`                          | `AdminUserSearchParams`         | `Paginated<AdminUserListItem>`       |
+| `GET`    | `/admin/users/:id`                      | —                               | `AdminUserDetail`                    |
+| `PATCH`  | `/admin/users/:id`                      | `AdminUserUpdatePayload`        | `AdminUserListItem`                  |
+| `GET`    | `/admin/documents`                      | `AdminSearchParams`             | `Paginated<DocumentListItem>`        |
+| `GET`    | `/admin/academic/tree`                  | —                               | `AdminFaculteTree`                   |
+| `POST`   | `/admin/academic/facultes`              | `AdminFaculteCreatePayload`     | `AdminFaculteNode`                   |
+| `PATCH`  | `/admin/academic/facultes/:id`          | `AdminFaculteUpdatePayload`     | `AdminFaculteNode`                   |
+| `DELETE` | `/admin/academic/facultes/:id`          | —                               | `204`                                |
+| `POST`   | `/admin/academic/facultes/bulk-delete`  | `AdminFaculteBulkDeletePayload` | `AdminFaculteBulkDeleteResult`       |
+| `POST`   | `/admin/academic/facultes/:id/filieres` | `AdminFiliereCreatePayload`     | `AdminFiliereNode`                   |
+| `PATCH`  | `/admin/academic/filieres/:id`          | `AdminFiliereUpdatePayload`     | `AdminFiliereNode`                   |
+| `DELETE` | `/admin/academic/filieres/:id`          | —                               | `204`                                |
+| `POST`   | `/admin/academic/filieres/:id/niveaux`  | `AdminNiveauCreatePayload`      | `AdminNiveauNode`                    |
+| `PATCH`  | `/admin/academic/niveaux/:id`           | `AdminNiveauUpdatePayload`      | `AdminNiveauNode`                    |
+| `DELETE` | `/admin/academic/niveaux/:id`           | —                               | `204`                                |
+| `POST`   | `/admin/academic/niveaux/:id/semestres` | `AdminSemestreCreatePayload`    | `AdminSemestreNode`                  |
+| `PATCH`  | `/admin/academic/semestres/:id`         | `AdminSemestreUpdatePayload`    | `AdminSemestreNode`                  |
+| `DELETE` | `/admin/academic/semestres/:id`         | —                               | `204`                                |
+| `POST`   | `/admin/academic/semestres/:id/ues`     | `AdminUeCreatePayload`          | `AdminUeNode`                        |
+| `PATCH`  | `/admin/academic/ues/:id`               | `AdminUeUpdatePayload`          | `AdminUeNode`                        |
+| `DELETE` | `/admin/academic/ues/:id`               | —                               | `204`                                |
 
 - Les endpoints de modération exigent une session avec le rôle `moderateur`
   ou `admin` (`401` sans session, `403` sinon).
 - Les endpoints `/admin/*` exigent le rôle `admin` (`401` sans session, `403`
   sinon).
+- Les demandes de retrait pour atteinte au droit d'auteur sont distinctes des
+  signalements classiques. Seul un administrateur peut lister, consulter ou
+  traiter ces demandes (`401` sans session, `403` pour tout rôle autre que
+  `admin`). Les endpoints de signalement classiques ne renvoient pas les
+  demandes de retrait.
+- `GET /admin/copyright-reports` filtre par `statut`, trie de la plus récente à
+  la plus ancienne et accepte `page` / `pageSize` (10 par défaut, maximum 50).
+- `PATCH /admin/copyright-reports/:id` traite uniquement une demande
+  `en_attente`. `decision = "retirer"` retire le document UL Docs visé et passe
+  la demande à `retiree`; `decision = "refuser"` la passe à `refusee`. Dans les
+  deux cas, `raison` est obligatoire (10 à 1000 caractères), le décideur et la
+  date sont enregistrés, et une demande déjà traitée renvoie `409
+ALREADY_PROCESSED`.
+- Lorsqu'une demande vise un document UL Docs, son URL est résolue vers le
+  document correspondant. Le retrait accepté rend le document indisponible.
+  Les preuves téléversées sont conservées ; seul le détail admin expose
+  `preuveUrl`, une URL temporaire inaccessible aux modérateurs.
 - `GET /settings` est public et renvoie uniquement la configuration nécessaire
   au comportement du site. `PATCH /admin/settings` est réservé aux admins.
   L'inscription, l'upload et la publication doivent appliquer cette

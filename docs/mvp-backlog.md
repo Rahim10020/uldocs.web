@@ -26,17 +26,17 @@ Le socle étudiant, modérateur et administrateur est codé côté frontend et b
 sur les mocks. Il reste peu de fonctionnalités **Must** à livrer côté frontend,
 mais le backend et les tests d'interface restent des chantiers importants.
 
-| Chantier                                        | Priorité | Périmètre     | État                                    |
-| ----------------------------------------------- | -------- | ------------- | --------------------------------------- |
-| Administration (dashboard, users, documents…)   | P0       | Front         | Fait (mocks), endpoints serveur à faire |
-| Édition / suppression de document               | P0       | Front         | Fait (mocks), endpoints serveur à faire |
-| Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire  |
-| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Fait (mocks), endpoint serveur à faire  |
-| Retrait sur demande d'auteur                    | P0       | Front + API   | Formulaire fait, file admin à faire     |
-| Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon            |
-| Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Absent                                  |
-| Tests d'écrans et de hooks                      | P0       | Front         | Absents                                 |
-| Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement          |
+| Chantier                                        | Priorité | Périmètre     | État                                                |
+| ----------------------------------------------- | -------- | ------------- | --------------------------------------------------- |
+| Administration (dashboard, users, documents…)   | P0       | Front         | Fait (mocks), endpoints serveur à faire             |
+| Édition / suppression de document               | P0       | Front         | Fait (mocks), endpoints serveur à faire             |
+| Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire              |
+| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Fait (mocks), endpoint serveur à faire              |
+| Retrait sur demande d'auteur                    | P0       | Front + API   | File admin faite (mocks), endpoints serveur à faire |
+| Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon                        |
+| Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Absent                                              |
+| Tests d'écrans et de hooks                      | P0       | Front         | Absents                                             |
+| Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement                      |
 
 ---
 
@@ -104,11 +104,24 @@ classique.
 
 - [x] Formulaire public de demande de retrait. `[Front]`
 - [x] Mock du formulaire et enregistrement des demandes. `[Front]`
-- [x] Motif `droit_auteur` relié aux signalements classiques. `[Front]`
-- [ ] Ajouter la file de traitement côté admin / modération. `[Front]`
-- [ ] Définir le contrat de traitement (statut de demande, endpoint admin). `[API]`
-- [ ] Ajouter les notifications et les statuts nécessaires. `[Front][API]`
-- [ ] Ajouter les tests de la file admin. `[Front]`
+- [x] Le motif `droit_auteur` renvoie vers le formulaire dédié, séparé des
+      signalements classiques. `[Front]`
+- [x] Ajouter la file de traitement dans l'administration, réutilisant le flux
+      existant. Seuls les admins peuvent lister, consulter et traiter ces demandes. `[Front]`
+- [x] Définir le contrat de traitement (statuts et endpoints admin). `[API][Shared]`
+- [x] Ajouter les statuts et la notification des nouvelles demandes dans la cloche admin. `[Front]`
+- [x] Ajouter les tests d'accès, de décision et d'isolation de la file classique. `[Front]`
+- [ ] Implémenter et sécuriser les endpoints côté serveur, la persistance des demandes,
+      la consultation des preuves et les notifications réelles. `[API]`
+
+**Notes** :
+
+- Les signalements classiques ne prennent plus en charge `droit_auteur` :
+  ce motif passe par le formulaire dédié.
+- Les décisions sont « Retirer le document » (`retiree`) et « Refuser »
+  (`refusee`), avec une raison obligatoire.
+- Le mock est séparé de la file de modération et refuse explicitement les
+  modérateurs, même sur accès direct aux endpoints.
 
 ### P0.5 — Paramètres de compte
 

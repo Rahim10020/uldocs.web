@@ -1,5 +1,6 @@
 import {
   ACTIONS_AUDIT,
+  ACTIONS_DEMANDE_RETRAIT,
   ACTIONS_MODERATION,
   type ActionModeration,
   type AdminFaculteBulkDeletePayload,
@@ -24,6 +25,8 @@ import {
   type AuditSearchParams,
   CATEGORIES_CONTRIBUTION,
   type CategorieContribution,
+  type CopyrightReportSearchParams,
+  type DecideCopyrightReportPayload,
   type DocumentSearchParams,
   type DocumentUpdatePayload,
   FORMATS_DOCUMENT,
@@ -37,8 +40,10 @@ import {
   type ReportSearchParams,
   ROLES,
   type Role,
+  STATUTS_DEMANDE_RETRAIT,
   STATUTS_SIGNALEMENT,
   STATUTS_UTILISATEUR,
+  type StatutDemandeRetrait,
   type StatutSignalement,
   type StatutUtilisateur,
   TRIS_DOCUMENTS,
@@ -80,6 +85,11 @@ import {
   updateMockAdminSemestre,
   updateMockAdminUe,
 } from "./admin-academic";
+import {
+  decideMockCopyrightReport,
+  getMockCopyrightReport,
+  listMockCopyrightReports,
+} from "./copyright";
 import {
   createMockDocument,
   deleteMockDocument,
@@ -300,6 +310,28 @@ function parseReportSearchParams(
   return params;
 }
 
+function parseCopyrightReportSearchParams(
+  searchParams: URLSearchParams,
+): CopyrightReportSearchParams {
+  const params: CopyrightReportSearchParams = {};
+  const statut = searchParams.get("statut");
+
+  if (
+    statut &&
+    STATUTS_DEMANDE_RETRAIT.includes(statut as StatutDemandeRetrait)
+  ) {
+    params.statut = statut as StatutDemandeRetrait;
+  }
+
+  const page = readNumber(searchParams.get("page"));
+  if (page !== undefined) params.page = page;
+
+  const pageSize = readNumber(searchParams.get("pageSize"));
+  if (pageSize !== undefined) params.pageSize = pageSize;
+
+  return params;
+}
+
 function parseAdminStatsPeriod(value: string | null): AdminStatsPeriod {
   if (value === "7d" || value === "12m") {
     return value;
@@ -400,6 +432,52 @@ export async function mockRequest(
   if (method === "GET" && pathname === "/settings") {
     const { getMockAdminSettings } = await import("./admin-settings");
     return getMockAdminSettings();
+  }
+
+  if (pathname === "/admin/copyright-reports" && method === "GET") {
+    requireMockAdmin();
+    return listMockCopyrightReports(
+      parseCopyrightReportSearchParams(searchParams),
+    );
+  }
+
+  const copyrightReportMatch = /^\/admin\/copyright-reports\/(\d+)$/.exec(
+    pathname,
+  );
+
+  if (copyrightReportMatch && method === "GET") {
+    requireMockAdmin();
+    return getMockCopyrightReport(Number(copyrightReportMatch[1]));
+  }
+
+  if (copyrightReportMatch && method === "PATCH") {
+    const admin = requireMockAdmin();
+    const body = readJsonBody<{
+      decision?: unknown;
+      raison?: unknown;
+    }>(init);
+
+    const decision = ACTIONS_DEMANDE_RETRAIT.find(
+      (action) => action === body.decision,
+    );
+
+    if (!decision) {
+      throw new ApiError("Décision invalide", 400, "VALIDATION_ERROR");
+    }
+
+    if (typeof body.raison !== "string") {
+      throw new ApiError("Raison invalide", 400, "VALIDATION_ERROR");
+    }
+
+    return decideMockCopyrightReport({
+      reportId: Number(copyrightReportMatch[1]),
+      adminId: admin.id,
+      decision,
+      raison: body.raison,
+    } satisfies DecideCopyrightReportPayload & {
+      reportId: number;
+      adminId: number;
+    });
   }
 
   if (method === "POST" && pathname === "/support/problem-reports") {

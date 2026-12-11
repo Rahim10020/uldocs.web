@@ -3,6 +3,7 @@ import type {
   AdminStatsPeriod,
   AdminUserSearchParams,
   AuditSearchParams,
+  CopyrightReportSearchParams,
   DocumentSearchParams,
   ReportSearchParams,
 } from "shared";
@@ -54,6 +55,11 @@ export const queryKeys = {
     documentsRoot: ["admin", "documents"] as const,
     documents: (params: AdminSearchParams) =>
       ["admin", "documents", params] as const,
+    copyrightReportsRoot: ["admin", "copyright-reports"] as const,
+    copyrightReports: (params: CopyrightReportSearchParams) =>
+      ["admin", "copyright-reports", "list", params] as const,
+    copyrightReport: (id: number) =>
+      ["admin", "copyright-reports", "detail", id] as const,
     academicTree: ["admin", "academic", "tree"] as const,
   },
 };

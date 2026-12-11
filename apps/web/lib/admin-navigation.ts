@@ -3,6 +3,7 @@ import {
   FileText,
   FolderTree,
   LayoutDashboard,
+  Scale,
   ScrollText,
   ShieldCheck,
   Users,
@@ -30,6 +31,11 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     href: routes.adminModeration,
     label: "Modération",
     icon: ShieldCheck,
+  },
+  {
+    href: routes.adminCopyrightReports,
+    label: "Retraits auteur",
+    icon: Scale,
   },
   {
     href: routes.adminUsers,
