@@ -66,6 +66,8 @@ function ProfileDetails({
   editable: boolean;
 }) {
   const summary = useProfileSummary(user);
+  const activeTab =
+    !editable && initialTab === "parametres" ? "documents" : initialTab;
 
   return (
     <Container className="py-6 sm:py-10">
@@ -88,9 +90,10 @@ function ProfileDetails({
       </div>
 
       <ProfileTabs
-        activeTab={initialTab}
+        activeTab={activeTab}
         showMobileOverview={showMobileOverview}
         basePath={basePath}
+        showSettings={editable}
       />
       {showMobileOverview ? null : (
         <MobileBackButton

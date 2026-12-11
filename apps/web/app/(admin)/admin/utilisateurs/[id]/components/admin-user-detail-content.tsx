@@ -10,6 +10,7 @@ import { useSession } from "@/hooks/use-session";
 import {
   type AdminUserActionKind,
   getAdminUserActions,
+  getAdminUserUpdatePayload,
 } from "@/lib/admin-users";
 import { ApiError } from "@/lib/api/errors";
 import { AdminUserDesktopActionBar } from "./admin-user-desktop-action-bar";
@@ -69,20 +70,10 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
   async function confirmAction(raison: string) {
     if (!pendingAction) return;
 
-    const payload =
-      pendingAction === "promote"
-        ? ({ role: "moderateur", raison } as const)
-        : ({
-            statut:
-              pendingAction === "suspend"
-                ? "suspendu"
-                : pendingAction === "reactivate"
-                  ? "actif"
-                  : "supprime",
-            raison,
-          } as const);
-
-    await updateMutation.mutateAsync({ id: user.id, payload });
+    await updateMutation.mutateAsync({
+      id: user.id,
+      payload: getAdminUserUpdatePayload(pendingAction, raison),
+    });
   }
 
   return (

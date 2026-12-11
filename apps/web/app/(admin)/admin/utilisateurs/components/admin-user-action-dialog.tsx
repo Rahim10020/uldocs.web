@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 const ACTION_CONFIRM_LABELS: Record<AdminUserActionKind, string> = {
   promote: "Promouvoir",
+  demote: "Rétrograder",
   suspend: "Suspendre le compte",
   reactivate: "Réactiver le compte",
   ban: "Bannir définitivement",

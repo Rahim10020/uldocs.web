@@ -609,8 +609,6 @@ export type AdminUeUpdatePayload = {
 | `POST`   | `/auth/register`        | `RegisterPayload`             | `Utilisateur`                  |
 | `POST`   | `/auth/login`           | `LoginPayload`                | `Utilisateur`                  |
 | `POST`   | `/auth/logout`          | —                             | `204`                          |
-| `GET`    | `/auth/me`              | —                             | `Utilisateur`                  |
-| `PATCH`  | `/auth/me`              | `UpdateProfilePayload`        | `Utilisateur`                  |
 | `POST`   | `/auth/forgot-password` | `{ email }`                   | `204`                          |
 | `POST`   | `/auth/reset-password`  | `{ token, motDePasse }`       | `204`                          |
 | `POST`   | `/auth/change-password` | `ChangePasswordPayload`       | `204`                          |
@@ -619,7 +617,8 @@ export type AdminUeUpdatePayload = {
 | `POST`   | `/auth/2fa/verify`      | `AdminTwoFactorVerifyPayload` | `AdminTwoFactorVerifyResponse` |
 | `DELETE` | `/auth/2fa/setup`       | —                             | `204`                          |
 
-`UpdateProfilePayload` permet de compléter ou de modifier le profil :
+`UpdateProfilePayload` permet de compléter ou de modifier le profil via
+`PATCH /users/me` :
 
 ```ts
 export type UpdateProfilePayload = {
@@ -627,6 +626,7 @@ export type UpdateProfilePayload = {
   faculteId?: number | null;
   filiereId?: number | null;
   niveauId?: number | null;
+  avatarUrl?: string | null;
 };
 
 export type ChangePasswordPayload = {
@@ -741,14 +741,14 @@ export type DocumentUpdatePayload = {
 
 ### Profil
 
-| Méthode  | Chemin                 | Entrée                                                    | Sortie                        |
-| -------- | ---------------------- | --------------------------------------------------------- | ----------------------------- |
-| `GET`    | `/users/me`            | —                                                         | `Utilisateur`                 |
-| `DELETE` | `/users/me`            | —                                                         | `204`                         |
-| `PATCH`  | `/users/me`            | `{ nom?, faculteId?, filiereId?, niveauId?, avatarUrl? }` | `Utilisateur`                 |
-| `GET`    | `/users/me/documents`  | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
-| `GET`    | `/users/:id`           | —                                                         | `PublicUserProfile`           |
-| `GET`    | `/users/:id/documents` | `page`, `pageSize`                                        | `Paginated<DocumentListItem>` |
+| Méthode  | Chemin                 | Entrée                 | Sortie                        |
+| -------- | ---------------------- | ---------------------- | ----------------------------- |
+| `GET`    | `/users/me`            | —                      | `Utilisateur`                 |
+| `DELETE` | `/users/me`            | —                      | `204`                         |
+| `PATCH`  | `/users/me`            | `UpdateProfilePayload` | `Utilisateur`                 |
+| `GET`    | `/users/me/documents`  | `page`, `pageSize`     | `Paginated<DocumentListItem>` |
+| `GET`    | `/users/:id`           | —                      | `PublicUserProfile`           |
+| `GET`    | `/users/:id/documents` | `page`, `pageSize`     | `Paginated<DocumentListItem>` |
 
 - `GET /users/:id` et `GET /users/:id/documents` sont publics : aucune session
   n'est requise.
@@ -830,7 +830,8 @@ export type DocumentUpdatePayload = {
   `recent`, `populaire` et `mieux_note`. Contrairement aux listes publiques,
   `/admin/documents` renvoie **tous** les statuts.
 - `PATCH /admin/users/:id` accepte exactement une opération : promouvoir un
-  compte étudiant actif au rôle `moderateur`, ou modifier son `statut`.
+  compte étudiant actif au rôle `moderateur`, rétrograder un modérateur actif au
+  rôle `etudiant`, ou modifier son `statut`.
   `raison` est obligatoire (10 à 1000 caractères) et l'action est inscrite au
   journal d'audit. `statut=supprime` correspond à un bannissement dans
   l'interface admin; seul un compte `suspendu` peut être réactivé (`actif`).

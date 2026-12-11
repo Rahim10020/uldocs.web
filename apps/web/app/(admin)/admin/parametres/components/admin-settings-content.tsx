@@ -12,6 +12,7 @@ import { AdminPageGuard } from "@/app/(admin)/components/admin-page-guard";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { MobileBackButton } from "@/components/shared/mobile-back-button";
 import { Button } from "@/components/ui/button";
+import { FloatingInput } from "@/components/ui/floating-input";
 import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Toggle } from "@/components/ui/toggle";
@@ -19,6 +20,7 @@ import {
   useAdminSettings,
   useUpdateAdminSettings,
 } from "@/hooks/use-admin-settings";
+import { useSession } from "@/hooks/use-session";
 import { changePassword } from "@/lib/api/auth";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -155,6 +157,7 @@ export function AdminSettingsContent() {
 }
 
 function SecuritySection() {
+  const { user } = useSession();
   const passwordMutation = useMutation({ mutationFn: changePassword });
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
 
@@ -195,6 +198,18 @@ function SecuritySection() {
       <p className="mt-1 text-sm text-black-60">
         Protège l&apos;accès à ton compte administrateur.
       </p>
+      <div className="mt-6 max-w-md">
+        <FloatingInput
+          label="Adresse email"
+          type="email"
+          value={user?.email ?? ""}
+          readOnly
+        />
+        <p className="mt-2 text-sm text-black-60">
+          L&apos;adresse email sert à la connexion et ne peut pas être modifiée
+          ici.
+        </p>
+      </div>
       <div className="mt-6">
         <h3 className="font-semibold text-black">
           Authentification à deux facteurs

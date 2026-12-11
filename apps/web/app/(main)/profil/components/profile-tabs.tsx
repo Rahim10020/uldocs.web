@@ -16,10 +16,12 @@ export function ProfileTabs({
   activeTab,
   showMobileOverview,
   basePath = routes.profile,
+  showSettings = true,
 }: {
   activeTab: ProfileTab;
   showMobileOverview: boolean;
   basePath?: Route;
+  showSettings?: boolean;
 }) {
   const {
     documents,
@@ -86,11 +88,13 @@ export function ProfileTabs({
           label="Enregistrés"
           count={favoritesCount}
         />
-        <TabLink
-          active={activeTab === "parametres"}
-          href={profileTabHref("parametres", basePath)}
-          label="Paramètres"
-        />
+        {showSettings ? (
+          <TabLink
+            active={activeTab === "parametres"}
+            href={profileTabHref("parametres", basePath)}
+            label="Paramètres"
+          />
+        ) : null}
       </nav>
 
       {showMobileOverview ? (
@@ -108,10 +112,12 @@ export function ProfileTabs({
             label="Enregistrés"
             count={favoritesCount}
           />
-          <MobileTabLink
-            href={profileTabHref("parametres", basePath)}
-            label="Paramètres"
-          />
+          {showSettings ? (
+            <MobileTabLink
+              href={profileTabHref("parametres", basePath)}
+              label="Paramètres"
+            />
+          ) : null}
         </nav>
       ) : (
         <div className="sm:hidden">
@@ -127,7 +133,7 @@ export function ProfileTabs({
         </div>
       )}
 
-      {activeTab === "parametres" ? (
+      {showSettings && activeTab === "parametres" ? (
         <div className="mt-6">
           <ProfileSettings />
         </div>

@@ -4,7 +4,6 @@ export const endpoints = {
     login: "/auth/login",
     register: "/auth/register",
     logout: "/auth/logout",
-    me: "/auth/me",
     forgotPassword: "/auth/forgot-password",
     changePassword: "/auth/change-password",
     twoFactorStatus: "/auth/2fa/status",

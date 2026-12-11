@@ -40,12 +40,12 @@ export function deleteMyAccount(): Promise<void> {
   return apiFetch<void>(endpoints.users.me, { method: "DELETE" });
 }
 
-/** GET /auth/me */
+/** GET /users/me */
 export function getMe(): Promise<Utilisateur> {
-  return apiFetch<Utilisateur>(endpoints.auth.me);
+  return apiFetch<Utilisateur>(endpoints.users.me);
 }
 
-/** GET /auth/me, avec `null` quand la session est absente. */
+/** GET /users/me, avec `null` quand la session est absente. */
 export async function getSession(): Promise<Utilisateur | null> {
   try {
     return await getMe();
@@ -58,11 +58,11 @@ export async function getSession(): Promise<Utilisateur | null> {
   }
 }
 
-/** PATCH /auth/me */
+/** PATCH /users/me */
 export function updateProfile(
   payload: UpdateProfilePayload,
 ): Promise<Utilisateur> {
-  return apiFetch<Utilisateur>(endpoints.auth.me, {
+  return apiFetch<Utilisateur>(endpoints.users.me, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });

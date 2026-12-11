@@ -421,7 +421,7 @@ export async function mockRequest(
     return mockAcademic.facultes;
   }
 
-  if (method === "GET" && pathname === "/auth/me") {
+  if (method === "GET" && pathname === "/users/me") {
     return requireMockSession();
   }
 
@@ -468,7 +468,7 @@ export async function mockRequest(
     return registerMock(readJsonBody<RegisterPayload>(init));
   }
 
-  if (method === "PATCH" && pathname === "/auth/me") {
+  if (method === "PATCH" && pathname === "/users/me") {
     return updateMockProfile(readJsonBody<UpdateProfilePayload>(init));
   }
 

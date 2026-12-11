@@ -1,4 +1,10 @@
-import { ArrowDownLeft, ArrowUp, ExternalLink, Power } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowDownLeft,
+  ArrowUp,
+  ExternalLink,
+  Power,
+} from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import type { AdminUserActionKind } from "@/lib/admin-users";
 import { ADMIN_USER_ACTION_LABELS } from "@/lib/admin-users";
@@ -80,6 +86,8 @@ function AdminUserActionIcon({ action }: { action: AdminUserActionKind }) {
     case "promote":
     case "reactivate":
       return <ArrowUp aria-hidden className="size-5" />;
+    case "demote":
+      return <ArrowDown aria-hidden className="size-5" />;
     case "suspend":
       return <ArrowDownLeft aria-hidden className="size-5" />;
     case "ban":
@@ -92,6 +100,8 @@ function actionColor(action: AdminUserActionKind): string {
     case "promote":
     case "reactivate":
       return "bg-success text-white hover:opacity-90";
+    case "demote":
+      return "bg-black text-white hover:opacity-90";
     case "suspend":
       return "bg-warning text-white hover:opacity-90";
     case "ban":

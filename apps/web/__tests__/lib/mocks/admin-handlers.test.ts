@@ -115,6 +115,32 @@ describe("endpoints admin", () => {
     ).toBe(true);
   });
 
+  it("rétrograde un modérateur et inscrit l'action au journal d'audit", async () => {
+    const updated = (await mockRequest("/admin/users/7", {
+      method: "PATCH",
+      body: JSON.stringify({
+        role: "etudiant",
+        raison: "Retour au rôle étudiant après réorganisation.",
+      }),
+    })) as { id: number; role: string };
+    const audit = (await mockRequest(
+      "/admin/audit?action=role_modifie&pageSize=50",
+    )) as Paginated<AuditEntry>;
+
+    expect(updated).toMatchObject({ id: 7, role: "etudiant" });
+    expect(
+      audit.data.some(
+        (entry) => entry.action === "role_modifie" && entry.cible.id === 7,
+      ),
+    ).toBe(true);
+
+    const target = MOCK_USERS.find((user) => user.id === 7);
+
+    if (target) {
+      target.role = "moderateur";
+    }
+  });
+
   it("suspend, réactive et bannit un compte en auditant les transitions", async () => {
     const suspended = (await mockRequest("/admin/users/6", {
       method: "PATCH",

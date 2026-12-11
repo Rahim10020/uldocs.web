@@ -525,7 +525,7 @@ export function updateMockAdminUser(
     typeof payload.raison !== "string" ||
     hasRole === hasStatus ||
     hasUnknownKey ||
-    (hasRole && payload.role !== "moderateur") ||
+    (hasRole && payload.role !== "moderateur" && payload.role !== "etudiant") ||
     (hasStatus && !STATUTS_UTILISATEUR.includes(payload.statut))
   ) {
     throw new ApiError(
@@ -548,18 +548,32 @@ export function updateMockAdminUser(
   let action: AuditAction;
   let details: string;
 
-  if (hasRole && payload.role === "moderateur") {
-    if (target.role !== "etudiant" || target.statut !== "actif") {
-      throw new ApiError(
-        "Seul un étudiant actif peut devenir modérateur",
-        409,
-        "CONFLICT",
-      );
+  if (hasRole && "role" in payload) {
+    if (payload.role === "moderateur") {
+      if (target.role !== "etudiant" || target.statut !== "actif") {
+        throw new ApiError(
+          "Seul un étudiant actif peut devenir modérateur",
+          409,
+          "CONFLICT",
+        );
+      }
+
+      target.role = "moderateur";
+      details = `Passage du rôle « étudiant » à « modérateur ». Motif : ${reason}`;
+    } else {
+      if (target.role !== "moderateur" || target.statut !== "actif") {
+        throw new ApiError(
+          "Seul un modérateur actif peut être rétrogradé",
+          409,
+          "CONFLICT",
+        );
+      }
+
+      target.role = "etudiant";
+      details = `Passage du rôle « modérateur » à « étudiant ». Motif : ${reason}`;
     }
 
-    target.role = "moderateur";
     action = "role_modifie";
-    details = `Passage du rôle « étudiant » à « modérateur ». Motif : ${reason}`;
   } else if (hasStatus && "statut" in payload) {
     const nextStatus = payload.statut;
     const canReactivate =

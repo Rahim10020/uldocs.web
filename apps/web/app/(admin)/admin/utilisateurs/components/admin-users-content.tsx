@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type {
-  AdminUserListItem,
-  AdminUserUpdatePayload,
-  StatutUtilisateur,
-} from "shared";
+import type { AdminUserListItem, StatutUtilisateur } from "shared";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { SearchPagination } from "@/components/shared/search-pagination";
 import { Button } from "@/components/ui/button";
@@ -19,6 +15,7 @@ import { useSession } from "@/hooks/use-session";
 import {
   ADMIN_USERS_PAGE_SIZE,
   type AdminUserActionKind,
+  getAdminUserUpdatePayload,
   getContributionCategory,
 } from "@/lib/admin-users";
 import { ApiError } from "@/lib/api/errors";
@@ -39,22 +36,6 @@ type PendingAction = {
   user: AdminUserListItem;
   action: AdminUserActionKind;
 };
-
-function getUpdatePayload(
-  action: AdminUserActionKind,
-  raison: string,
-): AdminUserUpdatePayload {
-  switch (action) {
-    case "promote":
-      return { role: "moderateur", raison };
-    case "suspend":
-      return { statut: "suspendu", raison };
-    case "reactivate":
-      return { statut: "actif", raison };
-    case "ban":
-      return { statut: "supprime", raison };
-  }
-}
 
 export function AdminUsersContent() {
   const search = useAdminUsersSearch();
@@ -99,7 +80,7 @@ export function AdminUsersContent() {
 
     await updateMutation.mutateAsync({
       id: pendingAction.user.id,
-      payload: getUpdatePayload(pendingAction.action, raison),
+      payload: getAdminUserUpdatePayload(pendingAction.action, raison),
     });
     setPage(1);
   };

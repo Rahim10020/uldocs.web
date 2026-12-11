@@ -5,8 +5,10 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { FloatingInput } from "@/components/ui/floating-input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Toggle } from "@/components/ui/toggle";
+import { useSession } from "@/hooks/use-session";
 import { changePassword, deleteMyAccount } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/query-keys";
@@ -19,6 +21,7 @@ const INITIAL_NOTIFICATIONS = {
 
 /** Préférences et sécurité du compte personnel. */
 export function ProfileSettings() {
+  const { user } = useSession();
   const queryClient = useQueryClient();
   const router = useRouter();
   const passwordMutation = useMutation({ mutationFn: changePassword });
@@ -113,6 +116,18 @@ export function ProfileSettings() {
         >
           Sécurité
         </h2>
+        <div className="mt-4 max-w-md">
+          <FloatingInput
+            label="Adresse email"
+            type="email"
+            value={user?.email ?? ""}
+            readOnly
+          />
+          <p className="mt-2 text-sm text-black-60">
+            L’adresse email sert à la connexion et ne peut pas être modifiée
+            ici.
+          </p>
+        </div>
         <form
           className="mt-4 max-w-md space-y-4"
           onSubmit={handlePasswordSubmit}

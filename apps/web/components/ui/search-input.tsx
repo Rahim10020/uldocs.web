@@ -1,7 +1,12 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useRef } from "react";
+import {
+  type FocusEventHandler,
+  type KeyboardEventHandler,
+  useId,
+  useRef,
+} from "react";
 import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +26,9 @@ type SearchInputProps = {
   /** Affiche une icône de recherche à gauche du champ. */
   withLeadingIcon?: boolean;
   className?: string;
+  id?: string;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 };
 
 /**
@@ -38,7 +46,12 @@ export function SearchInput({
   withTrailingAction = false,
   withLeadingIcon = false,
   className,
+  id,
+  onFocus,
+  onKeyDown,
 }: SearchInputProps) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
   const inputRef = useRef<HTMLInputElement>(null);
   const isHero = variant === "hero";
   const isLarge = !isHero && size === "lg";
@@ -64,6 +77,7 @@ export function SearchInput({
 
       <input
         ref={inputRef}
+        id={inputId}
         type="search"
         name="q"
         aria-label={ariaLabel}
@@ -71,6 +85,8 @@ export function SearchInput({
         autoComplete="off"
         enterKeyHint="search"
         value={value}
+        onFocus={onFocus}
+        onKeyDown={onKeyDown}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
           "w-full rounded-md bg-white text-left text-black placeholder:text-black-50 [&::-webkit-search-cancel-button]:appearance-none",

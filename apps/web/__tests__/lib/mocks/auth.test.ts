@@ -10,7 +10,7 @@ describe("mocks d’authentification", () => {
   });
 
   it("expose Akouvi comme session par défaut", async () => {
-    const user = (await mockRequest("/auth/me")) as Utilisateur;
+    const user = (await mockRequest("/users/me")) as Utilisateur;
 
     expect(user.nom).toBe("Akouvi Mensah");
     expect(user.role).toBe("etudiant");
@@ -19,7 +19,7 @@ describe("mocks d’authentification", () => {
   it("refuse la session après déconnexion", async () => {
     await mockRequest("/auth/logout", { method: "POST" });
 
-    await expect(mockRequest("/auth/me")).rejects.toMatchObject({
+    await expect(mockRequest("/users/me")).rejects.toMatchObject({
       status: 401,
       code: "UNAUTHORIZED",
     });
@@ -47,7 +47,7 @@ describe("mocks d’authentification", () => {
     })) as Utilisateur;
 
     expect(user.id).toBe(1);
-    expect((await mockRequest("/auth/me")) as Utilisateur).toMatchObject({
+    expect((await mockRequest("/users/me")) as Utilisateur).toMatchObject({
       id: 1,
       nom: "Akouvi Mensah",
     });
@@ -81,7 +81,7 @@ describe("mocks d’authentification", () => {
     expect(registered.role).toBe("etudiant");
     expect(registered.faculteId).toBeNull();
 
-    const updated = (await mockRequest("/auth/me", {
+    const updated = (await mockRequest("/users/me", {
       method: "PATCH",
       body: JSON.stringify({
         faculteId: 1,
@@ -108,27 +108,35 @@ describe("mocks d’authentification", () => {
   });
 
   it("met à jour le nom du profil", async () => {
-    const original = (await mockRequest("/auth/me")) as Utilisateur;
+    const original = (await mockRequest("/users/me")) as Utilisateur;
 
-    const updated = (await mockRequest("/auth/me", {
+    const updated = (await mockRequest("/users/me", {
       method: "PATCH",
-      body: JSON.stringify({ nom: "  Akouvi D. Mensah  " }),
+      body: JSON.stringify({
+        nom: "  Akouvi D. Mensah  ",
+        avatarUrl: "/images/avatars/akouvi.png",
+      }),
     })) as Utilisateur;
 
     expect(updated.nom).toBe("Akouvi D. Mensah");
-    expect((await mockRequest("/auth/me")) as Utilisateur).toMatchObject({
+    expect(updated.avatarUrl).toBe("/images/avatars/akouvi.png");
+    expect((await mockRequest("/users/me")) as Utilisateur).toMatchObject({
       nom: "Akouvi D. Mensah",
+      avatarUrl: "/images/avatars/akouvi.png",
     });
 
-    await mockRequest("/auth/me", {
+    await mockRequest("/users/me", {
       method: "PATCH",
-      body: JSON.stringify({ nom: original.nom }),
+      body: JSON.stringify({
+        nom: original.nom,
+        avatarUrl: original.avatarUrl,
+      }),
     });
   });
 
   it("refuse un nom de profil trop court", async () => {
     await expect(
-      mockRequest("/auth/me", {
+      mockRequest("/users/me", {
         method: "PATCH",
         body: JSON.stringify({ nom: " A " }),
       }),
@@ -139,7 +147,7 @@ describe("mocks d’authentification", () => {
     resetMockAuth(null);
 
     await expect(
-      mockRequest("/auth/me", {
+      mockRequest("/users/me", {
         method: "PATCH",
         body: JSON.stringify({ faculteId: 1 }),
       }),

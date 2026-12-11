@@ -1,14 +1,21 @@
-import type { CategorieContribution, Role, StatutUtilisateur } from "shared";
+import type {
+  AdminUserUpdatePayload,
+  CategorieContribution,
+  Role,
+  StatutUtilisateur,
+} from "shared";
 import { z } from "zod";
 
 export const ADMIN_USERS_PAGE_SIZE = 8;
 export const ADMIN_USER_REASON_MIN_LENGTH = 10;
 export const ADMIN_USER_REASON_MAX_LENGTH = 1000;
 
-export type AdminUserActionKind = "promote" | "suspend" | "reactivate" | "ban";
+export type AdminUserActionKind =
+  "promote" | "demote" | "suspend" | "reactivate" | "ban";
 
 export const ADMIN_USER_ACTION_LABELS: Record<AdminUserActionKind, string> = {
   promote: "Promouvoir modérateur",
+  demote: "Rétrograder en étudiant",
   suspend: "Suspendre",
   reactivate: "Réactiver",
   ban: "Bannir",
@@ -22,6 +29,7 @@ export function getAdminUserActions(
   if (statut === "actif") {
     return [
       ...(role === "etudiant" ? (["promote"] as const) : []),
+      ...(role === "moderateur" ? (["demote"] as const) : []),
       "suspend",
       "ban",
     ];
@@ -32,6 +40,25 @@ export function getAdminUserActions(
   }
 
   return [];
+}
+
+/** Traduit une action admin en payload d'API. */
+export function getAdminUserUpdatePayload(
+  action: AdminUserActionKind,
+  raison: string,
+): AdminUserUpdatePayload {
+  switch (action) {
+    case "promote":
+      return { role: "moderateur", raison };
+    case "demote":
+      return { role: "etudiant", raison };
+    case "suspend":
+      return { statut: "suspendu", raison };
+    case "reactivate":
+      return { statut: "actif", raison };
+    case "ban":
+      return { statut: "supprime", raison };
+  }
 }
 
 export function getContributionCategory(

@@ -1,10 +1,13 @@
 # Backlog MVP — ce qu'il reste à faire
 
-> Dernière mise à jour : 6 novembre 2026
+> Dernière mise à jour : 11 décembre 2026
 >
 > Périmètre de référence : `docs/mvp-scope.md`
 > Contrat d'API : `docs/api-contract.md`
 > Périmètre de code : frontend `apps/web` uniquement. Les tâches backend/infra sont signalées.
+>
+> Ce backlog a été vérifié contre le code : plusieurs chantiers annoncés « absents »
+> dans la version du 6 novembre sont terminés côté frontend.
 
 ## Légende
 
@@ -19,19 +22,21 @@
 
 ## Résumé
 
-Le socle étudiant / modérateur est déjà codé côté frontend et branché sur les mocks. Il reste plusieurs chantiers **Must** avant de pouvoir considérer le MVP comme terminé.
+Le socle étudiant, modérateur et administrateur est codé côté frontend et branché
+sur les mocks. Il reste peu de fonctionnalités **Must** à livrer côté frontend,
+mais le backend et les tests d'interface restent des chantiers importants.
 
-| Chantier                                                   | Priorité | Périmètre            | État                            |
-| ---------------------------------------------------------- | -------- | -------------------- | ------------------------------- |
-| Administration (dashboard, users, documents, arborescence) | P0       | Front + API + Shared | Absent                          |
-| Édition de document                                        | P0       | Front + API + Shared | Absent                          |
-| Suppression de document                                    | P0       | Front + API          | API client présente, UI absente |
-| Aperçu multi-format                                        | P0       | Front + API          | PDF uniquement                  |
-| Paramètres de compte                                       | P0       | Front + API + Shared | Absent                          |
-| Journal d'audit                                            | P0       | Front + API + Shared | Dernière décision seulement     |
-| Retrait sur demande d'auteur                               | P0       | Front + API          | Absent / page stub              |
-| Action « demander précision »                              | P0       | Front + API + Shared | Absente                         |
-| Analytics / monitoring / sauvegardes                       | P0       | Infra + Front        | Absent                          |
+| Chantier                                        | Priorité | Périmètre     | État                                    |
+| ----------------------------------------------- | -------- | ------------- | --------------------------------------- |
+| Administration (dashboard, users, documents…)   | P0       | Front         | Fait (mocks), endpoints serveur à faire |
+| Édition / suppression de document               | P0       | Front         | Fait (mocks), endpoints serveur à faire |
+| Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire  |
+| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Onglet fait, persistance à faire        |
+| Retrait sur demande d'auteur                    | P0       | Front + API   | Formulaire fait, file admin à faire     |
+| Aperçu multi-format                             | P0       | Front + API   | PDF uniquement                          |
+| Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Absent                                  |
+| Tests d'écrans et de hooks                      | P0       | Front         | Absents                                 |
+| Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement          |
 
 ---
 
@@ -41,54 +46,47 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 **Objectif** : disposer d'un espace admin complet, protégé par le rôle `admin`.
 
-- [~] Définir / compléter le contrat d'API admin : stats, utilisateurs, documents, arborescence académique, permissions. `[API]`
-- [x] Ajouter les types `AdminStats` et les payloads admin dans `packages/shared`. `[Shared]`
-- [~] Ajouter les endpoints client et les mocks : `/admin/stats`, `/admin/users`, `/admin/documents` et `/admin/academic/*`. `[Front]`
-- [ ] Créer la route `/admin` et son layout, avec garde de rôle côté client et message d'accès refusé. `[Front]`
-- [ ] Dashboard admin : compteurs globaux (utilisateurs, documents, signalements, téléchargements). `[Front]`
-- [ ] Gestion utilisateurs : liste, recherche, promotion / rétrogradation, suspension, bannissement. `[Front]`
-- [ ] Gestion documents : liste, filtres, édition, retrait. `[Front]`
-- [~] Gestion facultés / écoles / instituts / filières / niveaux / semestres / UE : ajout, modification, suppression et recherche globale. `[Front]`
-- [ ] Ajouter l'entrée « Administration » dans le menu de compte pour les admins. `[Front]`
-- [~] Ajouter les tests des hooks, des mocks et des écrans admin. `[Front]`
-
-**Notes** :
-
-- Le contrat prévoit déjà `GET /admin/stats`, `GET /admin/users`, `PATCH /admin/users/:id` et `GET /admin/documents`.
-- Le contrat et les clients frontend des endpoints `/admin/academic/*` sont définis ; l'implémentation serveur reste à faire dans `apps/api`, notamment la suppression groupée atomique de structures.
-- L'écran d'arborescence et les mocks couvrent les cinq niveaux avec création, édition, suppression bloquée si des références subsistent, compteurs, recherche globale et filtre par catégorie.
-- Restent à valider/compléter sur cet écran : validation navigateur et tests d'interaction. Les contrôles d'expansion desktop et le drill-down mobile sont implémentés.
-- Le payload de `PATCH /admin/users/:id` n'est pas défini.
-- La gestion des signalements est déjà couverte par la file de modération ; l'admin y a accès.
+- [x] Définir le contrat d'API admin : stats, utilisateurs, documents, arborescence,
+      permissions. `[API]`
+- [x] Ajouter les types `AdminStats`, `AdminUserUpdatePayload` et les payloads admin
+      dans `packages/shared`. `[Shared]`
+- [x] Ajouter les endpoints client et les mocks : `/admin/stats`, `/admin/users`,
+      `/admin/documents` et `/admin/academic/*`. `[Front]`
+- [x] Créer la route `/admin` et son layout, avec garde de rôle côté client. `[Front]`
+- [x] Dashboard admin : compteurs globaux et graphique d'évolution. `[Front]`
+- [x] Gestion utilisateurs : liste, recherche, promotion, rétrogradation, suspension,
+      bannissement. `[Front]`
+- [x] Gestion documents : liste, filtres, édition, suppression, sélection groupée. `[Front]`
+- [x] Gestion facultés / écoles / instituts / filières / niveaux / semestres / UE. `[Front]`
+- [x] Ajouter l'entrée « Administration » dans le menu de compte pour les admins. `[Front]`
+- [x] Espace paramètres admin : sécurité, 2FA, notifications, configuration. `[Front]`
+- [ ] Implémenter les endpoints serveur admin, audit et arborescence. `[API]`
+- [ ] Ajouter les tests d'écrans et de hooks admin. `[Front]`
 
 ### P0.2 — Cycle de vie du document
 
 **Objectif** : permettre à l'auteur ou à un admin de modifier et supprimer un document.
 
-- [ ] Ajouter `DocumentUpdatePayload` dans `packages/shared`. `[Shared]`
-- [ ] Ajouter `updateDocument(id, payload)` dans `lib/api/documents.ts`. `[Front]`
-- [ ] Ajouter le mock `PATCH /documents/:id`. `[Front]`
-- [ ] Créer l'écran ou la modale d'édition : titre, description, type, UE, année, langue, pages. `[Front]`
-- [ ] Préremplir le formulaire avec les données du document et gérer les erreurs de validation. `[Front]`
-- [ ] Brancher `deleteDocument()` sur une action réelle avec confirmation. `[Front]`
-- [ ] Vérifier les permissions : auteur ou admin uniquement. `[Front][API]`
-- [ ] Invalider les caches TanStack Query après édition / suppression. `[Front]`
-- [ ] Ajouter les tests des hooks et des écrans. `[Front]`
-
-**Notes** :
-
-- `PATCH /documents/:id` est dans le contrat, mais le type partagé et l'appel client n'existent pas.
-- `deleteDocument()` existe déjà dans `lib/api/documents.ts`, mais n'est utilisé nulle part.
-- L'édition doit rester cohérente avec le formulaire d'upload et les valeurs de `packages/shared`.
+- [x] `DocumentUpdatePayload` dans `packages/shared`. `[Shared]`
+- [x] `updateDocument(id, payload)` et `deleteDocument(id)` dans `lib/api/documents.ts`. `[Front]`
+- [x] Mocks `PATCH /documents/:id` et `DELETE /documents/:id`. `[Front]`
+- [x] Écran d'édition : titre, description, type, UE, année, langue, pages. `[Front]`
+- [x] Préremplissage et gestion des erreurs de validation. `[Front]`
+- [x] Suppression branchée avec confirmation (auteur et admin). `[Front]`
+- [x] Invalidation des caches TanStack Query après édition / suppression. `[Front]`
+- [ ] Appliquer les permissions auteur / admin côté serveur. `[API]`
 
 ### P0.3 — Aperçu multi-format
 
 **Objectif** : ne pas afficher un PDF vide pour un DOCX, PPTX ou une image.
 
-- [ ] Décider de la stratégie : URL d'aperçu PDF générée par le backend, viewer par format, ou fallback téléchargement. `[API][Front]`
-- [ ] Ajouter le champ / endpoint nécessaire au contrat si le backend doit générer un aperçu. `[API]`
+- [ ] Décider de la stratégie : URL d'aperçu générée par le backend, viewer par
+      format, ou fallback téléchargement. `[API][Front]`
+- [ ] Ajouter le champ / endpoint nécessaire au contrat si le backend doit générer
+      un aperçu. `[API]`
 - [ ] Afficher un aperçu pour les images. `[Front]`
-- [ ] Afficher un message clair + bouton de téléchargement pour les formats sans aperçu natif. `[Front]`
+- [ ] Afficher un message clair + bouton de téléchargement pour les formats sans
+      aperçu natif. `[Front]`
 - [ ] Adapter `DocumentPreview` pour ne plus monter systématiquement `PdfViewer`. `[Front]`
 - [ ] Tester les cas PDF, image et format non prévisualisable. `[Front]`
 
@@ -98,80 +96,67 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 - L'upload accepte PDF, DOCX, PPTX, JPG et PNG.
 - Ne pas ajouter de dépendance de conversion sans accord explicite.
 
-### P0.4 — Modération : compléter les actions
+### P0.4 — Retrait sur demande d'auteur
 
-**Objectif** : couvrir les actions prévues par le périmètre.
+**Objectif** : traiter une demande de retrait DMCA-like, pas seulement un signalement
+classique.
 
-- [ ] Définir le contrat de « demander précision » : action dédiée ou statut `en_cours` + message. `[API]`
-- [ ] Ajouter la valeur dans `ACTIONS_MODERATION` ou dans les statuts de signalement. `[Shared]`
-- [ ] Ajouter l'option dans le formulaire de décision et les libellés UI. `[Front]`
-- [ ] Mettre à jour le mock et les tests. `[Front]`
-
-**Notes** :
-
-- `ACTIONS_MODERATION` contient `valider`, `retirer`, `avertir`, `suspendre`, `bannir`.
-- L'action « demander précision » n'existe pas aujourd'hui.
-
-### P0.5 — Journal d'audit
-
-**Objectif** : savoir qui a fait quoi et quand, au-delà de la dernière décision d'un signalement.
-
-- [x] Définir le contrat : `GET /admin/audit` réservé aux admins, avec pagination et filtres par action et période (7 ou 30 jours). `[API]`
-- [x] Ajouter / compléter le type `AuditEntry` et les paramètres de recherche dans `packages/shared`. `[Shared]`
-- [x] Ajouter l'endpoint client, le mock et le hook. `[Front]`
-- [x] Créer l'écran responsive de journal : date, acteur, action, cible, détails / raison. `[Front]`
-- [x] Ajouter les filtres par période et type d'action. `[Front]`
-- [x] Ajouter les tests des périodes, des filtres, du mock HTTP et du formatage. `[Front]`
-
-**Notes** :
-
-- Le filtre par acteur n'est pas retenu : le nom de l'acteur est affiché et mène à son profil, mais aucun select contenant potentiellement des centaines de comptes n'est proposé.
-- La période par défaut est `30d`; l'autre choix est `7d`. Les actions disponibles sont dérivées de `ACTIONS_AUDIT`.
-- Le mock frontend prend en charge la période et l'action. L'implémentation serveur de `GET /admin/audit` reste à faire dans `apps/api`, hors périmètre frontend.
-
-### P0.6 — Retrait sur demande d'auteur
-
-**Objectif** : traiter une demande de retrait DMCA-like, pas seulement un signalement classique.
-
-- [ ] Définir le contrat : formulaire public, pièces justificatives, statut de demande, endpoint admin. `[API]`
-- [ ] Créer le formulaire de demande de retrait. `[Front]`
+- [x] Formulaire public de demande de retrait. `[Front]`
+- [x] Mock du formulaire et enregistrement des demandes. `[Front]`
+- [x] Motif `droit_auteur` relié aux signalements classiques. `[Front]`
 - [ ] Ajouter la file de traitement côté admin / modération. `[Front]`
-- [ ] Relier le motif `droit_auteur` existant à ce process. `[Front][API]`
+- [ ] Définir le contrat de traitement (statut de demande, endpoint admin). `[API]`
 - [ ] Ajouter les notifications et les statuts nécessaires. `[Front][API]`
-- [ ] Ajouter les tests. `[Front]`
+- [ ] Ajouter les tests de la file admin. `[Front]`
 
-**Notes** :
-
-- `signaler-un-probleme/page.tsx` est un stub : le formulaire de contact est annoncé « prochainement ».
-- Le motif `droit_auteur` existe déjà dans `MOTIFS_SIGNALEMENT`.
-
-### P0.7 — Paramètres de compte
+### P0.5 — Paramètres de compte
 
 **Objectif** : couvrir les préférences et la langue, prévues en Must.
 
-- [ ] Créer l'onglet Paramètres du profil (`/profil?tab=parametres`). `[Front]`
-- [ ] Ajouter les préférences : langue, notifications, éventuellement affichage. `[Front]`
-- [ ] Définir le contrat et les types partagés. `[API][Shared]`
+- [x] Onglet Paramètres du profil (`/profil?tab=parametres`). `[Front]`
+- [x] Sécurité du compte : mot de passe, suppression de compte, email. `[Front]`
+- [ ] Ajouter la langue et persister les préférences de notifications. `[Front]`
+- [ ] Définir le contrat et les types partagés des préférences. `[API][Shared]`
 - [ ] Ajouter le mock et le hook de mise à jour. `[Front]`
-- [ ] Ajouter le lien dans le menu de compte et le profil. `[Front]`
 - [ ] Ajouter les tests. `[Front]`
 
 **Notes** :
 
-- Aucune page de paramètres n'existe aujourd'hui.
+- Les toggles de notifications sont locaux et annoncent une API indisponible.
 - La langue est actuellement forcée à `"fr"` dans l'upload.
 
-### P0.8 — Technique Must
+### P0.6 — Technique Must
 
-- [ ] Analytics : choisir l'outil, instrumenter les événements clés (inscription, upload, téléchargement, signalement). `[Front][Infra]`
+- [ ] Analytics : choisir l'outil, instrumenter les événements clés (inscription,
+      upload, téléchargement, signalement). `[Front][Infra]`
 - [ ] Monitoring erreurs : brancher un error boundary global et un outil de remontée. `[Front][Infra]`
 - [ ] Sauvegardes : documenter et automatiser les backups de la base et du stockage. `[Infra]`
 
 **Notes** :
 
 - Aucun outil d'analytics ou de monitoring n'est présent.
-- Les sauvegardes ne relèvent pas du frontend.
+- `app/error.tsx` n'est qu'un écran de secours.
 - Toute nouvelle dépendance doit être validée et ajoutée à `docs/dependencies.md`.
+
+### P0.7 — Tests d'écrans et de hooks
+
+- [ ] Installer et valider `@testing-library/react` (dépendance à ajouter à
+      `docs/dependencies.md`). `[Front]`
+- [ ] Tester les hooks de session, de recherche et de mutations. `[Front]`
+- [ ] Tester les écrans critiques : recherche, détail document, upload, profil,
+      modération et admin. `[Front]`
+
+### P0.8 — Backend
+
+`apps/api` ne contient aujourd'hui que `health` et `documents`. Restent à implémenter :
+
+- [ ] Auth : inscription, connexion, session, mot de passe oublié, changement de mot de passe.
+- [ ] Profil : `/users/me`, suppression de compte.
+- [ ] Upload, édition, suppression, favoris, réactions, signalements.
+- [ ] Modération : file, détail, décisions.
+- [ ] Admin : stats, utilisateurs, documents, audit, paramètres, arborescence.
+- [ ] Support : signalements de problème et demandes de retrait.
+- [ ] 2FA.
 
 ---
 
@@ -180,18 +165,13 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 ### Authentification et compte
 
 - [ ] Vérification email. `[API][Front]`
-- [ ] Suppression de compte / droit à l'oubli. `[API][Front]`
 - [ ] Upload d'avatar. `[API][Front]`
 - [ ] Notifications utilisateur (nouveaux documents dans sa filière). `[API][Front]`
 
-**Notes** :
-
-- L'avatar est affiché via des initiales, mais aucun upload n'existe.
-- `UpdateProfilePayload` ne contient pas `avatarUrl`, alors que le contrat mentionne `avatarUrl` dans `PATCH /users/me`.
-
 ### Upload et documents
 
-- [~] Pré-remplissage automatique : le titre depuis le nom de fichier est fait ; compléter les autres métadonnées si pertinent. `[Front]`
+- [~] Pré-remplissage automatique : titre depuis le nom de fichier fait ; compléter
+  les autres métadonnées si pertinent. `[Front]`
 - [ ] Brouillon d'upload. `[Front][API]`
 - [ ] Détection de doublons avant publication. `[Front][API]`
 - [ ] Compression PDF avant stockage. `[API][Infra]`
@@ -200,14 +180,15 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 ### Recherche et navigation
 
-- [ ] Recherche avancée (matière, enseignant, année, etc.). `[Front][API]`
-- [ ] Auto-complétion. `[Front][API]`
+- [x] Auto-complétion / suggestions pendant la frappe. `[Front]`
 - [ ] Tolérance aux fautes. `[API]`
 - [ ] Alias / synonymes. `[API]`
 
 **Notes** :
 
-- La recherche globale, les filtres, le tri, l'arborescence, la page matière et le filtre par année sont déjà codés.
+- La recherche globale, les filtres, le tri, l'arborescence, la page matière et le
+  filtre par année sont déjà codés.
+- La recherche par enseignant est hors périmètre (voir Won't).
 
 ### Communauté
 
@@ -225,14 +206,13 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 ### Profil
 
-- [ ] Statistiques perso complètes : téléchargements et notes, en plus des documents / points / vues. `[Front]`
+- [ ] Statistiques perso complètes : téléchargements et notes, en plus des
+      documents / points / vues. `[Front]`
 - [ ] Badge de contributeur visible sur les documents et les profils publics. `[Front]`
 
 ### Contenu éditorial
 
-- [ ] FAQ. `[Front]`
 - [ ] Guide « Comment scanner ». `[Front]`
-- [ ] Formulaire de contact sur `/signaler-un-probleme`. `[Front][API]`
 
 ### Technique
 
@@ -249,7 +229,7 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 ### Administration
 
 - [ ] Gestion des tags : création, fusion. `[Front][API]`
-- [ ] Statistiques globales détaillées. `[Front][API]`
+- [ ] Statistiques globales détaillées (comparaisons, tendances). `[Front][API]`
 - [ ] Gestion des rôles et permissions fines. `[Front][API]`
 
 ---
@@ -258,22 +238,16 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 ### Authentification
 
-- [ ] Vérification du numéro de carte étudiant UL. `[Front][API]`
 - [ ] Connexion sociale Google / Facebook. `[API][Front]`
-- [ ] Double authentification pour modérateurs et admins. `[API][Front]`
 
 ### Documents
 
 - [ ] Versionnage des documents. `[Front][API]`
 - [ ] OCR / extraction de texte pour la recherche dans le contenu. `[API][Infra]`
-- [ ] Historique des téléchargements. `[Front][API]`
-- [ ] Collections / dossiers personnels. `[Front][API]`
 
 ### Recherche et navigation
 
-- [ ] Page enseignant. `[Front][API]`
 - [ ] Historique de recherche. `[Front][API]`
-- [ ] Recommandations « documents similaires ». `[Déjà codé]`
 
 ### Communauté
 
@@ -285,31 +259,35 @@ Le socle étudiant / modérateur est déjà codé côté frontend et branché su
 
 ### Contenu et UX
 
-- [ ] Blog / actualités. `[Front][API]`
 - [ ] Newsletter. `[Front][API]`
-- [ ] Mode sombre. `[Front]`
-- [ ] Multilingue FR + EN. `[Front][API]`
 - [ ] Mode hors-ligne. `[Front][Infra]`
 
 ### Technique et administration
 
-- [ ] Sitemap. `[Front]`
-- [ ] Export CSV des documents / utilisateurs. `[Front][API]`
 - [ ] Annonces plateforme (bandeau d'info). `[Front][API]`
 
-### Monétisation
+**Déjà faits** :
 
-- [ ] Publicités locales. `[Front]`
-- [ ] Compte premium. `[Front][API]`
-- [ ] Dons. `[Front][API]`
-- [ ] Partenariats écoles / librairies. `[Business]`
+- Double authentification (2FA) pour modérateurs et admins.
+- Recommandations « documents similaires ».
 
 ---
 
 ## Won't — hors périmètre
 
-Ne pas coder pour l'instant :
+Ne pas coder pour l'instant. Décisions du 11 décembre 2026 :
 
+- Action « demander précision » en modération.
+- Recherche par enseignant.
+- Vérification du numéro de carte étudiant UL.
+- Historique des téléchargements.
+- Collections / dossiers personnels.
+- Page enseignant.
+- Mode sombre.
+- Multilingue FR + EN.
+- Export CSV des documents / utilisateurs.
+- Blog / actualités.
+- Monétisation : publicités locales, compte premium, dons, partenariats.
 - Recherche vocale.
 - Messagerie interne.
 - Forum.
@@ -319,32 +297,32 @@ Ne pas coder pour l'instant :
 
 ## Dette technique et incohérences à corriger
 
-- [ ] `DocumentUpdatePayload` est référencé dans le contrat mais absent de `packages/shared`. `[Shared]`
-- [ ] `deleteDocument()` existe mais n'est branché sur aucune UI. `[Front]`
-- [ ] Le contrat mentionne `PATCH /users/me`, alors que le type partagé parle de `PATCH /auth/me`. `[API][Shared]`
-- [ ] `UpdateProfilePayload` ne contient pas `avatarUrl`, alors que le contrat l'inclut. `[API][Shared]`
-- [ ] `AdminStats` n'existe pas dans `packages/shared`. `[Shared]`
-- [ ] Le payload de `PATCH /admin/users/:id` n'est pas défini. `[API]`
-- [ ] Aucun endpoint d'écriture pour l'arborescence académique. `[API]`
-- [ ] Aucun endpoint pour le journal d'audit. `[API]`
-- [ ] Aucun endpoint pour le retrait sur demande d'auteur. `[API]`
-- [ ] La stratégie d'aperçu multi-format n'est pas définie. `[API][Front]`
-- [ ] Les permissions admin sur `PATCH /documents/:id` et `DELETE /documents/:id` ne sont pas explicites. `[API]`
+- [x] `UpdateProfilePayload` contient `avatarUrl`. `[Shared]`
+- [x] Contrat auth tranché : `PATCH /users/me` est retenu, `PATCH /auth/me` a
+      disparu du contrat et des clients. `[API][Shared]`
+- [x] Email retiré du profil et affiché dans la section Sécurité des paramètres
+      (profil utilisateur et admin). `[Front]`
+- [x] Sécurité harmonisée : l'onglet Paramètres du profil admin ne duplique plus la
+      sécurité de `/admin/parametres`. `[Front]`
+- [x] Rétrogradation d'un modérateur vers étudiant. `[Front][API][Shared]`
+- [x] Suggestions de recherche. `[Front]`
+- [ ] Endpoints backend manquants : admin, audit, reports, support, auth, préférences. `[API]`
+- [ ] Stratégie d'aperçu multi-format non définie. `[API][Front]`
+- [ ] Permissions admin sur `PATCH /documents/:id` et `DELETE /documents/:id` non
+      explicites. `[API]`
+- [ ] Tester les sheets de filtres sur un vrai téléphone. `[Front]`
+- [ ] Remplacer les icônes par IconScout (chantier outillage, reporté). `[Front]`
 
 ---
 
 ## Ordre recommandé
 
-1. **Contrat + types + mocks** : admin, édition document, paramètres, audit, retrait auteur, demande de précision.
-2. **Administration** : shell `/admin`, stats, utilisateurs, documents.
-3. **Cycle de vie document** : édition, suppression, aperçu multi-format.
-4. **Modération et confiance** : demande de précision, journal d'audit, retrait auteur.
-5. **Paramètres de compte**.
-6. **Technique Must** : analytics, monitoring, sauvegardes.
-7. **Should** : auth, upload, recherche, communauté, profil, éditorial, PWA/SEO.
-8. **Could** : V2.
-
-Ne pas commencer les Should avant d'avoir terminé les P0 admin, cycle de vie document et paramètres de compte.
+1. **Aperçu multi-format**.
+2. **File de retrait sur demande d'auteur**.
+3. **Paramètres persistés** (langue, notifications).
+4. **Analytics / monitoring**.
+5. **Tests d'écrans et de hooks** (après validation de `@testing-library`).
+6. **P1 par blocs** : auth → upload → communauté → éditorial → technique.
 
 ---
 
@@ -380,23 +358,21 @@ Côté frontend, avec les mocks :
 - Signalement d'un document, motifs.
 - File de signalements, décisions de modération, sanctions graduées.
 - Favoris, votes utiles, badges, documents similaires.
-- Page d'accueil, page À propos, charte de contribution.
+- Page d'accueil, page À propos, FAQ, charte de contribution.
+- Formulaire « Signaler un problème ».
+- Formulaire public de retrait pour atteinte au droit d'auteur.
+- Suppression de compte.
+- Espace admin complet : dashboard, utilisateurs, documents, arborescence, audit, 2FA.
+- Édition et suppression de document (auteur et admin).
 - Responsive.
-
-Points partiels déjà identifiés :
-
-- Aperçu PDF seulement.
-- Suppression de document non branchée.
-- Journal d'audit limité à la dernière décision.
-- Statistiques perso partielles.
-- Page « Signaler un problème » encore stub.
 
 ---
 
 ## Contraintes de réalisation
 
 - **Frontend uniquement** : ne pas modifier `apps/api` sans demande explicite.
-- **Contrat d'abord** : toute évolution d'endpoint ou de DTO passe par `docs/api-contract.md`, puis `packages/shared`.
+- **Contrat d'abord** : toute évolution d'endpoint ou de DTO passe par
+  `docs/api-contract.md`, puis `packages/shared`.
 - **Mocks avant le réel** : créer ou compléter le mock avant de brancher l'appel réel.
 - **Pas de nouvelle dépendance** sans accord ; vérifier `docs/dependencies.md`.
 - **Tailwind pur** : pas de librairie de composants, pas de CSS custom, pas de `style={{}}`.

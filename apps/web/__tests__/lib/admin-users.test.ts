@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   adminUserReasonSchema,
   getAdminUserActions,
+  getAdminUserUpdatePayload,
   getContributionCategory,
 } from "@/lib/admin-users";
 import {
@@ -30,6 +31,7 @@ describe("données de gestion admin des utilisateurs", () => {
       "ban",
     ]);
     expect(getAdminUserActions("moderateur", "actif")).toEqual([
+      "demote",
       "suspend",
       "ban",
     ]);
@@ -38,6 +40,31 @@ describe("données de gestion admin des utilisateurs", () => {
       "ban",
     ]);
     expect(getAdminUserActions("etudiant", "supprime")).toEqual([]);
+  });
+
+  it("traduit chaque action en payload d'API", () => {
+    const raison = "Motif suffisamment détaillé.";
+
+    expect(getAdminUserUpdatePayload("promote", raison)).toEqual({
+      role: "moderateur",
+      raison,
+    });
+    expect(getAdminUserUpdatePayload("demote", raison)).toEqual({
+      role: "etudiant",
+      raison,
+    });
+    expect(getAdminUserUpdatePayload("suspend", raison)).toEqual({
+      statut: "suspendu",
+      raison,
+    });
+    expect(getAdminUserUpdatePayload("reactivate", raison)).toEqual({
+      statut: "actif",
+      raison,
+    });
+    expect(getAdminUserUpdatePayload("ban", raison)).toEqual({
+      statut: "supprime",
+      raison,
+    });
   });
 
   it("dérive les options de filtre des énumérations partagées", () => {

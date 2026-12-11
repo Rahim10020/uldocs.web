@@ -76,7 +76,7 @@ export type RegisterPayload = {
 };
 
 /**
- * PATCH /auth/me
+ * PATCH /users/me
  * Permet de compléter ou modifier le nom et les informations académiques du
  * profil. `null` efface explicitement la valeur.
  */
@@ -85,6 +85,7 @@ export type UpdateProfilePayload = {
   faculteId?: number | null;
   filiereId?: number | null;
   niveauId?: number | null;
+  avatarUrl?: string | null;
 };
 
 /**
@@ -489,7 +490,7 @@ export type AdminUserSearchParams = {
 
 /** Modification admin : exactement un changement par requête. */
 export type AdminUserUpdatePayload =
-  | { role: "moderateur"; statut?: never; raison: string }
+  | { role: "moderateur" | "etudiant"; statut?: never; raison: string }
   | { statut: StatutUtilisateur; role?: never; raison: string };
 
 /** Configuration générale de la plateforme (GET/PATCH /admin/settings). */

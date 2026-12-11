@@ -417,6 +417,9 @@ export function updateMockProfile(payload: UpdateProfilePayload): Utilisateur {
       ? { filiereId: payload.filiereId }
       : {}),
     ...(payload.niveauId !== undefined ? { niveauId: payload.niveauId } : {}),
+    ...(payload.avatarUrl !== undefined
+      ? { avatarUrl: payload.avatarUrl }
+      : {}),
   };
 
   const index = MOCK_USERS.findIndex((item) => item.id === user.id);
