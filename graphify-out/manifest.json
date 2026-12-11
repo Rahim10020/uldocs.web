@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/document-detail.test.ts": {
-    "mtime": 1796729853.0078642,
-    "seen": 1796785114.634067,
-    "ast_hash": "8a6fa1b51953d86d839f6ec862470fd6",
+    "mtime": 1796994982.092768,
+    "seen": 1796995126.9345996,
+    "ast_hash": "2960c7415758d0490a653681d290c4ac",
     "semantic_hash": ""
   },
   "apps/web/__tests__/lib/mocks/academic.test.ts": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/documents/[id]/components/document-action-bar.tsx": {
-    "mtime": 1796729853.0198638,
-    "seen": 1796785114.6418009,
-    "ast_hash": "468e7bbe9ba4a71e836815860485eb4a",
+    "mtime": 1796994951.293594,
+    "seen": 1796995126.9613452,
+    "ast_hash": "52b74f86319afd17f6911dad545c97d7",
     "semantic_hash": ""
   },
   "apps/web/app/(main)/documents/[id]/components/document-detail-page.tsx": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/documents/[id]/components/document-preview.tsx": {
-    "mtime": 1793271198.7890074,
-    "seen": 1793283885.7980306,
-    "ast_hash": "628c8a37b0f62ea6f8bc783fcef42089",
+    "mtime": 1796995035.0050757,
+    "seen": 1796995126.9631572,
+    "ast_hash": "ab9f1041bf04d7c54c6650d2721cb64d",
     "semantic_hash": ""
   },
   "apps/web/app/(main)/documents/[id]/components/document-reaction.tsx": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "apps/web/app/(main)/documents/[id]/components/pdf-viewer.tsx": {
-    "mtime": 1796729853.0208638,
-    "seen": 1796785114.6442432,
-    "ast_hash": "7727935e973dd4f8e32dec3264c66b08",
+    "mtime": 1796995055.2842429,
+    "seen": 1796995126.9646735,
+    "ast_hash": "29117df67e2a9083f4d84c8d35ec7743",
     "semantic_hash": ""
   },
   "apps/web/app/(main)/documents/[id]/components/similar-documents.tsx": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/document-detail.ts": {
-    "mtime": 1795970068.1150784,
-    "seen": 1795992361.6704671,
-    "ast_hash": "3088fbf24853a8d3f7b3081afb102b6c",
+    "mtime": 1796995055.380197,
+    "seen": 1796995127.014056,
+    "ast_hash": "c7bc5657565e461dbaf21d6d6626eca7",
     "semantic_hash": ""
   },
   "apps/web/lib/document-labels.ts": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/documents.ts": {
-    "mtime": 1796729853.0398629,
-    "seen": 1796785114.657199,
-    "ast_hash": "e58aa806553c7b28d0f413ae26ac039d",
+    "mtime": 1796994976.0853205,
+    "seen": 1796995127.016842,
+    "ast_hash": "b3854bd3a397cb774ce112acd404b7bc",
     "semantic_hash": ""
   },
   "apps/web/lib/mocks/handlers.ts": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "todo.txt": {
-    "mtime": 1796844178.5758026,
-    "seen": 1796989991.20128,
-    "ast_hash": "c867d6fc6cee85b38557a509ec4c22fd",
+    "mtime": 1796994384.0034459,
+    "seen": 1796995127.0254517,
+    "ast_hash": "b8d34469bc23afc76ea4f492514f3986",
     "semantic_hash": ""
   },
   "apps/web/public/downloads/art-de-la-guerre-sun-tzu.pdf": {
@@ -1920,9 +1920,9 @@
     "semantic_hash": ""
   },
   "docs/mvp-backlog.md": {
-    "mtime": 1796993781.867321,
-    "seen": 1796993920.2131135,
-    "ast_hash": "987a65268200e6f58f772e08d6defeb7",
+    "mtime": 1796995003.791893,
+    "seen": 1796995127.0249987,
+    "ast_hash": "9db5b5de51e7acb76c6b65c306deb971",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/moderation/[id]/page.tsx": {
@@ -2661,6 +2661,18 @@
     "mtime": 1796993864.7532423,
     "seen": 1796993920.2089176,
     "ast_hash": "a51688f3aad4760803ce6c28e3ffd666",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(main)/documents/[id]/components/document-preview-fallback.tsx": {
+    "mtime": 1796995137.058697,
+    "seen": 1796995174.2376127,
+    "ast_hash": "d7bac2cc5d6e6834e3dc7626815a6786",
+    "semantic_hash": ""
+  },
+  "apps/web/app/(main)/documents/[id]/components/image-preview.tsx": {
+    "mtime": 1796995055.1231954,
+    "seen": 1796995126.9641826,
+    "ast_hash": "ad97c1b4aa55df25a7a5e8daa748efb0",
     "semantic_hash": ""
   }
 }

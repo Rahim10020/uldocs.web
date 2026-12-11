@@ -3,6 +3,10 @@
 import dynamic from "next/dynamic";
 import type { DocumentDetail } from "shared";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getPreviewKind } from "@/lib/document-detail";
+import { cn } from "@/lib/utils";
+import { PreviewFallback } from "./document-preview-fallback";
+import { ImagePreview } from "./image-preview";
 
 const PdfViewer = dynamic(
   () => import("./pdf-viewer").then((module) => module.PdfViewer),
@@ -23,6 +27,35 @@ export function DocumentPreview({
   onFullscreenChange: (fullscreen: boolean) => void;
   onPageCountChange: (numPages: number | null) => void;
 }) {
+  const kind = document.fichierUrl
+    ? getPreviewKind(document.format)
+    : "unsupported";
+
+  if (kind === "image") {
+    return (
+      <ImagePreview
+        key={document.fichierUrl}
+        document={document}
+        fullscreen={fullscreen}
+        onFullscreenChange={onFullscreenChange}
+      />
+    );
+  }
+
+  if (kind === "unsupported") {
+    return (
+      <div
+        className={cn(
+          fullscreen
+            ? "fixed inset-0 z-60 flex h-dvh flex-col overflow-hidden bg-white"
+            : "rounded-md border border-black-10 bg-surface",
+        )}
+      >
+        <PreviewFallback document={document} fullscreen={fullscreen} />
+      </div>
+    );
+  }
+
   return (
     <PdfViewer
       document={document}

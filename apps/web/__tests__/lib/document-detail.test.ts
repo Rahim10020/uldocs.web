@@ -4,6 +4,7 @@ import {
   buildDocumentBreadcrumb,
   canPreviewDocument,
   clampPage,
+  getPreviewKind,
   isDocumentOwner,
   nextReactionVote,
   PREVIEW_PAGE_LIMIT,
@@ -106,6 +107,19 @@ describe("document detail", () => {
         voteUtilisateur: null,
       }),
     ).toBe(0);
+  });
+
+  it("choisit l'aperçu intégré selon le format", () => {
+    expect(getPreviewKind("pdf")).toBe("pdf");
+    expect(getPreviewKind("image")).toBe("image");
+    expect(getPreviewKind("docx")).toBe("unsupported");
+    expect(getPreviewKind("pptx")).toBe("unsupported");
+  });
+
+  it("expose un document image prévisualisable dans les mocks", () => {
+    const image = MOCK_DOCUMENTS.find((item) => item.format === "image");
+
+    expect(image?.fichierUrl).toBe("/images/doc.png");
   });
 
   it("n'active l'aperçu que pour un PDF disponible", () => {

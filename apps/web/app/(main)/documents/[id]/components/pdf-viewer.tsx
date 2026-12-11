@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ChevronLeft,
-  ChevronRight,
-  FileWarning,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,7 +12,6 @@ import {
 } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import type { DocumentDetail } from "shared";
-import { Button } from "@/components/ui/button";
 import { TEXT_FIELD_FOCUS_CLASS } from "@/components/ui/form-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
@@ -31,6 +24,7 @@ import {
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { DocumentDownloadButton } from "./document-download-button";
+import { PreviewFallback } from "./document-preview-fallback";
 import {
   PageThumbnailRail,
   PageThumbnailRailSkeleton,
@@ -577,45 +571,6 @@ function PagePicker({
       >
         <ChevronRight aria-hidden className="size-5" />
       </button>
-    </div>
-  );
-}
-
-function PreviewFallback({
-  document: doc,
-  fullscreen,
-  onRetry,
-}: {
-  document: DocumentDetail;
-  fullscreen: boolean;
-  onRetry?: () => void;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-1 flex-col items-center justify-center px-6 py-16 text-center",
-        !fullscreen && "min-h-105",
-      )}
-    >
-      <FileWarning aria-hidden className="size-10 text-black-30" />
-      <h2 className="mt-4 text-lg font-semibold text-black">
-        Aperçu indisponible
-      </h2>
-      <p className="mt-2 max-w-sm text-sm text-black-60">
-        {onRetry
-          ? "L'aperçu n'a pas pu être chargé."
-          : "Ce document n'est pas un PDF, ou son aperçu n'est pas disponible."}{" "}
-        Tu peux toujours le télécharger.
-      </p>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        <DocumentDownloadButton documentId={doc.id} fileName={doc.titre} />
-        {onRetry ? (
-          <Button type="button" variant="secondary" onClick={onRetry}>
-            <RotateCcw aria-hidden className="size-4" />
-            Réessayer
-          </Button>
-        ) : null}
-      </div>
     </div>
   );
 }

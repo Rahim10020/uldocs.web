@@ -142,6 +142,10 @@ type DocumentSpec = {
   uploader: number;
   titre?: string;
   statut?: StatutDocument;
+  format?: FormatDocument;
+  fichierUrl?: string;
+  tailleKo?: number;
+  nbPages?: number;
 };
 
 const SPECS: DocumentSpec[] = [
@@ -272,6 +276,17 @@ const SPECS: DocumentSpec[] = [
     uploader: 0,
     statut: "en_attente",
   },
+  {
+    ue: "Réseaux",
+    type: "resume",
+    annee: "2025-2026",
+    uploader: 1,
+    titre: "Schéma de réseau — Fiche de révision",
+    format: "image",
+    fichierUrl: "/images/doc.png",
+    tailleKo: 320,
+    nbPages: 1,
+  },
 ];
 
 /** PRNG déterministe : mêmes métriques à chaque exécution. */
@@ -316,6 +331,8 @@ function buildDocuments(): DocumentDetail[] {
     const uploader = MOCK_USERS[spec.uploader] ?? CURRENT_USER;
     const nbVues = 80 + Math.floor(random() * 4200);
     const nbTelechargements = Math.min(nbVues, 15 + Math.floor(random() * 800));
+    const tailleKo = 250 + Math.floor(random() * 7500);
+    const nbPages = 6 + Math.floor(random() * 110);
 
     const dateUpload = new Date(
       BASE_UPLOAD - index * 1.6 * DAY_MS,
@@ -326,11 +343,11 @@ function buildDocuments(): DocumentDetail[] {
       titre: spec.titre ?? defaultTitle(spec),
       description: `Support de ${TYPE_LABEL[spec.type]} pour l'UE « ${context.ue.nom} », année académique ${spec.annee}.`,
       type: spec.type,
-      format: "pdf",
+      format: spec.format ?? "pdf",
       anneeAcademique: spec.annee,
-      fichierUrl: MOCK_FILE_URL,
-      tailleKo: 250 + Math.floor(random() * 7500),
-      nbPages: 6 + Math.floor(random() * 110),
+      fichierUrl: spec.fichierUrl ?? MOCK_FILE_URL,
+      tailleKo: spec.tailleKo ?? tailleKo,
+      nbPages: spec.nbPages ?? nbPages,
       langue: "fr",
       nbVues,
       nbTelechargements,

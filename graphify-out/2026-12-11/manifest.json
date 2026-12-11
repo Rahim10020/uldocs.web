@@ -1176,9 +1176,9 @@
     "semantic_hash": ""
   },
   "apps/web/components/ui/user-avatar.tsx": {
-    "mtime": 1796993844.9255452,
-    "seen": 1796993920.2029,
-    "ast_hash": "ab2351ced652e1f9454750d2b7e37918",
+    "mtime": 1796993961.829482,
+    "seen": 1796994005.2375374,
+    "ast_hash": "f02d6af30b61d3ff6cbabbed8b8621b7",
     "semantic_hash": ""
   },
   "apps/web/hooks/use-forgot-password.ts": {

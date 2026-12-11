@@ -3,6 +3,7 @@ import type {
   DocumentDetail,
   DocumentListItem,
   DocumentReaction,
+  FormatDocument,
   Utilisateur,
   VoteDocument,
 } from "shared";
@@ -151,11 +152,32 @@ export function usefulPercentage(reaction: DocumentReaction): number {
   return Math.round((reaction.votesUtiles / total) * 100);
 }
 
-/** Seuls les PDF sont rendus dans l'aperçu intégré. */
+/** Type d'aperçu intégré supporté par le document. */
+export type PreviewKind = "pdf" | "image" | "unsupported";
+
+/**
+ * Détermine l'aperçu à monter selon le format du fichier.
+ * Seuls les PDF et les images ont un rendu natif dans le navigateur.
+ */
+export function getPreviewKind(format: FormatDocument): PreviewKind {
+  if (format === "pdf") {
+    return "pdf";
+  }
+
+  if (format === "image") {
+    return "image";
+  }
+
+  return "unsupported";
+}
+
+/** Seuls les PDF sont rendus par le lecteur intégré `PdfViewer`. */
 export function canPreviewDocument(
   document: Pick<DocumentDetail, "format" | "fichierUrl">,
 ): boolean {
-  return document.format === "pdf" && Boolean(document.fichierUrl);
+  return (
+    getPreviewKind(document.format) === "pdf" && Boolean(document.fichierUrl)
+  );
 }
 
 /** Nombre de pages affiché : PDF chargé prioritaire, sinon métadonnée. */

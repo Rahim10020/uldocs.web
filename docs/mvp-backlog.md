@@ -33,7 +33,7 @@ mais le backend et les tests d'interface restent des chantiers importants.
 | Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire  |
 | Paramètres de compte (langue, notifications)    | P0       | Front + API   | Onglet fait, persistance à faire        |
 | Retrait sur demande d'auteur                    | P0       | Front + API   | Formulaire fait, file admin à faire     |
-| Aperçu multi-format                             | P0       | Front + API   | PDF uniquement                          |
+| Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon            |
 | Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Absent                                  |
 | Tests d'écrans et de hooks                      | P0       | Front         | Absents                                 |
 | Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement          |
@@ -80,20 +80,21 @@ mais le backend et les tests d'interface restent des chantiers importants.
 
 **Objectif** : ne pas afficher un PDF vide pour un DOCX, PPTX ou une image.
 
-- [ ] Décider de la stratégie : URL d'aperçu générée par le backend, viewer par
-      format, ou fallback téléchargement. `[API][Front]`
-- [ ] Ajouter le champ / endpoint nécessaire au contrat si le backend doit générer
-      un aperçu. `[API]`
-- [ ] Afficher un aperçu pour les images. `[Front]`
-- [ ] Afficher un message clair + bouton de téléchargement pour les formats sans
-      aperçu natif. `[Front]`
-- [ ] Adapter `DocumentPreview` pour ne plus monter systématiquement `PdfViewer`. `[Front]`
-- [ ] Tester les cas PDF, image et format non prévisualisable. `[Front]`
+- [x] Stratégie retenue : aperçu natif des PDF (`react-pdf`) et des images,
+      fallback téléchargement pour DOCX / PPTX. Aucun endpoint d'aperçu
+      supplémentaire nécessaire. `[Front]`
+- [x] Afficher un aperçu pour les images (`ImagePreview`, plein écran inclus). `[Front]`
+- [x] Afficher un message clair + bouton de téléchargement pour les formats sans
+      aperçu natif (`PreviewFallback`). `[Front]`
+- [x] Adapter `DocumentPreview` pour ne plus monter systématiquement `PdfViewer`
+      (`getPreviewKind`). `[Front]`
+- [x] Tester les cas PDF, image et format non prévisualisable. `[Front]`
 
 **Notes** :
 
-- `DocumentPreview` monte actuellement `PdfViewer` pour tous les documents.
+- `DocumentPreview` route désormais selon `getPreviewKind(document.format)`.
 - L'upload accepte PDF, DOCX, PPTX, JPG et PNG.
+- DOCX / PPTX n'ont pas de rendu natif : fallback vers le téléchargement.
 - Ne pas ajouter de dépendance de conversion sans accord explicite.
 
 ### P0.4 — Retrait sur demande d'auteur
@@ -310,7 +311,8 @@ Ne pas coder pour l'instant. Décisions du 11 décembre 2026 :
 - [x] Rétrogradation d'un modérateur vers étudiant. `[Front][API][Shared]`
 - [x] Suggestions de recherche. `[Front]`
 - [ ] Endpoints backend manquants : admin, audit, reports, support, auth, préférences. `[API]`
-- [ ] Stratégie d'aperçu multi-format non définie. `[API][Front]`
+- [x] Stratégie d'aperçu multi-format définie : PDF et images en natif, fallback
+      téléchargement pour DOCX / PPTX. `[Front]`
 - [ ] Permissions admin sur `PATCH /documents/:id` et `DELETE /documents/:id` non
       explicites. `[API]`
 - [ ] Tester les sheets de filtres sur un vrai téléphone. `[Front]`

@@ -4,6 +4,7 @@ import { Maximize2 } from "lucide-react";
 import type { DocumentDetail } from "shared";
 import { DocumentOwnerMenu } from "@/components/shared/document-owner-menu";
 import { FavoriteButton } from "@/components/shared/favorite-button";
+import { getPreviewKind } from "@/lib/document-detail";
 import { cn } from "@/lib/utils";
 import { DocumentDownloadButton } from "./document-download-button";
 import { DocumentShareButton } from "./document-share-button";
@@ -25,6 +26,10 @@ export function DocumentActionBar({
   isOwner?: boolean;
   className?: string;
 }) {
+  const canFullscreen =
+    Boolean(document.fichierUrl) &&
+    getPreviewKind(document.format) !== "unsupported";
+
   return (
     <div
       className={cn(
@@ -63,15 +68,17 @@ export function DocumentActionBar({
       </div>
 
       <div className="ml-auto">
-        <button
-          type="button"
-          onClick={onFullscreen}
-          aria-label="Ouvrir l'aperçu en plein écran"
-          title="Plein écran"
-          className="flex size-10 cursor-pointer items-center justify-center rounded text-black-60 transition-colors bg-primary-5 hover:text-black-90 focus-visible:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
-        >
-          <Maximize2 aria-hidden className="size-6" />
-        </button>
+        {canFullscreen ? (
+          <button
+            type="button"
+            onClick={onFullscreen}
+            aria-label="Ouvrir l'aperçu en plein écran"
+            title="Plein écran"
+            className="flex size-10 cursor-pointer items-center justify-center rounded text-black-60 transition-colors bg-primary-5 hover:text-black-90 focus-visible:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
+          >
+            <Maximize2 aria-hidden className="size-6" />
+          </button>
+        ) : null}
       </div>
     </div>
   );
