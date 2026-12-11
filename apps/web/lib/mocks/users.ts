@@ -1,4 +1,5 @@
 import type {
+  AvatarUploadResponse,
   LoginPayload,
   RegisterPayload,
   StatutUtilisateur,
@@ -6,6 +7,7 @@ import type {
   Utilisateur,
 } from "shared";
 import { ApiError } from "../api/errors";
+import { validateAvatarFile } from "../avatar";
 import { mockAcademic } from "./academic";
 
 /** Utilisateurs de démonstration. Aucune donnée réelle. */
@@ -417,15 +419,44 @@ export function updateMockProfile(payload: UpdateProfilePayload): Utilisateur {
       ? { filiereId: payload.filiereId }
       : {}),
     ...(payload.niveauId !== undefined ? { niveauId: payload.niveauId } : {}),
-    ...(payload.avatarUrl !== undefined
-      ? { avatarUrl: payload.avatarUrl }
-      : {}),
   };
 
   const index = MOCK_USERS.findIndex((item) => item.id === user.id);
   MOCK_USERS[index] = updatedUser;
 
   return updatedUser;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return file.arrayBuffer().then((buffer) => {
+    let binary = "";
+    const bytes = new Uint8Array(buffer);
+
+    for (const byte of bytes) {
+      binary += String.fromCharCode(byte);
+    }
+
+    return `data:${file.type};base64,${btoa(binary)}`;
+  });
+}
+
+/** Remplace la photo de profil de la session courante. */
+export async function updateMockAvatar(
+  file: File,
+): Promise<AvatarUploadResponse> {
+  const user = requireMockSession();
+  const validationError = validateAvatarFile(file);
+
+  if (validationError) {
+    throw new ApiError(validationError, 400, "VALIDATION_ERROR");
+  }
+
+  const avatarUrl = await readFileAsDataUrl(file);
+  const index = MOCK_USERS.findIndex((item) => item.id === user.id);
+
+  MOCK_USERS[index] = { ...user, avatarUrl };
+
+  return { avatarUrl };
 }
 
 export function changeMockPassword(

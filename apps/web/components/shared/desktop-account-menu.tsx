@@ -88,7 +88,7 @@ export function DesktopAccountMenu() {
           onClick={() => setOpen(true)}
           className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-md font-semibold text-black-80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
         >
-          <UserAvatar nom={user.nom} />
+          <UserAvatar nom={user.nom} avatarUrl={user.avatarUrl} />
           <ChevronDown aria-hidden className="size-4 text-black-50" />
         </button>
       ) : (
@@ -122,7 +122,11 @@ export function DesktopAccountMenu() {
             <>
               <div className="border-b border-black-10 px-5 py-4">
                 <div className="flex items-center gap-3">
-                  <UserAvatar nom={user.nom} className="size-10 text-base" />
+                  <UserAvatar
+                    nom={user.nom}
+                    avatarUrl={user.avatarUrl}
+                    className="size-10 text-base"
+                  />
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-black">
                       {user.nom}

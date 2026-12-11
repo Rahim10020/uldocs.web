@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { Utilisateur } from "shared";
+import type { AvatarUploadResponse, Utilisateur } from "shared";
 import { beforeEach, describe, expect, it } from "vitest";
+import { AVATAR_MAX_SIZE_BYTES } from "@/lib/avatar";
 import { mockRequest } from "@/lib/mocks/handlers";
-import { MOCK_PASSWORD, resetMockAuth } from "@/lib/mocks/users";
+import { MOCK_PASSWORD, MOCK_USERS, resetMockAuth } from "@/lib/mocks/users";
 
 describe("mocks d’authentification", () => {
   beforeEach(() => {
@@ -112,26 +113,68 @@ describe("mocks d’authentification", () => {
 
     const updated = (await mockRequest("/users/me", {
       method: "PATCH",
-      body: JSON.stringify({
-        nom: "  Akouvi D. Mensah  ",
-        avatarUrl: "/images/avatars/akouvi.png",
-      }),
+      body: JSON.stringify({ nom: "  Akouvi D. Mensah  " }),
     })) as Utilisateur;
 
     expect(updated.nom).toBe("Akouvi D. Mensah");
-    expect(updated.avatarUrl).toBe("/images/avatars/akouvi.png");
     expect((await mockRequest("/users/me")) as Utilisateur).toMatchObject({
       nom: "Akouvi D. Mensah",
-      avatarUrl: "/images/avatars/akouvi.png",
     });
 
     await mockRequest("/users/me", {
       method: "PATCH",
-      body: JSON.stringify({
-        nom: original.nom,
-        avatarUrl: original.avatarUrl,
-      }),
+      body: JSON.stringify({ nom: original.nom }),
     });
+  });
+
+  it("envoie une photo de profil et l'expose dans la session", async () => {
+    const file = new File([new Uint8Array([137, 80, 78, 71])], "photo.png", {
+      type: "image/png",
+    });
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    const response = (await mockRequest("/users/me/avatar", {
+      method: "POST",
+      body: formData,
+    })) as AvatarUploadResponse;
+
+    expect(response.avatarUrl).toMatch(/^data:image\/png;base64,/);
+    expect((await mockRequest("/users/me")) as Utilisateur).toMatchObject({
+      avatarUrl: response.avatarUrl,
+    });
+
+    const user = MOCK_USERS.find((item) => item.id === 1);
+
+    if (user) {
+      user.avatarUrl = null;
+    }
+  });
+
+  it("refuse une photo au mauvais format ou trop lourde", async () => {
+    const textForm = new FormData();
+    textForm.append(
+      "avatar",
+      new File(["texte"], "note.txt", {
+        type: "text/plain",
+      }),
+    );
+
+    await expect(
+      mockRequest("/users/me/avatar", { method: "POST", body: textForm }),
+    ).rejects.toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
+
+    const bigForm = new FormData();
+    bigForm.append(
+      "avatar",
+      new File([new Uint8Array(AVATAR_MAX_SIZE_BYTES + 1)], "grande.png", {
+        type: "image/png",
+      }),
+    );
+
+    await expect(
+      mockRequest("/users/me/avatar", { method: "POST", body: bigForm }),
+    ).rejects.toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
   });
 
   it("refuse un nom de profil trop court", async () => {

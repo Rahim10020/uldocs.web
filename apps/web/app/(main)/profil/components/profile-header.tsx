@@ -32,6 +32,7 @@ export function ProfileHeader({
       <div className="flex min-w-0 items-start gap-4">
         <UserAvatar
           nom={user.nom}
+          avatarUrl={user.avatarUrl}
           className="size-16 text-xl sm:size-20 sm:text-2xl"
         />
         <div className="min-w-0">

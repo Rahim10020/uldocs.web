@@ -197,6 +197,7 @@ export function AdminUsersContent() {
                         <div className="flex min-w-0 items-center gap-2">
                           <UserAvatar
                             nom={user.nom}
+                            avatarUrl={user.avatarUrl}
                             className="size-9 shrink-0"
                           />
                           <Link
@@ -251,7 +252,11 @@ export function AdminUsersContent() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
-                      <UserAvatar nom={user.nom} className="size-9 shrink-0" />
+                      <UserAvatar
+                        nom={user.nom}
+                        avatarUrl={user.avatarUrl}
+                        className="size-9 shrink-0"
+                      />
                       <Link
                         href={routes.adminUserById(user.id)}
                         className="truncate font-semibold text-black hover:underline"

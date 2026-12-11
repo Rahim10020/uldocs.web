@@ -181,6 +181,7 @@ export function MobileMenu() {
                     <div className="flex items-center gap-3">
                       <UserAvatar
                         nom={user.nom}
+                        avatarUrl={user.avatarUrl}
                         className="size-10 text-base"
                       />
                       <div className="min-w-0">

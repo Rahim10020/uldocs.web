@@ -1,4 +1,5 @@
 import type {
+  AvatarUploadResponse,
   ChangePasswordPayload,
   LoginPayload,
   RegisterPayload,
@@ -65,6 +66,17 @@ export function updateProfile(
   return apiFetch<Utilisateur>(endpoints.users.me, {
     method: "PATCH",
     body: JSON.stringify(payload),
+  });
+}
+
+/** POST /users/me/avatar (multipart/form-data) */
+export function uploadAvatar(file: File): Promise<AvatarUploadResponse> {
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  return apiFetch<AvatarUploadResponse>(endpoints.users.avatar, {
+    method: "POST",
+    body: formData,
   });
 }
 

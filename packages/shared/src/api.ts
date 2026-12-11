@@ -85,7 +85,14 @@ export type UpdateProfilePayload = {
   faculteId?: number | null;
   filiereId?: number | null;
   niveauId?: number | null;
-  avatarUrl?: string | null;
+};
+
+/**
+ * POST /users/me/avatar
+ * Réponse de l'envoi d'une photo de profil (`multipart/form-data`).
+ */
+export type AvatarUploadResponse = {
+  avatarUrl: string;
 };
 
 /**

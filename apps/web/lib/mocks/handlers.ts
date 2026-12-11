@@ -108,6 +108,7 @@ import {
   requireMockAdmin,
   requireMockModerator,
   requireMockSession,
+  updateMockAvatar,
   updateMockProfile,
 } from "./users";
 
@@ -158,6 +159,20 @@ function readFormDataBody(init?: RequestInit): FormData {
   }
 
   return init.body;
+}
+
+function readRequiredFormFile(formData: FormData, key: string): File {
+  const value = formData.get(key);
+
+  if (!(value instanceof File)) {
+    throw new ApiError(
+      `Fichier « ${key} » manquant ou invalide`,
+      400,
+      "VALIDATION_ERROR",
+    );
+  }
+
+  return value;
 }
 
 function readRequiredFormString(formData: FormData, key: string): string {
@@ -470,6 +485,11 @@ export async function mockRequest(
 
   if (method === "PATCH" && pathname === "/users/me") {
     return updateMockProfile(readJsonBody<UpdateProfilePayload>(init));
+  }
+
+  if (method === "POST" && pathname === "/users/me/avatar") {
+    const formData = readFormDataBody(init);
+    return updateMockAvatar(readRequiredFormFile(formData, "avatar"));
   }
 
   if (method === "POST" && pathname === "/auth/logout") {

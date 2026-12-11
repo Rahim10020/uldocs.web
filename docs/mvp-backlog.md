@@ -165,7 +165,9 @@ classique.
 ### Authentification et compte
 
 - [ ] Vérification email. `[API][Front]`
-- [ ] Upload d'avatar. `[API][Front]`
+- [x] Upload d'avatar : bloc dans `/profil/modifier`, `UserAvatar` affiche la photo,
+      hook et mock `POST /users/me/avatar`. `[Front]`
+- [ ] Implémenter l'endpoint serveur `POST /users/me/avatar`. `[API]`
 - [ ] Notifications utilisateur (nouveaux documents dans sa filière). `[API][Front]`
 
 ### Upload et documents
@@ -297,7 +299,8 @@ Ne pas coder pour l'instant. Décisions du 11 décembre 2026 :
 
 ## Dette technique et incohérences à corriger
 
-- [x] `UpdateProfilePayload` contient `avatarUrl`. `[Shared]`
+- [x] Avatar isolé dans `POST /users/me/avatar` (multipart) ; `UpdateProfilePayload`
+      ne porte plus `avatarUrl`. `[Front][Shared]`
 - [x] Contrat auth tranché : `PATCH /users/me` est retenu, `PATCH /auth/me` a
       disparu du contrat et des clients. `[API][Shared]`
 - [x] Email retiré du profil et affiché dans la section Sécurité des paramètres

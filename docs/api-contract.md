@@ -626,7 +626,6 @@ export type UpdateProfilePayload = {
   faculteId?: number | null;
   filiereId?: number | null;
   niveauId?: number | null;
-  avatarUrl?: string | null;
 };
 
 export type ChangePasswordPayload = {
@@ -746,6 +745,7 @@ export type DocumentUpdatePayload = {
 | `GET`    | `/users/me`            | —                      | `Utilisateur`                 |
 | `DELETE` | `/users/me`            | —                      | `204`                         |
 | `PATCH`  | `/users/me`            | `UpdateProfilePayload` | `Utilisateur`                 |
+| `POST`   | `/users/me/avatar`     | `multipart/form-data`  | `AvatarUploadResponse`        |
 | `GET`    | `/users/me/documents`  | `page`, `pageSize`     | `Paginated<DocumentListItem>` |
 | `GET`    | `/users/:id`           | —                      | `PublicUserProfile`           |
 | `GET`    | `/users/:id/documents` | `page`, `pageSize`     | `Paginated<DocumentListItem>` |
@@ -757,6 +757,24 @@ export type DocumentUpdatePayload = {
   triés du plus récent au plus ancien, comme les autres listes publiques.
 - La suppression de son propre compte invalide la session. Un administrateur
   ne peut pas supprimer le dernier compte administrateur actif (`409 CONFLICT`).
+
+#### Photo de profil
+
+`POST /users/me/avatar` reçoit un fichier unique dans le champ
+`multipart/form-data` `avatar` et renvoie l'URL stockée :
+
+```ts
+export type AvatarUploadResponse = {
+  avatarUrl: string;
+};
+```
+
+- Formats acceptés : `image/jpeg` (JPG) et `image/png` (PNG), `400
+VALIDATION_ERROR` sinon.
+- Taille maximale : 2 Mo, `400 VALIDATION_ERROR` au-delà.
+- L'utilisateur doit être connecté (`401` sinon).
+- L'avatar ne peut pas être défini via `PATCH /users/me` : cet endpoint ne
+  modifie que le nom et les informations académiques.
 
 ### Modération et administration (phase finale V1)
 

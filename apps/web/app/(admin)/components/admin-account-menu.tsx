@@ -83,7 +83,7 @@ export function AdminAccountMenu() {
         onClick={() => setOpen((value) => !value)}
         className="inline-flex cursor-pointer items-center gap-1 rounded-full p-0.5 transition-colors hover:bg-black-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40"
       >
-        <UserAvatar nom={user.nom} />
+        <UserAvatar nom={user.nom} avatarUrl={user.avatarUrl} />
       </button>
 
       {isPresent ? (

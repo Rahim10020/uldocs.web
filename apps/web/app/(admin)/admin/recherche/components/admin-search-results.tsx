@@ -90,7 +90,7 @@ export function AdminSearchResults({ query }: { query: string }) {
                     key={user.id}
                     className="flex flex-wrap items-center gap-3 py-3"
                   >
-                    <UserAvatar nom={user.nom} />
+                    <UserAvatar nom={user.nom} avatarUrl={user.avatarUrl} />
                     <div className="min-w-0 flex-1">
                       <Link
                         href={routes.profileById(user.id)}

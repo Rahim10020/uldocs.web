@@ -24,6 +24,7 @@ import {
   editProfileSchema,
 } from "@/lib/profile-schema";
 import { routes } from "@/lib/routes";
+import { AvatarUpload } from "./avatar-upload";
 
 /** Écran de modification du profil. */
 export function EditProfileContent() {
@@ -67,6 +68,10 @@ function EditProfilePanel({ user }: { user: Utilisateur }) {
           <p className="mt-2 text-sm text-black-60">
             Mets à jour ton nom et tes informations académiques.
           </p>
+
+          <div className="mt-6">
+            <AvatarUpload nom={user.nom} avatarUrl={user.avatarUrl} />
+          </div>
 
           {tree.isPending ? (
             <EditProfileFormSkeleton />
