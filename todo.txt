@@ -2,7 +2,6 @@
 la meilleure maniere de le faire
 
 --tester les sheet sur vrai telephone mobile
--- suggestions lors de la recherche
 
 --- Compte modérateur mock :
     - Email : sandrine.houngbo@etu.univ-lome.tg
@@ -31,13 +30,3 @@ Vous stockez le PDF complet sur R2. Pour la page de détail, vous utilisez l'URL
 dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le MVP. 
 (Ne vous cassez pas la tête avec la génération de mini-PDF pour l'instant).
 
--- on enleve l'email du modal de modification de profil. ca va maintenant se retrouver dans 
-la partie securite de parametres
-
--- corriger l'incoherence de profil admin et parametres au sujet de la securite.
-
---J'étais en train de réfléchir et il y a un truc qui m'est passé par la tête. Si on peut promouvoir 
-quelqu'un dans le rôle de modérateur, on doit pouvoir aussi le rétrograder, non? Ou bien c'est pas bien. 
-Parce que je trouve que la personne peut, peut-être avoir fait des trucs qui n'est pas bien et qui 
-nécessiterait de le rétrograder. Mais si cette fonctionnalité n'existe pas, ce serait difficile de 
-le faire, quoi. Sinon, tu en penses quoi?
