@@ -46,6 +46,7 @@ import {
   TYPES_DOCUMENT,
   type TypeDocument,
   type UpdateProfilePayload,
+  type UpdateUserPreferencesPayload,
   VOTES_DOCUMENT,
   type VoteDocument,
 } from "shared";
@@ -92,6 +93,10 @@ import {
   setMockReaction,
   updateMockDocument,
 } from "./documents";
+import {
+  getMockUserPreferences,
+  updateMockUserPreferences,
+} from "./preferences";
 import { getMockPublicUserProfile } from "./public-users";
 import {
   applyMockModerationAction,
@@ -485,6 +490,16 @@ export async function mockRequest(
 
   if (method === "PATCH" && pathname === "/users/me") {
     return updateMockProfile(readJsonBody<UpdateProfilePayload>(init));
+  }
+
+  if (method === "GET" && pathname === "/users/me/preferences") {
+    return getMockUserPreferences();
+  }
+
+  if (method === "PATCH" && pathname === "/users/me/preferences") {
+    return updateMockUserPreferences(
+      readJsonBody<UpdateUserPreferencesPayload>(init),
+    );
   }
 
   if (method === "POST" && pathname === "/users/me/avatar") {

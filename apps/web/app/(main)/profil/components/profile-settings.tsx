@@ -7,17 +7,12 @@ import { type FormEvent, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FloatingInput } from "@/components/ui/floating-input";
 import { PasswordInput } from "@/components/ui/password-input";
-import { Toggle } from "@/components/ui/toggle";
 import { useSession } from "@/hooks/use-session";
 import { changePassword, deleteMyAccount } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/query-keys";
 import { routes } from "@/lib/routes";
-
-const INITIAL_NOTIFICATIONS = {
-  newDocuments: true,
-  documentInteractions: true,
-};
+import { ProfilePreferences } from "./profile-preferences";
 
 /** Préférences et sécurité du compte personnel. */
 export function ProfileSettings() {
@@ -32,20 +27,9 @@ export function ProfileSettings() {
       router.replace(routes.login);
     },
   });
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
-  const [notificationMessage, setNotificationMessage] = useState<string | null>(
-    null,
-  );
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
-
-  function toggleNotification(key: keyof typeof notifications) {
-    setNotifications((current) => ({ ...current, [key]: !current[key] }));
-    setNotificationMessage(
-      "Les préférences seront enregistrées lorsque l’API du compte sera disponible.",
-    );
-  }
 
   function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,31 +67,7 @@ export function ProfileSettings() {
 
   return (
     <div className="max-w-3xl space-y-12">
-      <section aria-labelledby="profile-notifications-title">
-        <h2
-          id="profile-notifications-title"
-          className="text-xl font-semibold text-black"
-        >
-          Notifications
-        </h2>
-        <div className="mt-4 space-y-4">
-          <Toggle
-            checked={notifications.newDocuments}
-            label="Recevoir un email quand un nouveau document est ajouté dans ma filière."
-            onChange={() => toggleNotification("newDocuments")}
-          />
-          <Toggle
-            checked={notifications.documentInteractions}
-            label="Recevoir un email quand quelqu’un commente ou note mes documents."
-            onChange={() => toggleNotification("documentInteractions")}
-          />
-        </div>
-        {notificationMessage ? (
-          <p role="status" className="mt-3 text-sm text-black-60">
-            {notificationMessage}
-          </p>
-        ) : null}
-      </section>
+      <ProfilePreferences userId={user?.id} />
 
       <section aria-labelledby="profile-security-title">
         <h2

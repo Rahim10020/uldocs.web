@@ -1,6 +1,8 @@
 import {
   CATEGORIES_CONTRIBUTION,
   type CategorieContribution,
+  LANGUES,
+  type Langue,
   ROLES,
   type Role,
   STATUTS_UTILISATEUR,
@@ -52,6 +54,22 @@ export const STATUT_UTILISATEUR_OPTIONS = STATUTS_UTILISATEUR.map((statut) => ({
   value: statut,
   label: STATUT_UTILISATEUR_LABELS[statut],
 }));
+
+/** Libellés des langues proposées dans les préférences de compte. */
+export const LANGUE_LABELS: Record<Langue, string> = {
+  fr: "Français",
+};
+
+/** Options de langue, dérivées de `LANGUES` pour rester exhaustives. */
+export const LANGUE_OPTIONS = LANGUES.map((langue) => ({
+  value: langue,
+  label: LANGUE_LABELS[langue],
+}));
+
+/** Indique si une valeur est une langue prise en charge. */
+export function isLangue(value: string): value is Langue {
+  return LANGUES.includes(value as Langue);
+}
 
 /** Tons des badges de statut (fond plein). */
 export const STATUT_UTILISATEUR_TONES: Record<StatutUtilisateur, string> = {

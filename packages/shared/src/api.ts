@@ -15,6 +15,7 @@ import type {
   CategorieContribution,
   CategorieFaculte,
   FormatDocument,
+  Langue,
   MotifSignalement,
   Role,
   StatutDocument,
@@ -93,6 +94,24 @@ export type UpdateProfilePayload = {
  */
 export type AvatarUploadResponse = {
   avatarUrl: string;
+};
+
+/** Notifications email activables depuis les paramètres du compte. */
+export type NotificationPreferences = {
+  newDocuments: boolean;
+  documentInteractions: boolean;
+};
+
+/** Préférences de compte (GET /users/me/preferences). */
+export type UserPreferences = {
+  langue: Langue;
+  notifications: NotificationPreferences;
+};
+
+/** PATCH /users/me/preferences — merge partiel de `notifications`. */
+export type UpdateUserPreferencesPayload = {
+  langue?: Langue;
+  notifications?: Partial<NotificationPreferences>;
 };
 
 /**

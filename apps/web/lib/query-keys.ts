@@ -31,6 +31,7 @@ export const queryKeys = {
       ["documents", "mine", page, pageSize] as const,
   },
   users: {
+    preferences: (userId: number) => ["users", "preferences", userId] as const,
     publicProfile: (id: number) => ["users", "public-profile", id] as const,
   },
   reports: {

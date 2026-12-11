@@ -32,6 +32,7 @@ export const endpoints = {
   users: {
     me: "/users/me",
     avatar: "/users/me/avatar",
+    preferences: "/users/me/preferences",
     publicProfile: (id: number) => `/users/${id}`,
     publicDocuments: (id: number) => `/users/${id}/documents`,
   },

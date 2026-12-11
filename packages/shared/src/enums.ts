@@ -17,6 +17,14 @@ export type Role = (typeof ROLES)[number];
 export const STATUTS_UTILISATEUR = ["actif", "suspendu", "supprime"] as const;
 export type StatutUtilisateur = (typeof STATUTS_UTILISATEUR)[number];
 
+/**
+ * Langues proposées dans les préférences de compte.
+ * V1 : français uniquement. L'ajout de l'anglais se fera avec l'interface
+ * multilingue (V2).
+ */
+export const LANGUES = ["fr"] as const;
+export type Langue = (typeof LANGUES)[number];
+
 /** Statut de contribution dérivé du nombre de documents uploadés. */
 export const CATEGORIES_CONTRIBUTION = ["utilisateur", "contributeur"] as const;
 export type CategorieContribution = (typeof CATEGORIES_CONTRIBUTION)[number];

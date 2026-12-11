@@ -31,7 +31,7 @@ mais le backend et les tests d'interface restent des chantiers importants.
 | Administration (dashboard, users, documents…)   | P0       | Front         | Fait (mocks), endpoints serveur à faire |
 | Édition / suppression de document               | P0       | Front         | Fait (mocks), endpoints serveur à faire |
 | Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire  |
-| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Onglet fait, persistance à faire        |
+| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Fait (mocks), endpoint serveur à faire  |
 | Retrait sur demande d'auteur                    | P0       | Front + API   | Formulaire fait, file admin à faire     |
 | Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon            |
 | Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Absent                                  |
@@ -116,15 +116,18 @@ classique.
 
 - [x] Onglet Paramètres du profil (`/profil?tab=parametres`). `[Front]`
 - [x] Sécurité du compte : mot de passe, suppression de compte, email. `[Front]`
-- [ ] Ajouter la langue et persister les préférences de notifications. `[Front]`
-- [ ] Définir le contrat et les types partagés des préférences. `[API][Shared]`
-- [ ] Ajouter le mock et le hook de mise à jour. `[Front]`
-- [ ] Ajouter les tests. `[Front]`
+- [x] Ajouter la langue et persister les préférences de notifications. `[Front]`
+- [x] Définir le contrat et les types partagés des préférences. `[API][Shared]`
+- [x] Ajouter le mock et le hook de mise à jour. `[Front]`
+- [x] Ajouter les tests. `[Front]`
+- [ ] Implémenter `GET/PATCH /users/me/preferences` côté serveur. `[API]`
 
 **Notes** :
 
-- Les toggles de notifications sont locaux et annoncent une API indisponible.
-- La langue est actuellement forcée à `"fr"` dans l'upload.
+- Les préférences sont persistées dans le mock (mémoire + `localStorage`) et
+  chargées via `GET /users/me/preferences`.
+- La langue est limitée au français en V1 ; l'upload envoie toujours `"fr"`.
+  L'anglais viendra avec l'interface multilingue (V2).
 
 ### P0.6 — Technique Must
 

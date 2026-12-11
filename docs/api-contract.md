@@ -740,15 +740,17 @@ export type DocumentUpdatePayload = {
 
 ### Profil
 
-| Méthode  | Chemin                 | Entrée                 | Sortie                        |
-| -------- | ---------------------- | ---------------------- | ----------------------------- |
-| `GET`    | `/users/me`            | —                      | `Utilisateur`                 |
-| `DELETE` | `/users/me`            | —                      | `204`                         |
-| `PATCH`  | `/users/me`            | `UpdateProfilePayload` | `Utilisateur`                 |
-| `POST`   | `/users/me/avatar`     | `multipart/form-data`  | `AvatarUploadResponse`        |
-| `GET`    | `/users/me/documents`  | `page`, `pageSize`     | `Paginated<DocumentListItem>` |
-| `GET`    | `/users/:id`           | —                      | `PublicUserProfile`           |
-| `GET`    | `/users/:id/documents` | `page`, `pageSize`     | `Paginated<DocumentListItem>` |
+| Méthode  | Chemin                  | Entrée                         | Sortie                        |
+| -------- | ----------------------- | ------------------------------ | ----------------------------- |
+| `GET`    | `/users/me`             | —                              | `Utilisateur`                 |
+| `DELETE` | `/users/me`             | —                              | `204`                         |
+| `PATCH`  | `/users/me`             | `UpdateProfilePayload`         | `Utilisateur`                 |
+| `POST`   | `/users/me/avatar`      | `multipart/form-data`          | `AvatarUploadResponse`        |
+| `GET`    | `/users/me/preferences` | —                              | `UserPreferences`             |
+| `PATCH`  | `/users/me/preferences` | `UpdateUserPreferencesPayload` | `UserPreferences`             |
+| `GET`    | `/users/me/documents`   | `page`, `pageSize`             | `Paginated<DocumentListItem>` |
+| `GET`    | `/users/:id`            | —                              | `PublicUserProfile`           |
+| `GET`    | `/users/:id/documents`  | `page`, `pageSize`             | `Paginated<DocumentListItem>` |
 
 - `GET /users/:id` et `GET /users/:id/documents` sont publics : aucune session
   n'est requise.
@@ -775,6 +777,38 @@ VALIDATION_ERROR` sinon.
 - L'utilisateur doit être connecté (`401` sinon).
 - L'avatar ne peut pas être défini via `PATCH /users/me` : cet endpoint ne
   modifie que le nom et les informations académiques.
+
+#### Préférences de compte
+
+```ts
+export const LANGUES = ["fr"] as const;
+export type Langue = (typeof LANGUES)[number];
+
+export type NotificationPreferences = {
+  newDocuments: boolean;
+  documentInteractions: boolean;
+};
+
+export type UserPreferences = {
+  langue: Langue;
+  notifications: NotificationPreferences;
+};
+
+export type UpdateUserPreferencesPayload = {
+  langue?: Langue;
+  notifications?: Partial<NotificationPreferences>;
+};
+```
+
+- Ces endpoints exigent une session (`401` sinon).
+- Valeurs par défaut : `langue = "fr"`, `notifications.newDocuments = true`,
+  `notifications.documentInteractions = true`.
+- `PATCH` fusionne les champs fournis : les notifications absentes conservent
+  leur valeur actuelle.
+- Une langue hors de `LANGUES` ou une notification non booléenne renvoie
+  `400 VALIDATION_ERROR`.
+- V1 : seule la langue française est proposée. L'anglais sera ajouté avec
+  l'interface multilingue.
 
 ### Modération et administration (phase finale V1)
 
