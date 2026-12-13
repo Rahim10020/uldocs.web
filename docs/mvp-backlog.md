@@ -26,17 +26,17 @@ Le socle étudiant, modérateur et administrateur est codé côté frontend et b
 sur les mocks. Il reste peu de fonctionnalités **Must** à livrer côté frontend,
 mais le backend et les tests d'interface restent des chantiers importants.
 
-| Chantier                                        | Priorité | Périmètre     | État                                                |
-| ----------------------------------------------- | -------- | ------------- | --------------------------------------------------- |
-| Administration (dashboard, users, documents…)   | P0       | Front         | Fait (mocks), endpoints serveur à faire             |
-| Édition / suppression de document               | P0       | Front         | Fait (mocks), endpoints serveur à faire             |
-| Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire              |
-| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Fait (mocks), endpoint serveur à faire              |
-| Retrait sur demande d'auteur                    | P0       | Front + API   | File admin faite (mocks), endpoints serveur à faire |
-| Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon                        |
-| Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Absent                                              |
-| Tests d'écrans et de hooks                      | P0       | Front         | Absents                                             |
-| Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement                      |
+| Chantier                                        | Priorité | Périmètre     | État                                                    |
+| ----------------------------------------------- | -------- | ------------- | ------------------------------------------------------- |
+| Administration (dashboard, users, documents…)   | P0       | Front         | Fait (mocks), endpoints serveur à faire                 |
+| Édition / suppression de document               | P0       | Front         | Fait (mocks), endpoints serveur à faire                 |
+| Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire                  |
+| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Fait (mocks), endpoint serveur à faire                  |
+| Retrait sur demande d'auteur                    | P0       | Front + API   | File admin faite (mocks), endpoints serveur à faire     |
+| Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon                            |
+| Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Code fait (inactif) ; activation et sauvegardes à faire |
+| Tests d'écrans et de hooks                      | P0       | Front         | Absents                                                 |
+| Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement                          |
 
 ---
 
@@ -385,7 +385,8 @@ Ne pas coder pour l'instant. Décisions du 11 décembre 2026 :
 1. **Aperçu multi-format**.
 2. **File de retrait sur demande d'auteur**.
 3. **Paramètres persistés** (langue, notifications).
-4. **Analytics / monitoring**.
+4. **Premier déploiement**, puis activer PostHog / Sentry et configurer
+   UptimeRobot et les sauvegardes.
 5. **Tests d'écrans et de hooks** (après validation de `@testing-library`).
 6. **P1 par blocs** : auth → upload → communauté → éditorial → technique.
 

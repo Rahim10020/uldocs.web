@@ -462,8 +462,8 @@
     "semantic_hash": ""
   },
   "apps/web/components/ui/search-bar.tsx": {
-    "mtime": 1797116805.7037323,
-    "seen": 1797116962.053352,
+    "mtime": 1797160489.009018,
+    "seen": 1797169046.4608405,
     "ast_hash": "018c6d351422005d45a9314eb4bce2bf",
     "semantic_hash": ""
   },
@@ -1200,8 +1200,8 @@
     "semantic_hash": ""
   },
   "apps/web/hooks/use-register.ts": {
-    "mtime": 1797116599.7125652,
-    "seen": 1797116761.370968,
+    "mtime": 1797160435.049252,
+    "seen": 1797169046.4630525,
     "ast_hash": "3ed6380d0f9da51dbb3c4bc4726512a7",
     "semantic_hash": ""
   },
@@ -1920,9 +1920,9 @@
     "semantic_hash": ""
   },
   "docs/mvp-backlog.md": {
-    "mtime": 1797116903.978868,
-    "seen": 1797116962.084485,
-    "ast_hash": "883d5d1c7fea79b74b7963d7e2ab7b76",
+    "mtime": 1797169021.1998847,
+    "seen": 1797169046.4684663,
+    "ast_hash": "f6ec7a1f77e0652420f43c0e3b9674f0",
     "semantic_hash": ""
   },
   "apps/web/app/(admin)/admin/moderation/[id]/page.tsx": {

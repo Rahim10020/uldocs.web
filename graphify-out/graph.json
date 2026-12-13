@@ -19928,7 +19928,7 @@
       "node_kind": "heading",
       "norm_label": "contraintes de realisation",
       "source_file": "docs/mvp-backlog.md",
-      "source_location": "L436"
+      "source_location": "L437"
     },
     {
       "id": "docs_mvp_backlog_definition_of_done",
@@ -19940,7 +19940,7 @@
       "node_kind": "heading",
       "norm_label": "definition of done",
       "source_file": "docs/mvp-backlog.md",
-      "source_location": "L394"
+      "source_location": "L395"
     },
     {
       "id": "docs_mvp_backlog_dette_technique_et_incoh\u00e9rences_\u00e0_corriger",
@@ -19976,7 +19976,7 @@
       "node_kind": "heading",
       "norm_label": "deja couvert \u2014 ne pas refaire",
       "source_file": "docs/mvp-backlog.md",
-      "source_location": "L414"
+      "source_location": "L415"
     },
     {
       "id": "docs_mvp_backlog_l\u00e9gende",
@@ -106731,7 +106731,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/mvp-backlog.md",
-      "source_location": "L394",
+      "source_location": "L395",
       "weight": 1.0
     },
     {
@@ -106742,7 +106742,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/mvp-backlog.md",
-      "source_location": "L414",
+      "source_location": "L415",
       "weight": 1.0
     },
     {
@@ -106764,7 +106764,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/mvp-backlog.md",
-      "source_location": "L436",
+      "source_location": "L437",
       "weight": 1.0
     },
     {
@@ -110167,5 +110167,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "14f0b4f3f2b3a7d021f51b03b63a3a2f67a84521"
+  "built_at_commit": "894da9519b9524f4b88aa2e3d17c27e0a5beb872"
 }

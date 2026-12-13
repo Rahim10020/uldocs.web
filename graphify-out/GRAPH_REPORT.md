@@ -1,7 +1,7 @@
-# Graph Report - uldocs  (2026-12-12)
+# Graph Report - uldocs  (2026-12-13)
 
 ## Corpus Check
-- 461 files · ~147,033 words
+- 461 files · ~147,051 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `14f0b4f3`
+- Built from commit: `894da951`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
