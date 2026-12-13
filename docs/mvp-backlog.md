@@ -1,6 +1,6 @@
 # Backlog MVP — ce qu'il reste à faire
 
-> Dernière mise à jour : 11 décembre 2026
+> Dernière mise à jour : 12 décembre 2026
 >
 > Périmètre de référence : `docs/mvp-scope.md`
 > Contrat d'API : `docs/api-contract.md`
@@ -144,16 +144,60 @@ classique.
 
 ### P0.6 — Technique Must
 
-- [ ] Analytics : choisir l'outil, instrumenter les événements clés (inscription,
-      upload, téléchargement, signalement). `[Front][Infra]`
-- [ ] Monitoring erreurs : brancher un error boundary global et un outil de remontée. `[Front][Infra]`
-- [ ] Sauvegardes : documenter et automatiser les backups de la base et du stockage. `[Infra]`
+- [x] Choisir PostHog Cloud EU et instrumenter les événements génériques
+      d'inscription, recherche, consultation, téléchargement et upload. `[Front]`
+- [x] Intégrer Sentry au frontend Next.js et signaler les erreurs sans données
+      utilisateur, requête ou breadcrumbs. `[Front]`
+- [ ] Créer les comptes/projets PostHog et Sentry, puis activer les intégrations
+      uniquement après le premier déploiement. Voir la checklist ci-dessous. `[Infra]`
+- [ ] Configurer UptimeRobot après la mise en ligne. `[Infra]`
+- [ ] Choisir et automatiser les sauvegardes PostgreSQL et fichiers, puis tester
+      une restauration. `[Infra]`
 
 **Notes** :
 
-- Aucun outil d'analytics ou de monitoring n'est présent.
-- `app/error.tsx` n'est qu'un écran de secours.
-- Toute nouvelle dépendance doit être validée et ajoutée à `docs/dependencies.md`.
+- Les deux outils sont inactifs par défaut et limités à la production. Ne pas
+  activer de variable ni ajouter de clé avant le premier déploiement.
+- PostHog n'envoie ni page vues, ni saisies, ni autocapture, ni replays. Les
+  événements manuels n'ont aucune propriété métier ; l'identifiant transmis
+  est la valeur partagée `anonymous`, sans identifiant par personne, compte ou
+  document. Aucun `identify` n'est appelé : les statistiques d'utilisateurs
+  uniques ne seront donc pas disponibles.
+- Sentry concerne uniquement `apps/web` (client, serveur et edge), pas l'API
+  Express. Traces, replays, breadcrumbs, IP, cookies, headers, corps de requête,
+  paramètres d'URL et informations utilisateur sont désactivés/retirés.
+- Les source maps ne sont pas envoyées à Sentry. L'ajout d'un token de build et
+  leur publication pourra être décidé plus tard si les traces de pile sont
+  insuffisantes.
+- `app/error.tsx` reste l'écran de secours et transmet l'erreur à Sentry
+  seulement lorsque l'intégration est activée.
+
+#### À faire par le propriétaire après le premier déploiement
+
+1. **Avant le premier déploiement** : laisser les variables d'observabilité
+   absentes ou à `false`/vides. Le site ne doit alors envoyer aucune donnée à
+   PostHog ou Sentry.
+2. **PostHog** : créer le projet sur PostHog Cloud EU, sans ajouter de carte
+   bancaire ; copier sa clé de projet.
+3. **Sentry** : réclamer l'offre GitHub Education, créer l'organisation et le
+   projet Next.js en région UE ; copier le DSN. Ne pas créer/configurer Sentry
+   pour l'API dans cette étape.
+4. **Activer après mise en ligne** : dans l'hébergeur, renseigner
+   `NEXT_PUBLIC_POSTHOG_ENABLED=true`, `NEXT_PUBLIC_POSTHOG_KEY` et
+   `NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`, puis
+   `NEXT_PUBLIC_SENTRY_ENABLED=true` et `NEXT_PUBLIC_SENTRY_DSN`. Redéployer :
+   les variables `NEXT_PUBLIC_*` sont intégrées au build.
+5. **Vérifier** : confirmer dans PostHog que seuls les événements génériques
+   attendus arrivent ; vérifier un événement d'erreur de test dans Sentry puis
+   retirer tout code de test éventuel. Ne pas saisir de données réelles de
+   compte ou de document pendant cette vérification.
+6. **Disponibilité** : créer dans UptimeRobot des contrôles pour le site et
+   l'API, avec alertes email.
+7. **Sauvegardes** : après le choix de l'hébergeur PostgreSQL et du stockage
+   fichiers, définir fréquence/rétention, stocker les exports hors de la base
+   principale et tester une restauration avant d'y conserver des données
+   importantes. Si Neon Free est retenu, son historique de restauration limité
+   ne remplace pas une sauvegarde indépendante.
 
 ### P0.7 — Tests d'écrans et de hooks
 

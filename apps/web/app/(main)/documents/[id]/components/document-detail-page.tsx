@@ -2,7 +2,7 @@
 
 import { FileQuestion, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { CopyrightReportDialog } from "@/components/shared/copyright-report-dialog";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { useDocument } from "@/hooks/use-document";
 import { useSession } from "@/hooks/use-session";
 import { useShareDocument } from "@/hooks/use-share-document";
 import { useSimilarDocuments } from "@/hooks/use-similar-documents";
+import { ANALYTICS_EVENTS, trackAnalyticsEvent } from "@/lib/analytics";
 import { ApiError } from "@/lib/api/client";
 import { documentPageCount, isDocumentOwner } from "@/lib/document-detail";
 import { withNextPath } from "@/lib/next-path";
@@ -43,6 +44,21 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
   >();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const trackedDocumentIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const documentId = query.data?.id;
+
+    if (
+      documentId === undefined ||
+      trackedDocumentIdRef.current === documentId
+    ) {
+      return;
+    }
+
+    trackedDocumentIdRef.current = documentId;
+    trackAnalyticsEvent(ANALYTICS_EVENTS.documentViewed);
+  }, [query.data?.id]);
 
   const closeOptions = useCallback(() => setOptionsOpen(false), []);
   const closeReport = useCallback(() => setReportOpen(false), []);

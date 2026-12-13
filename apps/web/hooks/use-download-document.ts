@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { ANALYTICS_EVENTS, trackAnalyticsEvent } from "@/lib/analytics";
 import { downloadDocument } from "@/lib/api/documents";
 import { withNextPath } from "@/lib/next-path";
 import { queryKeys } from "@/lib/query-keys";
@@ -34,6 +35,7 @@ export function useDownloadDocument() {
     mutationFn: ({ id }: DownloadVariables) => downloadDocument(id),
     onSuccess: ({ url }, { fileName }) => {
       saveFile(url, fileName);
+      trackAnalyticsEvent(ANALYTICS_EVENTS.documentDownloaded);
       void queryClient.invalidateQueries({
         queryKey: queryKeys.documents.all,
       });

@@ -10,6 +10,7 @@ import {
   SEARCH_SUGGESTION_MIN_LENGTH,
   useSearchSuggestions,
 } from "@/hooks/use-search-suggestions";
+import { ANALYTICS_EVENTS, trackAnalyticsEvent } from "@/lib/analytics";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +82,12 @@ export function SearchBar({
     }
   }
 
+  function trackSearch() {
+    if (action === routes.documents && trimmedValue) {
+      trackAnalyticsEvent(ANALYTICS_EVENTS.documentSearch);
+    }
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (!canSuggest) {
       return;
@@ -131,6 +138,7 @@ export function SearchBar({
         ref={containerRef}
         action={action}
         method="get"
+        onSubmit={trackSearch}
         className="relative w-full"
       >
         {Object.entries(hiddenParams ?? {}).map(([name, hiddenValue]) => (
@@ -208,7 +216,10 @@ export function SearchBar({
               href={
                 `${routes.documents}?q=${encodeURIComponent(trimmedValue)}` as Route
               }
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                trackSearch();
+              }}
               className="block border-t border-black-10 px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-black-5"
             >
               Voir tous les résultats

@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { DocumentDetail, TypeDocument } from "shared";
+import { ANALYTICS_EVENTS, trackAnalyticsEvent } from "@/lib/analytics";
 import { createDocument } from "@/lib/api/documents";
 import { ApiError } from "@/lib/api/errors";
 import { buildDocumentFormData } from "@/lib/document-upload";
@@ -83,6 +84,7 @@ export function useCreateDocuments() {
     },
     onSuccess: ({ created }) => {
       if (created.length > 0) {
+        trackAnalyticsEvent(ANALYTICS_EVENTS.documentUploaded);
         void queryClient.invalidateQueries({
           queryKey: queryKeys.documents.all,
         });

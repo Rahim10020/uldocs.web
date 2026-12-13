@@ -13,6 +13,8 @@
 - **Data Fetching** : `@tanstack/react-query`
 - **PDF** : `react-pdf`
 - **Utilitaires** : `clsx`, `tailwind-merge`
+- **Analytics** : `posthog-js` (événements manuels, sans autocapture)
+- **Monitoring erreurs Next.js** : `@sentry/nextjs`
 
 ## Backend (`apps/api`)
 
