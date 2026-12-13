@@ -35,3 +35,6 @@ yarn-error.log*
 
 # PDF.js worker (copié par apps/web/scripts/copy-pdf-worker.mjs)
 apps/web/public/pdf.worker.min.mjs
+
+# Knowledge graph (graphify)
+graphify-out
