@@ -35,7 +35,7 @@ infra.
 | Retrait sur demande d'auteur                    | P0       | Front + API   | File admin faite (mocks), endpoints serveur à faire     |
 | Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon                            |
 | Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Code fait (inactif) ; activation et sauvegardes à faire |
-| Tests d'écrans et de hooks                      | P0       | Front         | Faits (hooks critiques + 6 écrans)                      |
+| Tests d'écrans et de hooks                      | P0       | Front         | Faits (433 tests, couverture admin complète)            |
 | Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement                          |
 
 ---
@@ -61,9 +61,9 @@ infra.
 - [x] Ajouter l'entrée « Administration » dans le menu de compte pour les admins. `[Front]`
 - [x] Espace paramètres admin : sécurité, 2FA, notifications, configuration. `[Front]`
 - [ ] Implémenter les endpoints serveur admin, audit et arborescence. `[API]`
-- [~] Tests admin partiels : écran utilisateurs couvert ; reste dashboard,
-  documents, arborescence, audit, paramètres, retraits d'auteur, détail
-  utilisateur et hooks admin associés. `[Front]`
+- [x] Couvrir les écrans admin : dashboard, utilisateurs, documents, arborescence,
+      journal d'audit, paramètres, retraits d'auteur, détail utilisateur et recherche.
+      Ajouter les tests des hooks admin associés. `[Front]`
 
 ### P0.2 — Cycle de vie du document
 
@@ -209,7 +209,9 @@ classique.
       téléchargement, inscription, création de documents, parcours d'import,
       suggestions, recherche, formulaire de modération). `[Front]`
 - [x] Tester les écrans critiques : recherche, détail document, upload, profil,
-      modération et admin. `[Front]`
+      modération et administration complète. `[Front]`
+- [x] Valider 433 tests frontend Vitest sur 73 fichiers, avec les hooks admin,
+      les mutations, les états d'erreur/vide/chargement et les écrans prioritaires.
 
 ### P0.8 — Backend
 
@@ -391,8 +393,8 @@ Ne pas coder pour l'instant. Décisions du 11 décembre 2026 :
 3. **Paramètres persistés** (langue, notifications).
 4. **Premier déploiement**, puis activer PostHog / Sentry et configurer
    UptimeRobot et les sauvegardes.
-5. **Tests d'écrans et de hooks** : harnais et écrans critiques faits ; reste la
-   couverture admin.
+5. **Tests d'écrans et de hooks** : couverture frontend complète ; maintenir la
+   suite à chaque évolution.
 6. **P1 par blocs** : auth → upload → communauté → éditorial → technique.
 
 ---
