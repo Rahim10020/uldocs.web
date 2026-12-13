@@ -146,6 +146,10 @@ classique.
 
 ### P0.6 — Technique Must
 
+- [x] Décider l'architecture technique P0 : PostgreSQL/Neon, sessions serveur opaques
+      avec cookie HTTP-only sécurisé, Cloudflare R2 pour les fichiers et preuves
+      privées. `[Architecture]`
+
 - [x] Choisir PostHog Cloud EU et instrumenter les événements génériques
       d'inscription, recherche, consultation, téléchargement et upload. `[Front]`
 - [x] Intégrer Sentry au frontend Next.js et signaler les erreurs sans données

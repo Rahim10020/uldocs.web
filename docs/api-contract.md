@@ -42,6 +42,28 @@ type PaginatedResponse<T> = {
 Le client `lib/api/client.ts` retire déjà l'enveloppe : les fonctions
 renvoient directement `data` ou `Paginated<T>`.
 
+### Authentification et fichiers P0
+
+- L'authentification utilise une **session serveur**, identifiée par un cookie
+  opaque `uldDocs_session` transmis avec `HttpOnly`, `Secure` en production et
+  `SameSite=Lax`.
+- Le serveur stocke uniquement l'identifiant hashé de la session dans PostgreSQL
+  et conserve l'utilisateur, sa date d'expiration, la date de création et les
+  métadonnées techniques minimales nécessaires à la révocation.
+- Les cookies doivent être joints aux appels `fetch` par la configuration CORS
+  autorisée avec `credentials: include`. Les JWT ne sont pas utilisés comme
+  mécanisme principal de session.
+- La connexion, la déconnexion, la suspension, la bannissement ou la suppression
+  du compte invalident immédiatement les sessions concernées. La rotation du cookie
+  est obligatoire après inscription, connexion et élévation de privilèges.
+- Les documents, avatars et fichiers publics sont stockés hors PostgreSQL dans
+  Cloudflare R2, avec les métadonnées et clés d'objet en base. L'upload est reçu
+  par Express/`multer` ou via une URL pré-signée si nécessaire.
+- Les preuves de retrait sont privées : aucune URL publique permanente n'est
+  exposée. Le serveur génère une URL temporaire pour un administrateur autorisé.
+- Les valeurs publiques doivent être servies via URL sécurisée/CDN, tandis que les
+  preuves, fichiers supprimés et fichiers temporaires restent privés.
+
 ---
 
 ## 2. Mapping SQL → API

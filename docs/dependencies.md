@@ -28,9 +28,14 @@
 
 - **Framework** : Express, `cors`, `helmet` (sécurité)
 - **Base de données** : Prisma, `@prisma/client`
-- **Auth** : `jsonwebtoken`, `bcryptjs`
+- **Auth** : sessions serveur HTTP-only avec `bcryptjs` pour les mots de passe
 - **Upload** : `multer` (pour recevoir les fichiers)
 - **Stockage** : `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` (pour Cloudflare R2)
+
+Décisions P0 validées : PostgreSQL/Neon, sessions serveur opaques avec cookie
+HTTP-only sécurisé, fichiers publics dans Cloudflare R2/CDN, preuves et avatars
+dans des emplacements privés, JWT réservé aux intégrations internes éventuelles
+et jamais utilisé comme mécanisme principal de session.
 
 ## Règle stricte
 
