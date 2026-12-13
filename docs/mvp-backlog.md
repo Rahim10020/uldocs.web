@@ -201,10 +201,12 @@ classique.
 
 ### P0.7 — Tests d'écrans et de hooks
 
-- [ ] Installer et valider `@testing-library/react` (dépendance à ajouter à
+- [x] Installer et valider `@testing-library/react` (dépendance ajoutée à
       `docs/dependencies.md`). `[Front]`
-- [ ] Tester les hooks de session, de recherche et de mutations. `[Front]`
-- [ ] Tester les écrans critiques : recherche, détail document, upload, profil,
+- [x] Tester les hooks de session, de recherche et de mutations (session,
+      téléchargement, inscription, création de documents, parcours d'import,
+      suggestions, recherche, formulaire de modération). `[Front]`
+- [x] Tester les écrans critiques : recherche, détail document, upload, profil,
       modération et admin. `[Front]`
 
 ### P0.8 — Backend

@@ -16,6 +16,14 @@
 - **Analytics** : `posthog-js` (événements manuels, sans autocapture)
 - **Monitoring erreurs Next.js** : `@sentry/nextjs`
 
+## Tests frontend (`apps/web`)
+
+- **Runner** : `vitest`
+- **DOM** : `jsdom`
+- **Rendu et interactions** : `@testing-library/react`, `@testing-library/dom`,
+  `@testing-library/user-event`
+- **Matchers DOM** : `@testing-library/jest-dom`
+
 ## Backend (`apps/api`)
 
 - **Framework** : Express, `cors`, `helmet` (sécurité)
