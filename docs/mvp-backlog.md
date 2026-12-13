@@ -1,6 +1,6 @@
 # Backlog MVP — ce qu'il reste à faire
 
-> Dernière mise à jour : 12 décembre 2026
+> Dernière mise à jour : 13 décembre 2026
 >
 > Périmètre de référence : `docs/mvp-scope.md`
 > Contrat d'API : `docs/api-contract.md`
@@ -23,8 +23,8 @@
 ## Résumé
 
 Le socle étudiant, modérateur et administrateur est codé côté frontend et branché
-sur les mocks. Il reste peu de fonctionnalités **Must** à livrer côté frontend,
-mais le backend et les tests d'interface restent des chantiers importants.
+sur les mocks. Il reste le backend, la couverture de tests admin et l'activation
+infra.
 
 | Chantier                                        | Priorité | Périmètre     | État                                                    |
 | ----------------------------------------------- | -------- | ------------- | ------------------------------------------------------- |
@@ -35,7 +35,7 @@ mais le backend et les tests d'interface restent des chantiers importants.
 | Retrait sur demande d'auteur                    | P0       | Front + API   | File admin faite (mocks), endpoints serveur à faire     |
 | Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon                            |
 | Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Code fait (inactif) ; activation et sauvegardes à faire |
-| Tests d'écrans et de hooks                      | P0       | Front         | Absents                                                 |
+| Tests d'écrans et de hooks                      | P0       | Front         | Faits (hooks critiques + 6 écrans)                      |
 | Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement                          |
 
 ---
@@ -61,7 +61,9 @@ mais le backend et les tests d'interface restent des chantiers importants.
 - [x] Ajouter l'entrée « Administration » dans le menu de compte pour les admins. `[Front]`
 - [x] Espace paramètres admin : sécurité, 2FA, notifications, configuration. `[Front]`
 - [ ] Implémenter les endpoints serveur admin, audit et arborescence. `[API]`
-- [ ] Ajouter les tests d'écrans et de hooks admin. `[Front]`
+- [~] Tests admin partiels : écran utilisateurs couvert ; reste dashboard,
+  documents, arborescence, audit, paramètres, retraits d'auteur, détail
+  utilisateur et hooks admin associés. `[Front]`
 
 ### P0.2 — Cycle de vie du document
 
@@ -389,7 +391,8 @@ Ne pas coder pour l'instant. Décisions du 11 décembre 2026 :
 3. **Paramètres persistés** (langue, notifications).
 4. **Premier déploiement**, puis activer PostHog / Sentry et configurer
    UptimeRobot et les sauvegardes.
-5. **Tests d'écrans et de hooks** (après validation de `@testing-library`).
+5. **Tests d'écrans et de hooks** : harnais et écrans critiques faits ; reste la
+   couverture admin.
 6. **P1 par blocs** : auth → upload → communauté → éditorial → technique.
 
 ---
