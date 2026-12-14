@@ -7,7 +7,9 @@ Monorepo pnpm + Turborepo pour une plateforme de partage de documents.
 - **Frontend** : `apps/web` — Next.js App Router, TypeScript, Tailwind CSS pur.
 - **Backend** : `apps/api` — Express, Prisma. Le schéma de référence est
   `docs/database.sql`.
-- **Mon rôle** : je code **uniquement le frontend**. Ne touche pas à `apps/api`.
+- **Périmètre autorisé** : le frontend (`apps/web`) et le backend P0 (`apps/api`)
+  sont maintenant dans le périmètre de travail. Respecte les contrats et règles
+  ci-dessous pour les deux côtés.
 - `packages/shared/` — types partagés : à importer, jamais à modifier sans demande explicite.
 
 ## 📚 Documentation de référence (À LIRE OBLIGATOIREMENT)
@@ -24,6 +26,17 @@ Avant de générer du code, lis :
 - `docs/academic-data.md` : **LES DONNÉES DE L'UL**. Utilise ce fichier pour générer les mocks (facultés, filières, niveaux) et ne jamais inventer de données.
 - `docs/database.sql` — le schéma de référence de la base de données (modèle de
   données du backend, dont découlent les types exposés au frontend).
+
+Pour le backend, `docs/api-contract.md` reste la source de vérité des endpoints
+et DTO, et `docs/database.sql` celle du modèle de données. Toute évolution du
+contrat se fait d'abord dans `docs/api-contract.md`, puis dans
+`packages/shared` uniquement sur demande explicite.
+
+Les migrations Prisma/Neon doivent être non destructives par défaut. Ne supprime
+pas de données, de tables ou de colonnes et ne réinitialise pas une branche/base
+sans accord explicite. Vérifie la branche Neon cible avant d'appliquer une
+migration ; privilégie une branche de développement pour les nouvelles
+migrations. Ne jamais afficher ni commiter les secrets de `.env` ou `.env.local`.
 
 ## 🛠️ Stack technique (frontend)
 
