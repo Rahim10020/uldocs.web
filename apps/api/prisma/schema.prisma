@@ -1,0 +1,591 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CategoryFaculte {
+  faculte
+  ecole
+  institut
+
+  @@map("categorie_faculte")
+}
+
+enum Role {
+  etudiant
+  moderateur
+  admin
+}
+
+enum StatutUtilisateur {
+  actif
+  suspendu
+  supprime
+}
+
+enum TypeDocument {
+  cours
+  annale
+  corrige
+  resume
+  td
+  autre
+}
+
+enum FormatDocument {
+  pdf
+  docx
+  pptx
+  image
+}
+
+enum StatutDocument {
+  en_attente
+  valide
+  signale
+  retire
+}
+
+enum VoteDocument {
+  utile
+  inutile
+}
+
+enum MotifSignalement {
+  contenu_illegal
+  erreur
+  doublon
+  mal_classe
+  qualite
+  droit_auteur
+  autre
+}
+
+enum StatutSignalement {
+  ouvert
+  en_cours
+  traite
+  rejete
+}
+
+enum ActionModeration {
+  valider
+  retirer
+  avertir
+  suspendre
+  bannir
+}
+
+enum StatutDemandeRetrait {
+  en_attente
+  retiree
+  refusee
+}
+
+enum ActionDemandeRetrait {
+  retirer
+  refuser
+}
+
+enum SujetSupport {
+  bug
+  document
+  compte
+  autre
+}
+
+model Faculte {
+  id          Int             @id @default(autoincrement())
+  nom         String          @unique
+  code        String          @unique
+  categorie   CategoryFaculte
+  description String?
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  filieres     Filiere[]
+  enseignants  Enseignant[]
+  utilisateurs Utilisateur[]
+
+  @@map("FACULTE")
+}
+
+model Filiere {
+  id        Int      @id @default(autoincrement())
+  nom       String
+  code      String?
+  faculteId Int      @map("faculte_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  faculte      Faculte       @relation(fields: [faculteId], references: [id])
+  niveaux      Niveau[]
+  utilisateurs Utilisateur[]
+
+  @@unique([nom, faculteId])
+  @@map("FILIERE")
+}
+
+model Niveau {
+  id        Int    @id @default(autoincrement())
+  nom       String
+  ordre     Int
+  filiereId Int    @map("filiere_id")
+
+  filiere      Filiere       @relation(fields: [filiereId], references: [id])
+  semestres    Semestre[]
+  utilisateurs Utilisateur[]
+
+  @@map("NIVEAU")
+}
+
+model Semestre {
+  id       Int    @id @default(autoincrement())
+  nom      String
+  ordre    Int
+  niveauId Int    @map("niveau_id")
+
+  niveau Niveau @relation(fields: [niveauId], references: [id])
+  ues    UE[]
+
+  @@map("SEMESTRE")
+}
+
+model UE {
+  id         Int      @id @default(autoincrement())
+  nom        String
+  code       String?
+  aliases    String?
+  semestreId Int      @map("semestre_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  semestre  Semestre   @relation(fields: [semestreId], references: [id])
+  documents Document[]
+
+  @@unique([nom, semestreId])
+  @@map("UE")
+}
+
+model Enseignant {
+  id        Int      @id @default(autoincrement())
+  nom       String
+  faculteId Int?     @map("faculte_id")
+  email     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  faculte   Faculte?   @relation(fields: [faculteId], references: [id])
+  documents Document[]
+
+  @@map("ENSEIGNANT")
+}
+
+model Utilisateur {
+  id                Int               @id @default(autoincrement())
+  nom               String
+  email             String            @unique
+  motDePasseHash    String            @map("mot_de_passe_hash")
+  avatarUrl         String?           @map("avatar_url")
+  role              Role              @default(etudiant)
+  statut            StatutUtilisateur @default(actif)
+  faculteId         Int?              @map("faculte_id")
+  filiereId         Int?              @map("filiere_id")
+  niveauId          Int?              @map("niveau_id")
+  emailVerifie      Boolean           @default(false) @map("email_verifie")
+  points            Int               @default(0)
+  dateInscription   DateTime          @default(now()) @map("date_inscription")
+  derniereConnexion DateTime?         @map("derniere_connexion")
+
+  faculte Faculte? @relation(fields: [faculteId], references: [id])
+  filiere Filiere? @relation(fields: [filiereId], references: [id])
+  niveau  Niveau?  @relation(fields: [niveauId], references: [id])
+
+  documents               Document[]
+  versions                DocumentVersion[]
+  notations               Notation[]
+  reactions               Reaction[]
+  commentaires            Commentaire[]
+  favoris                 Favori[]
+  telechargements         Telechargement[]
+  signalementsCrees       Signalement[]          @relation("SignalementSignaleur")
+  rapportsTraites         Signalement[]          @relation("SignalementTraitePar")
+  actionsModeration       ModerationAction[]     @relation("ModerateurAction")
+  ciblesModeration        ModerationAction[]     @relation("UtilisateurCible")
+  audits                  JournalAudit[]
+  utilisateurBadges       UtilisateurBadge[]
+  badgesAttribues         UtilisateurBadge[]     @relation("BadgeAttribuePar")
+  historiquesPoints       HistoriquePoints[]
+  notifications           Notification[]
+  sessions                Session[]
+  preference              PreferenceUtilisateur?
+  deuxFacteurs            TwoFactorAccount?
+  resetTokens             PasswordResetToken[]
+  demandesRetraitTraitees DemandeRetrait[]       @relation("DemandeRetraitTraitee")
+  supportReports          SupportReport[]
+  adminSettings           AdminSetting[]
+
+  @@map("UTILISATEUR")
+}
+
+model Document {
+  id                Int            @id @default(autoincrement())
+  titre             String
+  description       String?
+  type              TypeDocument
+  ueId              Int            @map("ue_id")
+  enseignantId      Int?           @map("enseignant_id")
+  anneeAcademique   String         @map("annee_academique")
+  fichierUrl        String         @map("fichier_url")
+  format            FormatDocument
+  tailleKo          Int            @map("taille_ko")
+  nbPages           Int?           @map("nb_pages")
+  langue            String         @default("fr")
+  uploaderId        Int            @map("uploader_id")
+  statut            StatutDocument @default(en_attente)
+  nbVues            Int            @default(0) @map("nb_vues")
+  nbTelechargements Int            @default(0) @map("nb_telechargements")
+  noteMoyenne       Decimal        @default(0) @map("note_moyenne") @db.Decimal(3, 2)
+  dateUpload        DateTime       @default(now()) @map("date_upload")
+  dateMiseAJour     DateTime       @default(now()) @map("date_mise_a_jour")
+
+  ue                   UE                 @relation(fields: [ueId], references: [id])
+  enseignant           Enseignant?        @relation(fields: [enseignantId], references: [id])
+  uploader             Utilisateur        @relation(fields: [uploaderId], references: [id])
+  tags                 DocumentTag[]
+  versions             DocumentVersion[]
+  notations            Notation[]
+  reactions            Reaction[]
+  commentaires         Commentaire[]
+  favoris              Favori[]
+  telechargements      Telechargement[]
+  signalementsDocument Signalement[]
+  actionsModeration    ModerationAction[]
+
+  @@index([titre])
+  @@index([statut, dateUpload])
+  @@index([ueId, statut])
+  @@index([uploaderId])
+  @@map("DOCUMENT")
+}
+
+model Tag {
+  id        Int           @id @default(autoincrement())
+  nom       String        @unique
+  createdAt DateTime      @default(now()) @map("created_at")
+  documents DocumentTag[]
+
+  @@map("TAG")
+}
+
+model DocumentTag {
+  documentId Int @map("document_id")
+  tagId      Int @map("tag_id")
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, tagId])
+  @@map("DOCUMENT_TAG")
+}
+
+model DocumentVersion {
+  id           Int      @id @default(autoincrement())
+  documentId   Int      @map("document_id")
+  fichierUrl   String   @map("fichier_url")
+  tailleKo     Int?     @map("taille_ko")
+  commentaire  String?
+  uploadeParId Int?     @map("uploade_par")
+  dateVersion  DateTime @default(now()) @map("date_version")
+
+  document   Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  uploadePar Utilisateur? @relation(fields: [uploadeParId], references: [id])
+
+  @@map("VERSION_DOCUMENT")
+}
+
+model Notation {
+  documentId    Int      @map("document_id")
+  utilisateurId Int      @map("utilisateur_id")
+  note          Int
+  commentaire   String?
+  dateNotation  DateTime @default(now()) @map("date_notation")
+
+  document    Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, utilisateurId])
+  @@map("NOTATION")
+}
+
+model Reaction {
+  documentId    Int          @map("document_id")
+  utilisateurId Int          @map("utilisateur_id")
+  valeur        VoteDocument
+  dateReaction  DateTime     @default(now()) @map("date_reaction")
+
+  document    Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, utilisateurId])
+  @@map("REACTION")
+}
+
+model Commentaire {
+  id              Int      @id @default(autoincrement())
+  documentId      Int      @map("document_id")
+  utilisateurId   Int      @map("utilisateur_id")
+  parentId        Int?     @map("parent_id")
+  contenu         String
+  statut          String   @default("visible")
+  dateCommentaire DateTime @default(now()) @map("date_commentaire")
+
+  document    Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur   @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  parent      Commentaire?  @relation("CommentaireParent", fields: [parentId], references: [id])
+  enfants     Commentaire[] @relation("CommentaireParent")
+
+  @@map("COMMENTAIRE")
+}
+
+model Favori {
+  utilisateurId Int      @map("utilisateur_id")
+  documentId    Int      @map("document_id")
+  dateAjout     DateTime @default(now()) @map("date_ajout")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  document    Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([utilisateurId, documentId])
+  @@map("FAVORI")
+}
+
+model Telechargement {
+  id                 Int      @id @default(autoincrement())
+  documentId         Int      @map("document_id")
+  utilisateurId      Int?     @map("utilisateur_id")
+  dateTelechargement DateTime @default(now()) @map("date_telechargement")
+  ip                 String?
+
+  document    Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id])
+
+  @@map("TELECHARGEMENT")
+}
+
+model Signalement {
+  id              Int               @id @default(autoincrement())
+  documentId      Int               @map("document_id")
+  signaleurId     Int               @map("signaleur_id")
+  motif           MotifSignalement
+  commentaire     String?
+  statut          StatutSignalement @default(ouvert)
+  traiteParId     Int?              @map("traite_par")
+  dateSignalement DateTime          @default(now()) @map("date_signalement")
+  dateTraitement  DateTime?         @map("date_traitement")
+
+  document  Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  signaleur Utilisateur  @relation("SignalementSignaleur", fields: [signaleurId], references: [id])
+  traitePar Utilisateur? @relation("SignalementTraitePar", fields: [traiteParId], references: [id])
+
+  @@index([statut, dateSignalement])
+  @@map("SIGNALEMENT")
+}
+
+model ModerationAction {
+  id                 Int              @id @default(autoincrement())
+  moderateurId       Int              @map("moderateur_id")
+  documentId         Int?             @map("document_id")
+  utilisateurCibleId Int?             @map("utilisateur_cible_id")
+  action             ActionModeration
+  raison             String?
+  dateAction         DateTime         @default(now()) @map("date_action")
+
+  moderateur       Utilisateur  @relation("ModerateurAction", fields: [moderateurId], references: [id])
+  document         Document?    @relation(fields: [documentId], references: [id])
+  utilisateurCible Utilisateur? @relation("UtilisateurCible", fields: [utilisateurCibleId], references: [id])
+
+  @@map("MODERATION_ACTION")
+}
+
+model JournalAudit {
+  id            Int      @id @default(autoincrement())
+  utilisateurId Int?     @map("utilisateur_id")
+  action        String
+  cibleType     String?  @map("cible_type")
+  cibleId       Int?     @map("cible_id")
+  details       String?
+  ip            String?
+  dateAction    DateTime @default(now()) @map("date_action")
+
+  utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id])
+
+  @@index([dateAction])
+  @@index([utilisateurId, dateAction])
+  @@map("JOURNAL_AUDIT")
+}
+
+model Badge {
+  id               Int      @id @default(autoincrement())
+  nom              String   @unique
+  description      String?
+  iconeUrl         String?  @map("icone_url")
+  conditionType    String   @map("condition_type")
+  conditionValeur  Int?     @map("condition_valeur")
+  pointsRecompense Int      @default(0) @map("points_recompense")
+  actif            Boolean  @default(true)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  utilisateurs UtilisateurBadge[]
+
+  @@map("BADGE")
+}
+
+model UtilisateurBadge {
+  id            Int      @id @default(autoincrement())
+  utilisateurId Int      @map("utilisateur_id")
+  badgeId       Int      @map("badge_id")
+  dateObtention DateTime @default(now()) @map("date_obtention")
+  attribueParId Int?     @map("attribue_par")
+
+  utilisateur Utilisateur  @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  badge       Badge        @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  attribuePar Utilisateur? @relation("BadgeAttribuePar", fields: [attribueParId], references: [id])
+
+  @@unique([utilisateurId, badgeId])
+  @@map("UTILISATEUR_BADGE")
+}
+
+model HistoriquePoints {
+  id            Int      @id @default(autoincrement())
+  utilisateurId Int      @map("utilisateur_id")
+  points        Int
+  raison        String
+  referenceType String?  @map("reference_type")
+  referenceId   Int?     @map("reference_id")
+  dateAjout     DateTime @default(now()) @map("date_ajout")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@map("HISTORIQUE_POINTS")
+}
+
+model Notification {
+  id            Int      @id @default(autoincrement())
+  utilisateurId Int      @map("utilisateur_id")
+  type          String
+  titre         String
+  message       String?
+  lien          String?
+  lue           Boolean  @default(false)
+  dateCreation  DateTime @default(now()) @map("date_creation")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@map("NOTIFICATION")
+}
+
+model Session {
+  id              Int       @id @default(autoincrement())
+  utilisateurId   Int       @map("utilisateur_id")
+  identifiantHash String    @unique @map("identifiant_hash")
+  expiresAt       DateTime  @map("expires_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  lastSeenAt      DateTime? @map("last_seen_at")
+  ipHash          String?   @map("ip_hash")
+  userAgent       String?   @map("user_agent")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@index([utilisateurId, expiresAt])
+  @@map("SESSION")
+}
+
+model PreferenceUtilisateur {
+  utilisateurId                   Int      @id @map("utilisateur_id")
+  langue                          String   @default("fr")
+  notificationsEmail              Boolean  @default(true) @map("notifications_email")
+  notificationsNouvellesDocuments Boolean  @default(true) @map("notifications_nouvelles_documents")
+  notificationsReponses           Boolean  @default(true) @map("notifications_reponses")
+  dateMiseAJour                   DateTime @default(now()) @map("date_mise_a_jour")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@map("PREFERENCE_UTILISATEUR")
+}
+
+model AdminSetting {
+  cle           String   @id
+  valeur        Json
+  dateMiseAJour DateTime @default(now()) @map("date_mise_a_jour")
+  misAJourParId Int?     @map("mis_a_jour_par")
+
+  misAJourPar Utilisateur? @relation(fields: [misAJourParId], references: [id])
+
+  @@map("ADMIN_SETTING")
+}
+
+model DemandeRetrait {
+  id              Int                   @id @default(autoincrement())
+  nomComplet      String                @map("nom_complet")
+  email           String
+  documentUrl     String                @map("document_url")
+  titreDocument   String                @map("titre_document")
+  message         String
+  certification   Boolean               @default(false)
+  preuveObjectKey String?               @map("preuve_object_key")
+  preuveNom       String?               @map("preuve_nom")
+  preuveTailleKo  Int?                  @map("preuve_taille_ko")
+  statut          StatutDemandeRetrait  @default(en_attente)
+  traiteParId     Int?                  @map("traite_par")
+  decision        ActionDemandeRetrait?
+  raisonDecision  String?               @map("raison_decision")
+  dateSoumission  DateTime              @default(now()) @map("date_soumission")
+  dateTraitement  DateTime?             @map("date_traitement")
+
+  traitePar Utilisateur? @relation("DemandeRetraitTraitee", fields: [traiteParId], references: [id])
+
+  @@index([statut, dateSoumission])
+  @@map("DEMANDE_RETRAIT")
+}
+
+model SupportReport {
+  id            Int          @id @default(autoincrement())
+  sujet         SujetSupport
+  details       String
+  email         String?
+  documentUrl   String?      @map("document_url")
+  utilisateurId Int?         @map("utilisateur_id")
+  dateCreation  DateTime     @default(now()) @map("date_creation")
+
+  utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id])
+
+  @@map("SUPPORT_REPORT")
+}
+
+model TwoFactorAccount {
+  utilisateurId      Int       @id @map("utilisateur_id")
+  secretChiffre      String    @map("secret_chiffre")
+  enabled            Boolean   @default(false)
+  recoveryCodeHashes Json      @default("[]") @map("recovery_code_hashes")
+  dateActivation     DateTime? @map("date_activation")
+  dateMiseAJour      DateTime  @default(now()) @map("date_mise_a_jour")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@map("TWO_FACTOR_ACCOUNT")
+}
+
+model PasswordResetToken {
+  id            Int       @id @default(autoincrement())
+  utilisateurId Int       @map("utilisateur_id")
+  tokenHash     String    @unique @map("token_hash")
+  expiresAt     DateTime  @map("expires_at")
+  usedAt        DateTime? @map("used_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@index([utilisateurId, expiresAt])
+  @@map("PASSWORD_RESET_TOKEN")
+}

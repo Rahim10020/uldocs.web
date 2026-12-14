@@ -14,6 +14,9 @@ out
 coverage
 *.tsbuildinfo
 
+# Generated Prisma Client
+apps/api/src/generated/prisma
+
 # Env (keep the examples)
 .env
 .env.local

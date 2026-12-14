@@ -7,17 +7,24 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file=.env dist/server.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:generate": "node --env-file=.env prisma generate --config prisma.config.ts",
+    "db:migrate": "node --env-file=.env prisma migrate dev --config prisma.config.ts",
+    "db:deploy": "node --env-file=.env prisma migrate deploy --config prisma.config.ts",
+    "db:push": "node --env-file=.env prisma db push --config prisma.config.ts",
+    "db:studio": "node --env-file=.env prisma studio --config prisma.config.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "cors": "latest",
     "express": "latest",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
+    "pg": "^8.23.1",
     "shared": "workspace:*"
   },
   "devDependencies": {
