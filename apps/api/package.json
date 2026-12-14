@@ -10,8 +10,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@prisma/client": "^7.10.1",
+    "bcryptjs": "^3.0.3",
     "cors": "latest",
     "express": "latest",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "shared": "workspace:*"
   },
   "devDependencies": {
@@ -19,6 +25,7 @@
     "@types/express": "latest",
     "@types/node": "latest",
     "@types/supertest": "latest",
+    "prisma": "7.10.1",
     "supertest": "latest",
     "tsx": "latest",
     "typescript": "latest",
