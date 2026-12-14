@@ -401,6 +401,20 @@ describe("mot de passe oublié", () => {
     expect(stored.tokenHash).not.toBe(token);
   });
 
+  it("répond 204 même si l'envoi de l'email échoue", async () => {
+    await register();
+    sendPasswordResetEmail.mockRejectedValueOnce(
+      new Error("Brevo indisponible"),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const res = await request(app)
+      .post("/auth/forgot-password")
+      .send({ email: validUser.email });
+
+    expect(res.status).toBe(204);
+  });
+
   it("n'envoie rien pour un compte suspendu", async () => {
     const registered = await register();
     store.patchUser(registered.body.data.id, { statut: "suspendu" });

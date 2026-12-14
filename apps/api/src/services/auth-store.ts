@@ -18,6 +18,11 @@ export type NewUser = {
   niveauId: number | null;
 };
 
+/** Champs du profil modifiables par l'utilisateur (`PATCH /users/me`). */
+export type ProfilePatch = Partial<
+  Pick<UserRow, "nom" | "faculteId" | "filiereId" | "niveauId">
+>;
+
 export type NewSession = {
   utilisateurId: number;
   identifiantHash: string;
@@ -71,6 +76,13 @@ export function recordLogin(id: number, at: Date): Promise<UserRow> {
     where: { id },
     data: { derniereConnexion: at },
   });
+}
+
+export function updateUserProfile(
+  id: number,
+  patch: ProfilePatch,
+): Promise<UserRow> {
+  return getPrisma().utilisateur.update({ where: { id }, data: patch });
 }
 
 /** Vérifie que la filière appartient à la faculté et le niveau à la filière. */

@@ -201,7 +201,15 @@ export async function forgotPassword(email: string): Promise<void> {
   const link = new URL("/reinitialiser-mot-de-passe", webOrigin);
   link.searchParams.set("token", token);
 
-  await sendPasswordResetEmail(user.email, link.toString());
+  try {
+    await sendPasswordResetEmail(user.email, link.toString());
+  } catch (error) {
+    // Répondre 204 quand même : une erreur visible révélerait que le compte existe.
+    console.error(
+      "[auth] Échec de l'envoi de l'email de réinitialisation",
+      error,
+    );
+  }
 }
 
 export async function resetPassword(input: {

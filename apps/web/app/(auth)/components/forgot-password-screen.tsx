@@ -10,6 +10,7 @@ import { FloatingInput } from "@/components/ui/floating-input";
 import { LoadingDots } from "@/components/ui/loading-dots";
 import { useForgotPassword } from "@/hooks/use-forgot-password";
 import { useNextPath } from "@/hooks/use-next-path";
+import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 import {
   type ForgotPasswordFormValues,
   forgotPasswordSchema,
@@ -51,9 +52,11 @@ export function ForgotPasswordScreen({ mode }: { mode: AuthMode }) {
     try {
       await forgotMutation.mutateAsync(values.email);
       setSent(true);
-    } catch {
+    } catch (error) {
       setApiError(
-        "Impossible d’envoyer le lien pour le moment. Réessaie dans un instant.",
+        hasApiErrorCode(error, "RATE_LIMITED")
+          ? RATE_LIMITED_MESSAGE
+          : "Impossible d’envoyer le lien pour le moment. Réessaie dans un instant.",
       );
     }
   }

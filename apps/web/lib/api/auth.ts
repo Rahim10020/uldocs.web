@@ -87,3 +87,14 @@ export function forgotPassword(email: string): Promise<void> {
     body: JSON.stringify({ email }),
   });
 }
+
+/** POST /auth/reset-password */
+export function resetPassword(payload: {
+  token: string;
+  motDePasse: string;
+}): Promise<void> {
+  return apiFetch<void>(endpoints.auth.resetPassword, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

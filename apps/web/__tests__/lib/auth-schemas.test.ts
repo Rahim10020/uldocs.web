@@ -3,6 +3,7 @@ import {
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
+  resetPasswordSchema,
 } from "@/lib/auth-schemas";
 
 describe("schémas d’authentification", () => {
@@ -70,5 +71,42 @@ describe("schémas d’authentification", () => {
         email: "akouvi@etu.univ-lome.tg",
       }).success,
     ).toBe(true);
+  });
+
+  it("accepte un nouveau mot de passe confirmé", () => {
+    const result = resetPasswordSchema.safeParse({
+      motDePasse: "nouveau-mdp-2026",
+      confirmation: "nouveau-mdp-2026",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("refuse un nouveau mot de passe trop court ou mal confirmé", () => {
+    const tooShort = resetPasswordSchema.safeParse({
+      motDePasse: "court",
+      confirmation: "court",
+    });
+    const mismatch = resetPasswordSchema.safeParse({
+      motDePasse: "nouveau-mdp-2026",
+      confirmation: "autre-mdp-2026",
+    });
+
+    expect(tooShort.success).toBe(false);
+    expect(mismatch.success).toBe(false);
+
+    if (!mismatch.success) {
+      expect(mismatch.error.flatten().fieldErrors.confirmation).toBeDefined();
+    }
+  });
+
+  it("refuse un mot de passe de plus de 72 caractères, comme l'API", () => {
+    const value = "a".repeat(73);
+    const result = resetPasswordSchema.safeParse({
+      motDePasse: value,
+      confirmation: value,
+    });
+
+    expect(result.success).toBe(false);
   });
 });

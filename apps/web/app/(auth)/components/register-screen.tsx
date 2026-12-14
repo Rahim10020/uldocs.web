@@ -11,7 +11,7 @@ import { useAdminSettings } from "@/hooks/use-admin-settings";
 import { useNextPath } from "@/hooks/use-next-path";
 import { useRegister } from "@/hooks/use-register";
 import { useUpdateProfile } from "@/hooks/use-update-profile";
-import { ApiError } from "@/lib/api/errors";
+import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 import type { RegisterFormValues } from "@/lib/auth-schemas";
 import { routes } from "@/lib/routes";
 import type { AcademicDraft, AuthMode, RegisterStage } from "@/types/auth";
@@ -56,9 +56,11 @@ export function RegisterScreen({ mode }: { mode: AuthMode }) {
       setStage("onboarding");
     } catch (error) {
       setApiError(
-        error instanceof ApiError && error.status === 409
+        hasApiErrorCode(error, "CONFLICT")
           ? "Cet email est déjà utilisé. Essaie de te connecter."
-          : "Impossible de créer ton compte pour le moment. Réessaie.",
+          : hasApiErrorCode(error, "RATE_LIMITED")
+            ? RATE_LIMITED_MESSAGE
+            : "Impossible de créer ton compte pour le moment. Réessaie.",
       );
     }
   }

@@ -1,18 +1,35 @@
-import type { ApiResponse, Paginated, PaginatedResponse } from "shared";
+import type {
+  ApiResponse,
+  ErrorResponse,
+  Paginated,
+  PaginatedResponse,
+} from "shared";
 import { ApiError } from "./errors";
+import { isLiveEndpoint } from "./live-endpoints";
 
 export { ApiError };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 /**
- * Bascule mock/réel : une seule variable d'environnement.
- * Quand le backend est prêt, passer NEXT_PUBLIC_USE_MOCKS à false.
+ * Bascule mock/réel, via `NEXT_PUBLIC_USE_MOCKS` :
+ * - `true` : les endpoints de `live-endpoints.ts` appellent l'API, les autres
+ *   restent mockés (migration progressive) ;
+ * - `all` : tout est mocké (frontend seul, sans API) ;
+ * - `false` ou absent : tout appelle l'API.
  */
-const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+const MOCK_MODE = process.env.NEXT_PUBLIC_USE_MOCKS;
+
+function shouldMock(method: string, path: string): boolean {
+  if (MOCK_MODE === "all") {
+    return true;
+  }
+
+  return MOCK_MODE === "true" && !isLiveEndpoint(method, path);
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  if (USE_MOCKS) {
+  if (shouldMock(init?.method ?? "GET", path)) {
     // Import dynamique : les mocks ne sont pas embarqués en production.
     const { mockRequest } = await import("../mocks/handlers");
     return (await mockRequest(path, init)) as T;
@@ -33,14 +50,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return undefined as T;
   }
 
-  const payload = (await response
-    .json()
-    .catch(() => null)) as ApiResponse<T> | null;
+  const payload = (await response.json().catch(() => null)) as
+    ApiResponse<T> | ErrorResponse | null;
 
   if (!response.ok || !payload?.ok) {
+    const failure = payload && !payload.ok ? (payload as ErrorResponse) : null;
+
     throw new ApiError(
-      payload && !payload.ok ? payload.error : `Erreur ${response.status}`,
+      failure?.error ?? `Erreur ${response.status}`,
       response.status,
+      failure?.code,
     );
   }
 

@@ -594,6 +594,20 @@ export async function mockRequest(
     return undefined;
   }
 
+  if (method === "POST" && pathname === "/auth/reset-password") {
+    const body = readJsonBody<{ token?: unknown }>(init);
+
+    if (typeof body.token !== "string" || body.token === "expire") {
+      throw new ApiError(
+        "Ce lien de réinitialisation est invalide ou a expiré.",
+        400,
+        "VALIDATION_ERROR",
+      );
+    }
+
+    return undefined;
+  }
+
   if (method === "POST" && pathname === "/auth/change-password") {
     const body = readJsonBody<{ currentPassword: string; newPassword: string }>(
       init,

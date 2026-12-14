@@ -50,12 +50,12 @@ migrations. Ne jamais afficher ni commiter les secrets de `.env` ou `.env.local`
 
 ## 📦 Dépendances
 
-La liste des dépendances autorisées est dans `docs/dependencies.md`. Elle fait
-foi : rien d'autre ne doit être installé.
+Les dépendances du projet sont listées dans `docs/dependencies.md`, avec la
+raison de chaque choix.
 
-- **Ne jamais installer une dépendance absente de cette liste.**
-- Si une tâche en nécessite une, demande d'abord la permission de l'ajouter à
-  la liste.
+- Une dépendance vraiment nécessaire peut être ajoutée (dans n'importe quelle
+  app) : choisis-la pour le contexte du projet et documente-la dans
+  `docs/dependencies.md`. N'ajoute rien sans besoin réel.
 - Pas de librairie de composants externe : les composants sont écrits à la main.
 
 ## 📐 Architecture frontend (`apps/web`)

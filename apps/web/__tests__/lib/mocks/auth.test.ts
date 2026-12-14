@@ -35,7 +35,7 @@ describe("mocks d’authentification", () => {
           motDePasse: "mauvais-mot-de-passe",
         }),
       }),
-    ).rejects.toMatchObject({ status: 401, code: "INVALID_CREDENTIALS" });
+    ).rejects.toMatchObject({ status: 401, code: "UNAUTHORIZED" });
   });
 
   it("connecte un utilisateur existant", async () => {
@@ -64,7 +64,7 @@ describe("mocks d’authentification", () => {
           motDePasse: MOCK_PASSWORD,
         }),
       }),
-    ).rejects.toMatchObject({ status: 409, code: "EMAIL_ALREADY_USED" });
+    ).rejects.toMatchObject({ status: 409, code: "CONFLICT" });
   });
 
   it("crée un compte, complète le profil puis permet de se reconnecter", async () => {

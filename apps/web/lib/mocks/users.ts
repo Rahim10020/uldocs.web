@@ -341,11 +341,7 @@ export function loginMock({ email, motDePasse }: LoginPayload): Utilisateur {
   const user = MOCK_USERS.find((item) => item.email === normalizedEmail);
 
   if (!user || MOCK_PASSWORDS.get(normalizedEmail) !== motDePasse) {
-    throw new ApiError(
-      "Email ou mot de passe incorrect",
-      401,
-      "INVALID_CREDENTIALS",
-    );
+    throw new ApiError("Email ou mot de passe incorrect", 401, "UNAUTHORIZED");
   }
 
   const connectedUser: Utilisateur = {
@@ -370,7 +366,7 @@ export function registerMock({
   const normalizedEmail = email.trim().toLowerCase();
 
   if (MOCK_USERS.some((user) => user.email === normalizedEmail)) {
-    throw new ApiError("Cet email est déjà utilisé", 409, "EMAIL_ALREADY_USED");
+    throw new ApiError("Cet email est déjà utilisé", 409, "CONFLICT");
   }
 
   const now = new Date().toISOString();

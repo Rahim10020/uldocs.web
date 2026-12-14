@@ -51,4 +51,5 @@ export const routes = {
   login: "/connexion",
   register: "/inscription",
   forgotPassword: "/mot-de-passe-oublie",
+  resetPassword: "/reinitialiser-mot-de-passe",
 } as const;

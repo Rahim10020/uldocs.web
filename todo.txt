@@ -30,6 +30,18 @@ Vous stockez le PDF complet sur R2. Pour la page de détail, vous utilisez l'URL
 dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le MVP. 
 (Ne vous cassez pas la tête avec la génération de mini-PDF pour l'instant).
 
+Ce qui change pour toi en développement
+NEXT_PUBLIC_USE_MOCKS a maintenant trois valeurs :
+
+Valeur	Effet
+true (ta valeur actuelle)	L'auth et GET/PATCH /users/me passent par l'API réelle ; le reste reste simulé
+all	Tout est simulé, comme avant. Pour travailler sur le frontend sans lancer l'API
+false	Tout passe par l'API réelle
+Attention : avec ta configuration actuelle, la connexion et l'inscription ont besoin de l'API sur le 
+port 4000. Si tu travailles sans elle, passe à all. La liste des endpoints réels est dans live-endpoints.ts, 
+et chaque lot y ajoutera les siens.
+
+
 Pour plus tard, trois besoins ne sont pas couverts par la liste actuelle. Je te demanderai 
 l'autorisation au moment venu :
 

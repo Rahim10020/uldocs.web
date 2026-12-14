@@ -772,7 +772,9 @@ export type ChangePasswordPayload = {
   2 caractères après suppression des espaces superflus. L'email n'est pas
   modifiable depuis cet endpoint.
 - `null` efface explicitement la valeur.
-- `filiereId` doit appartenir à `faculteId`, et `niveauId` à `filiereId`.
+- `filiereId` doit appartenir à `faculteId`, et `niveauId` à `filiereId`. La
+  cohérence est vérifiée sur le profil obtenu, valeurs déjà enregistrées
+  comprises (`400 VALIDATION_ERROR` sinon).
 - L'endpoint exige une session (`401` sinon).
 
 ### Support

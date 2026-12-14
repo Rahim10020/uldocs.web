@@ -30,8 +30,17 @@
 - **Base de données** : Prisma, `@prisma/client`, `@prisma/adapter-pg` et `pg`
   (pilote PostgreSQL requis par Prisma 7)
 - **Auth** : sessions serveur HTTP-only avec `bcryptjs` pour les mots de passe
+- **Validation** : `zod` (même version que le frontend), pour les corps de
+  requête (`400 VALIDATION_ERROR`)
 - **Upload** : `multer` (pour recevoir les fichiers)
 - **Stockage** : `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` (pour Cloudflare R2)
+
+## Services externes
+
+- **Emails transactionnels** : Brevo, via son API HTTP (`fetch`, aucun SDK).
+  Choisi pour son offre gratuite d'environ 300 emails par jour (contre 100
+  pour Resend), son hébergement dans l'UE et son interface en français.
+  Configuration : `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`.
 
 ## Outils et tests backend (`apps/api`)
 
@@ -44,9 +53,13 @@ HTTP-only sécurisé, fichiers publics dans Cloudflare R2/CDN, preuves et avatar
 dans des emplacements privés, JWT réservé aux intégrations internes éventuelles
 et jamais utilisé comme mécanisme principal de session.
 
-## Règle stricte
+## Règle
 
-Si une tâche nécessite une dépendance qui n'est pas dans cette liste :
+Cette liste n'est pas fermée. Une dépendance listée pour une app peut servir
+dans une autre. Si une tâche nécessite vraiment une nouvelle dépendance ou un
+nouveau service :
 
-1. Ne l'installe pas de toi-même.
-2. Demande-moi la permission de l'ajouter à cette liste.
+1. Choisis une option adaptée au projet (coût, contexte de l'Université de
+   Lomé, maintenance).
+2. Ajoute-la ici avec la raison de ce choix, et signale-la dans la réponse.
+3. N'ajoute rien sans besoin réel.

@@ -8,11 +8,27 @@ import { FloatingInput } from "@/components/ui/floating-input";
 import { LoadingDots } from "@/components/ui/loading-dots";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useLogin } from "@/hooks/use-login";
-import { ApiError } from "@/lib/api/errors";
+import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 import { type LoginFormValues, loginSchema } from "@/lib/auth-schemas";
 import { withNextPath } from "@/lib/next-path";
 import { routes } from "@/lib/routes";
 import type { AuthMode } from "@/types/auth";
+
+function loginErrorMessage(error: unknown): string {
+  if (hasApiErrorCode(error, "UNAUTHORIZED")) {
+    return "Email ou mot de passe incorrect.";
+  }
+
+  if (hasApiErrorCode(error, "FORBIDDEN")) {
+    return "Ce compte est suspendu. Contacte l’équipe UL Docs si tu penses qu’il s’agit d’une erreur.";
+  }
+
+  if (hasApiErrorCode(error, "RATE_LIMITED")) {
+    return RATE_LIMITED_MESSAGE;
+  }
+
+  return "Impossible de te connecter pour le moment. Réessaie.";
+}
 
 export function LoginForm({
   onSuccess,
@@ -47,11 +63,7 @@ export function LoginForm({
       await loginMutation.mutateAsync(values);
       onSuccess();
     } catch (error) {
-      setApiError(
-        error instanceof ApiError && error.status === 401
-          ? "Email ou mot de passe incorrect."
-          : "Impossible de te connecter pour le moment. Réessaie.",
-      );
+      setApiError(loginErrorMessage(error));
     }
   }
 

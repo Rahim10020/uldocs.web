@@ -6,6 +6,7 @@
 import type {
   NewSession,
   NewUser,
+  ProfilePatch,
   ResetTokenRow,
   SessionWithUser,
   UserRow,
@@ -302,4 +303,12 @@ export async function consumeResetToken(data: {
   await replacePassword(data.utilisateurId, data.motDePasseHash);
 
   return true;
+}
+
+export async function updateUserProfile(
+  id: number,
+  patch: ProfilePatch,
+): Promise<UserRow> {
+  patchUser(id, patch);
+  return state.users.get(id) as UserRow;
 }

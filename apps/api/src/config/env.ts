@@ -47,8 +47,21 @@ export const session = {
   secret: process.env.SESSION_SECRET ?? "",
 };
 
+/** Envoi d'emails transactionnels (Brevo). Sans clé : lien affiché en dev. */
+export const mail = {
+  brevoApiKey: process.env.BREVO_API_KEY?.trim() ?? "",
+  fromEmail: process.env.MAIL_FROM_EMAIL?.trim() ?? "",
+  fromName: process.env.MAIL_FROM_NAME?.trim() || "UL Docs",
+};
+
 export const bcryptCost = readNumber("BCRYPT_COST", 12);
 
 if (isProduction && session.secret.length < 32) {
   throw new Error("SESSION_SECRET doit contenir au moins 32 caractères.");
+}
+
+if (isProduction && (!mail.brevoApiKey || !mail.fromEmail)) {
+  throw new Error(
+    "BREVO_API_KEY et MAIL_FROM_EMAIL sont requis en production (emails de réinitialisation).",
+  );
 }
