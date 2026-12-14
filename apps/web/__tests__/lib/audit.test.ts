@@ -8,11 +8,14 @@ import {
 
 describe("audit labels and formatting", () => {
   it("exposes every shared audit action as a filter option", () => {
-    expect(AUDIT_ACTION_OPTIONS).toHaveLength(9);
+    expect(AUDIT_ACTION_OPTIONS).toHaveLength(10);
     expect(AUDIT_ACTION_OPTIONS[0]).toMatchObject({
       value: "document_cree",
       label: "a importé",
     });
+    expect(
+      AUDIT_ACTION_OPTIONS.find(({ value }) => value === "document_supprime"),
+    ).toMatchObject({ label: "a supprimé" });
   });
 
   it("offers the two supported periods and defaults to 30 days", () => {

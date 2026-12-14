@@ -114,6 +114,7 @@ export const ACTIONS_AUDIT = [
   "document_cree",
   "document_modifie",
   "document_retire",
+  "document_supprime",
   "signalement_traite",
   "utilisateur_averti",
   "utilisateur_suspendu",

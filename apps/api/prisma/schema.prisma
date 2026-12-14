@@ -91,6 +91,10 @@ enum ActionDemandeRetrait {
   refuser
 }
 
+enum Langue {
+  fr
+}
+
 enum SujetSupport {
   bug
   document
@@ -175,7 +179,7 @@ model Enseignant {
   email     String?
   createdAt DateTime @default(now()) @map("created_at")
 
-  faculte   Faculte?   @relation(fields: [faculteId], references: [id])
+  faculte   Faculte?   @relation(fields: [faculteId], references: [id], onDelete: Restrict)
   documents Document[]
 
   @@map("ENSEIGNANT")
@@ -197,11 +201,12 @@ model Utilisateur {
   dateInscription   DateTime          @default(now()) @map("date_inscription")
   derniereConnexion DateTime?         @map("derniere_connexion")
 
-  faculte Faculte? @relation(fields: [faculteId], references: [id])
-  filiere Filiere? @relation(fields: [filiereId], references: [id])
-  niveau  Niveau?  @relation(fields: [niveauId], references: [id])
+  faculte Faculte? @relation(fields: [faculteId], references: [id], onDelete: Restrict)
+  filiere Filiere? @relation(fields: [filiereId], references: [id], onDelete: Restrict)
+  niveau  Niveau?  @relation(fields: [niveauId], references: [id], onDelete: Restrict)
 
-  documents               Document[]
+  documents               Document[]             @relation("DocumentUploader")
+  documentsSupprimes      Document[]             @relation("DocumentSupprimePar")
   versions                DocumentVersion[]
   notations               Notation[]
   reactions               Reaction[]
@@ -248,10 +253,13 @@ model Document {
   noteMoyenne       Decimal        @default(0) @map("note_moyenne") @db.Decimal(3, 2)
   dateUpload        DateTime       @default(now()) @map("date_upload")
   dateMiseAJour     DateTime       @default(now()) @map("date_mise_a_jour")
+  dateSuppression   DateTime?      @map("date_suppression")
+  supprimeParId     Int?           @map("supprime_par")
 
   ue                   UE                 @relation(fields: [ueId], references: [id])
   enseignant           Enseignant?        @relation(fields: [enseignantId], references: [id])
-  uploader             Utilisateur        @relation(fields: [uploaderId], references: [id])
+  uploader             Utilisateur        @relation("DocumentUploader", fields: [uploaderId], references: [id])
+  supprimePar          Utilisateur?       @relation("DocumentSupprimePar", fields: [supprimeParId], references: [id], onDelete: Restrict)
   tags                 DocumentTag[]
   versions             DocumentVersion[]
   notations            Notation[]
@@ -367,7 +375,7 @@ model Telechargement {
   dateTelechargement DateTime @default(now()) @map("date_telechargement")
   ip                 String?
 
-  document    Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  document    Document     @relation(fields: [documentId], references: [id], onDelete: Restrict)
   utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id])
 
   @@map("TELECHARGEMENT")
@@ -384,7 +392,7 @@ model Signalement {
   dateSignalement DateTime          @default(now()) @map("date_signalement")
   dateTraitement  DateTime?         @map("date_traitement")
 
-  document  Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  document  Document     @relation(fields: [documentId], references: [id], onDelete: Restrict)
   signaleur Utilisateur  @relation("SignalementSignaleur", fields: [signaleurId], references: [id])
   traitePar Utilisateur? @relation("SignalementTraitePar", fields: [traiteParId], references: [id])
 
@@ -402,7 +410,7 @@ model ModerationAction {
   dateAction         DateTime         @default(now()) @map("date_action")
 
   moderateur       Utilisateur  @relation("ModerateurAction", fields: [moderateurId], references: [id])
-  document         Document?    @relation(fields: [documentId], references: [id])
+  document         Document?    @relation(fields: [documentId], references: [id], onDelete: Restrict)
   utilisateurCible Utilisateur? @relation("UtilisateurCible", fields: [utilisateurCibleId], references: [id])
 
   @@map("MODERATION_ACTION")
@@ -503,7 +511,7 @@ model Session {
 
 model PreferenceUtilisateur {
   utilisateurId                   Int      @id @map("utilisateur_id")
-  langue                          String   @default("fr")
+  langue                          Langue   @default(fr)
   notificationsEmail              Boolean  @default(true) @map("notifications_email")
   notificationsNouvellesDocuments Boolean  @default(true) @map("notifications_nouvelles_documents")
   notificationsReponses           Boolean  @default(true) @map("notifications_reponses")
