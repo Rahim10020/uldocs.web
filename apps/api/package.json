@@ -23,6 +23,7 @@
     "bcryptjs": "^3.0.3",
     "cors": "latest",
     "express": "latest",
+    "helmet": "^9.0.0",
     "multer": "^2.5.0",
     "pg": "^8.23.1",
     "shared": "workspace:*"

@@ -684,6 +684,73 @@ export type AdminUeUpdatePayload = {
 | `POST`   | `/auth/2fa/verify`      | `AdminTwoFactorVerifyPayload` | `AdminTwoFactorVerifyResponse` |
 | `DELETE` | `/auth/2fa/setup`       | —                             | `204`                          |
 
+La session courante se lit avec `GET /users/me` (`Utilisateur`, `401` sans
+session valide).
+
+#### Règles d'authentification (P0)
+
+Validation (`400 VALIDATION_ERROR` sinon) :
+
+- `email` : espaces retirés, converti en minuscules, format email valide,
+  254 caractères maximum.
+- `nom` : au moins 2 caractères après suppression des espaces superflus,
+  100 caractères maximum.
+- Mot de passe (`motDePasse`, `newPassword`) : 8 à 72 caractères, et 72 octets
+  UTF-8 maximum (limite de bcrypt).
+- `faculteId`, `filiereId`, `niveauId` à l'inscription : facultatifs ;
+  `filiereId` doit appartenir à `faculteId` et `niveauId` à `filiereId`.
+
+Session :
+
+- Le cookie `uldDocs_session` contient un jeton aléatoire de 256 bits. Seule
+  son empreinte SHA-256 est stockée (`SESSION.identifiant_hash`).
+- Durée de vie absolue : 7 jours par défaut (`SESSION_MAX_AGE_SECONDS`).
+  Une session expirée est supprimée à sa lecture et renvoie `401`.
+- Une session n'est valide que si le compte est `actif`.
+- Les requêtes qui modifient l'état (`POST`, `PUT`, `PATCH`, `DELETE`) dont
+  l'en-tête `Origin` ne correspond pas à l'origine autorisée du frontend
+  renvoient `403 FORBIDDEN`.
+
+Comportement des endpoints :
+
+- `POST /auth/register` : `201` avec l'`Utilisateur` créé (`role = etudiant`,
+  `statut = actif`) et ouvre une session. Email déjà utilisé : `409 CONFLICT`.
+- `POST /auth/login` : `200` avec l'`Utilisateur`, ouvre une nouvelle session,
+  supprime la session présentée dans la requête s'il y en a une et met à jour
+  `derniereConnexion`. Email inconnu, mot de passe faux ou compte `supprime` :
+  `401 UNAUTHORIZED` avec le même message, pour ne pas révéler l'existence du
+  compte. Compte `suspendu` (mot de passe correct) : `403 FORBIDDEN`.
+- `POST /auth/logout` : supprime la session et efface le cookie. Toujours
+  `204`, même sans session.
+- `POST /auth/change-password` : exige une session (`401` sinon). Mot de passe
+  actuel incorrect, ou nouveau mot de passe identique à l'actuel :
+  `400 VALIDATION_ERROR`. En cas de succès, toutes les autres sessions du
+  compte sont supprimées et la session courante est remplacée par une nouvelle
+  (rotation du cookie).
+- `POST /auth/forgot-password` : toujours `204`, que l'email existe ou non.
+  Pour un compte `actif`, les jetons de réinitialisation encore valides sont
+  annulés et un nouveau jeton (256 bits, valable 1 heure, usage unique,
+  stocké sous forme d'empreinte dans `PASSWORD_RESET_TOKEN`) est envoyé par
+  email sous la forme `<origine du frontend>/reinitialiser-mot-de-passe?token=<jeton>`.
+- `POST /auth/reset-password` : jeton inconnu, expiré ou déjà utilisé :
+  `400 VALIDATION_ERROR`. En cas de succès, le mot de passe est remplacé, le
+  jeton est marqué utilisé et **toutes** les sessions du compte sont
+  supprimées. Aucune session n'est ouverte : l'utilisateur se reconnecte.
+
+Limitation de débit (`429 RATE_LIMITED`, en-tête `Retry-After`). Beaucoup
+d'étudiants partagent la même adresse IP publique (réseau du campus) : les
+tentatives sur un compte sont comptées par couple IP + email, et les plafonds
+par IP seule restent larges.
+
+| Endpoint                | Limite                                             |
+| ----------------------- | -------------------------------------------------- |
+| `/auth/login`           | 10 / 15 min par IP + email, et 100 / 15 min par IP |
+| `/auth/register`        | 30 / heure par IP                                  |
+| `/auth/forgot-password` | 5 / heure par IP + email, et 30 / heure par IP     |
+| `/auth/reset-password`  | 20 / 15 min par IP                                 |
+
+Les compteurs sont en mémoire (une seule instance d'API en V1).
+
 `UpdateProfilePayload` permet de compléter ou de modifier le profil via
 `PATCH /users/me` :
 
@@ -1066,16 +1133,16 @@ ALREADY_PROCESSED`.
 
 ## 6. Erreurs
 
-| HTTP | `code`              | Cas                                     |
-| ---- | ------------------- | --------------------------------------- |
-| 400  | `VALIDATION_ERROR`  | Payload invalide (Zod)                  |
-| 401  | `UNAUTHORIZED`      | Session absente ou expirée              |
-| 403  | `FORBIDDEN`         | Rôle insuffisant                        |
-| 404  | `NOT_FOUND`         | Ressource inexistante                   |
-| 409  | `CONFLICT`          | Email déjà utilisé                      |
-| 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée |
-| 429  | `RATE_LIMITED`      | Trop de requêtes                        |
-| 500  | `INTERNAL_ERROR`    | Erreur serveur                          |
+| HTTP | `code`              | Cas                                                |
+| ---- | ------------------- | -------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`  | Payload invalide (Zod)                             |
+| 401  | `UNAUTHORIZED`      | Session absente ou expirée                         |
+| 403  | `FORBIDDEN`         | Rôle insuffisant, compte suspendu, origine refusée |
+| 404  | `NOT_FOUND`         | Ressource inexistante                              |
+| 409  | `CONFLICT`          | Email déjà utilisé                                 |
+| 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée            |
+| 429  | `RATE_LIMITED`      | Trop de requêtes                                   |
+| 500  | `INTERNAL_ERROR`    | Erreur serveur                                     |
 
 Le front mappe `code` vers un message français ; il ne se base **jamais** sur
 le texte de `error`.

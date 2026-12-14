@@ -27,10 +27,17 @@
 ## Backend (`apps/api`)
 
 - **Framework** : Express, `cors`, `helmet` (sécurité)
-- **Base de données** : Prisma, `@prisma/client`
+- **Base de données** : Prisma, `@prisma/client`, `@prisma/adapter-pg` et `pg`
+  (pilote PostgreSQL requis par Prisma 7)
 - **Auth** : sessions serveur HTTP-only avec `bcryptjs` pour les mots de passe
 - **Upload** : `multer` (pour recevoir les fichiers)
 - **Stockage** : `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` (pour Cloudflare R2)
+
+## Outils et tests backend (`apps/api`)
+
+- **Exécution TypeScript en développement** : `tsx`
+- **Runner** : `vitest`
+- **Requêtes HTTP de test** : `supertest`
 
 Décisions P0 validées : PostgreSQL/Neon, sessions serveur opaques avec cookie
 HTTP-only sécurisé, fichiers publics dans Cloudflare R2/CDN, preuves et avatars
