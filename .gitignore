@@ -41,3 +41,4 @@ apps/web/public/pdf.worker.min.mjs
 
 # Knowledge graph (graphify)
 graphify-out
+.neon
