@@ -30,3 +30,9 @@ Vous stockez le PDF complet sur R2. Pour la page de détail, vous utilisez l'URL
 dans react-pdf, mais vous forcez l'affichage à 3 pages. C'est suffisant pour le MVP. 
 (Ne vous cassez pas la tête avec la génération de mini-PDF pour l'instant).
 
+Pour plus tard, trois besoins ne sont pas couverts par la liste actuelle. Je te demanderai 
+l'autorisation au moment venu :
+
+un service d'envoi d'emails (mot de passe oublié) ;
+une limitation du nombre de tentatives de connexion (express-rate-limit) ;
+une bibliothèque TOTP pour la 2FA (sinon je l'écris avec node:crypto).

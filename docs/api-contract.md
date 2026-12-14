@@ -82,7 +82,8 @@ renvoient directement `data` ou `Paginated<T>`.
 | `SIGNALEMENT`       | `Signalement`      |                                                |
 | `MODERATION_ACTION` | `ModerationAction` |                                                |
 
-Colonnes non exposées : `mot_de_passe_hash`, `ip`.
+Colonnes non exposées : `mot_de_passe_hash`, `ip`, `date_suppression`,
+`supprime_par`.
 
 ---
 
@@ -489,6 +490,7 @@ export type AuditAction =
   | "document_cree"
   | "document_modifie"
   | "document_retire"
+  | "document_supprime"
   | "signalement_traite"
   | "utilisateur_averti"
   | "utilisateur_suspendu"
@@ -749,6 +751,10 @@ long).
 - L'auteur voit aussi ses documents `en_attente` dans `/documents/mine`.
 - `PATCH /documents/:id` et `DELETE /documents/:id` sont réservés à l'auteur
   du document ou à un administrateur (`403` sinon).
+- Un document supprimé (voir ci-dessous) est traité comme inexistant par tous
+  les endpoints `/documents` : `404` sur `GET`, `PATCH`, `DELETE`, `download`,
+  `favorite`, `reaction` et `report`, et absence des listes publiques, de
+  `/documents/mine`, de `/documents/favorites` et de `/admin/documents`.
 - `GET /documents/favorites` exige une session (401 sinon) et ne renvoie que
   les documents validés, triés du plus récent au plus ancien.
 - `POST /documents/:id/download` exige une session (401 sinon) et enregistre
@@ -770,6 +776,42 @@ export type ReportDocumentPayload = {
   commentaire?: string;
 };
 ```
+
+#### Suppression, retrait et purge d'un document
+
+Un document n'est **jamais effacé physiquement** de la base en V1. Trois
+opérations distinctes existent :
+
+| Opération   | Déclencheur                               | Acteur                   | Effet                                                               |
+| ----------- | ----------------------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| Suppression | `DELETE /documents/:id`                   | Auteur ou administrateur | `date_suppression` et `supprime_par` renseignés ; `statut` inchangé |
+| Retrait     | `/moderation/actions`, demande de retrait | Modérateur ou admin      | `statut → retire` (règles de la section Modération)                 |
+| Purge       | Hors V1                                   | Administrateur           | Fichier effacé du stockage, métadonnées conservées, entrée d'audit  |
+
+Règles de la suppression (`DELETE /documents/:id`) :
+
+- Elle est autorisée quel que soit le `statut`, y compris `signale` ou
+  `retire`. Le `statut` éditorial est conservé pour la modération.
+- Le fichier cesse d'être accessible publiquement : l'objet est rendu privé ou
+  déplacé vers un emplacement privé, et plus aucune URL de téléchargement
+  n'est émise.
+- Les signalements, actions de modération, téléchargements et demandes de
+  retrait liés sont conservés. Les signalements encore ouverts restent
+  visibles et traitables depuis `/reports`.
+- Les favoris, réactions et tags liés sont conservés en base mais ne sont plus
+  exposés.
+- Une entrée `document_supprime` (cible `document`) est ajoutée au journal
+  d'audit, avec l'acteur.
+- La réponse est `204`. Une seconde suppression renvoie `404`.
+- La restauration d'un document supprimé et la purge définitive des fichiers
+  ne font pas partie de la V1 ; le modèle de données les permet sans
+  migration destructive.
+
+Intégrité en base : les tables qui servent de trace (`SIGNALEMENT`,
+`MODERATION_ACTION`, `TELECHARGEMENT`) référencent `DOCUMENT` sans
+suppression en cascade, afin qu'un effacement accidentel soit refusé par la
+base. Seules les données d'interaction (`FAVORI`, `REACTION`, `DOCUMENT_TAG`,
+`VERSION_DOCUMENT`) suivent le document en cascade.
 
 - Upload : formats issus des valeurs partagées, champ
   `certification = true` obligatoire. La limite de taille et les formats
@@ -992,7 +1034,9 @@ ALREADY_PROCESSED`.
   ou son parent n'existe pas.
 - La suppression est **bottom-up** : elle répond `409` (`CONFLICT`) tant que
   le nœud possède des enfants, des documents ou des utilisateurs. Aucune
-  cascade n'est appliquée.
+  cascade n'est appliquée. La base applique la même règle : les références
+  des utilisateurs, enseignants et documents vers l'arborescence bloquent la
+  suppression au lieu de passer à `null`.
 
   | Nœud                       | Suppression bloquée si                          |
   | -------------------------- | ----------------------------------------------- |
