@@ -23,6 +23,7 @@ import { DocumentDetailSkeleton } from "./document-detail-skeleton";
 import { DocumentMobileBar } from "./document-mobile-bar";
 import { DocumentOptionsSheet } from "./document-options-sheet";
 import { DocumentPreview } from "./document-preview";
+import { DocumentRemovedNotice } from "./document-removed-notice";
 import { DocumentReportDialog } from "./document-report-dialog";
 import { DocumentTop } from "./document-top";
 import { SimilarDocuments } from "./similar-documents";
@@ -109,6 +110,8 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
   const doc = query.data;
   const pageCount = documentPageCount(doc, pdfPageCount);
   const isOwner = isDocumentOwner(user, doc);
+  // Le fichier d'un document retiré n'est plus servi : ni aperçu ni téléchargement.
+  const isRemoved = doc.statut === "retire";
 
   return (
     <>
@@ -135,12 +138,19 @@ export function DocumentDetailPage({ documentId }: { documentId: number }) {
             <div ref={sentinelRef} aria-hidden className="h-px w-full" />
 
             <div className="mt-4">
-              <DocumentPreview
-                document={doc}
-                fullscreen={fullscreen}
-                onFullscreenChange={setFullscreen}
-                onPageCountChange={setPdfPageCount}
-              />
+              {isRemoved ? (
+                <DocumentRemovedNotice
+                  raison={doc.retrait?.raison}
+                  date={doc.retrait?.date}
+                />
+              ) : (
+                <DocumentPreview
+                  document={doc}
+                  fullscreen={fullscreen}
+                  onFullscreenChange={setFullscreen}
+                  onPageCountChange={setPdfPageCount}
+                />
+              )}
             </div>
           </div>
 

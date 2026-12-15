@@ -109,10 +109,13 @@ export function toDocumentListItem(
   };
 }
 
+export type DocumentRemoval = { raison: string | null; dateAction: Date };
+
 export function toDocumentDetail(
   row: DocumentDetailRow,
   estFavori: boolean,
   reaction: DocumentReaction,
+  removal: DocumentRemoval | null = null,
 ): DocumentDetail {
   return {
     ...toDocumentListItem(row, estFavori),
@@ -124,5 +127,12 @@ export function toDocumentDetail(
       : null,
     tags: row.tags.map(({ tag }) => ({ id: tag.id, nom: tag.nom })),
     reaction,
+    retrait:
+      row.statut === "retire"
+        ? {
+            raison: removal?.raison ?? null,
+            date: (removal?.dateAction ?? row.dateMiseAJour).toISOString(),
+          }
+        : null,
   };
 }

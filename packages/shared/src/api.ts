@@ -305,6 +305,8 @@ export type DocumentDetail = DocumentListItem & {
   enseignant: { id: number; nom: string } | null;
   tags: { id: number; nom: string }[];
   reaction: DocumentReaction;
+  /** Dernier retrait du document ; `null` si `statut` n'est pas `retire`. */
+  retrait: { raison: string | null; date: string } | null;
 };
 
 /** Corps multipart de POST /documents. */

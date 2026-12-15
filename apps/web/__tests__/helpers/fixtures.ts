@@ -64,6 +64,7 @@ export function documentFixture(
       votesInutiles: 1,
       voteUtilisateur: null,
     },
+    retrait: null,
     ...overrides,
   };
 }

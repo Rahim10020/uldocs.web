@@ -164,6 +164,17 @@ export async function decideCopyrightReport(
       where: { id: document.id },
       data: { statut: "retire" },
     });
+    // Même trace qu'un retrait par signalement : la fiche du document en tire
+    // la raison affichée à son auteur.
+    await tx.moderationAction.create({
+      data: {
+        moderateurId: decision.adminId,
+        documentId: document.id,
+        action: "retirer",
+        raison: decision.raison,
+        dateAction: decision.now,
+      },
+    });
     await tx.journalAudit.create({
       data: {
         utilisateurId: decision.adminId,

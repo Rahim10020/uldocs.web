@@ -405,6 +405,11 @@ export type DocumentDetail = DocumentListItem & {
   enseignant: { id: number; nom: string } | null;
   tags: { id: number; nom: string }[];
   reaction: DocumentReaction;
+  /**
+   * Dernier retrait du document (signalement, refus en validation ou demande
+   * de retrait pour droit d'auteur). `null` si `statut` n'est pas `retire`.
+   */
+  retrait: { raison: string | null; date: string } | null;
 };
 ```
 
@@ -1018,6 +1023,11 @@ Visibilité et compteurs :
   `retire` n'est visible (détail, téléchargement, favori, réaction,
   signalement) que par son auteur, les modérateurs et les administrateurs ;
   les autres reçoivent `404`, jamais `403`, pour ne pas révéler son existence.
+- Pour un document `retire`, `GET /documents/:id` renseigne `retrait` avec
+  la raison et la date de la dernière action de modération qui l'a retiré
+  (`retirer`, `suspendre` ou `bannir`) ; `raison` vaut `null` si aucune trace
+  n'existe. Le frontend affiche alors un bandeau « Document retiré » à la place
+  de l'aperçu et du téléchargement.
 - `GET /documents/:id` compte une vue pour chaque consultation d'un document
   `valide` par une autre personne que son auteur (`nb_vues`).
 - `POST /documents/:id/download` ajoute une ligne `TELECHARGEMENT`
@@ -1339,7 +1349,8 @@ ALREADY_PROCESSED`.
   reste `en_attente` (l'admin peut la refuser). Une URL externe est acceptée :
   la demande passe à `retiree` sans toucher aux documents.
 - Le retrait d'un document par une demande, dans la même transaction que la
-  décision : `statut → retire`, entrée d'audit `document_retire` (`details` :
+  décision : `statut → retire`, trace `MODERATION_ACTION` (`retirer`, raison
+  de la décision, administrateur décideur), entrée d'audit `document_retire` (`details` :
   « Retrait pour atteinte au droit d'auteur (demande n° X). Motif : … ») et
   notification `document_retire` à l'auteur, avec la raison. Si le document
   était déjà retiré, seule la demande change.

@@ -375,6 +375,7 @@ function buildDocuments(): DocumentDetail[] {
         votesInutiles: 0,
         voteUtilisateur: null,
       },
+      retrait: null,
     };
   });
 }
@@ -461,6 +462,7 @@ export function createMockDocument({
       votesInutiles: 0,
       voteUtilisateur: null,
     },
+    retrait: null,
   };
 
   MOCK_DOCUMENTS.push(document);

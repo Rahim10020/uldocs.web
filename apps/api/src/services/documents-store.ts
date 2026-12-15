@@ -6,6 +6,7 @@
  * n'est jamais renvoyé ici, sauf mention contraire.
  */
 import type {
+  ActionModeration,
   AuditAction,
   DecisionDocument,
   DocumentDetail,
@@ -25,6 +26,7 @@ import { getPrisma, runTransaction } from "../lib/prisma.js";
 import {
   type DocumentDetailRow,
   type DocumentListRow,
+  type DocumentRemoval,
   toDocumentDetail,
   toDocumentListItem,
 } from "../utils/document-dto.js";
@@ -180,16 +182,30 @@ export async function findDocumentDetail(
     return null;
   }
 
-  const [favorites, reaction] = await Promise.all([
+  const [favorites, reaction, removal] = await Promise.all([
     favoriteIds(viewerId, [id]),
     getReaction(id, viewerId),
+    row.statut === "retire" ? findLatestRemoval(id) : null,
   ]);
 
   return toDocumentDetail(
     row as DocumentDetailRow,
     favorites.has(id),
     reaction,
+    removal,
   );
+}
+
+/** Actions de modération qui retirent un document. */
+const REMOVING_ACTIONS: ActionModeration[] = ["retirer", "suspendre", "bannir"];
+
+/** Raison et date de la dernière action de modération qui a retiré le document. */
+function findLatestRemoval(documentId: number): Promise<DocumentRemoval | null> {
+  return getPrisma().moderationAction.findFirst({
+    where: { documentId, action: { in: REMOVING_ACTIONS } },
+    orderBy: [{ dateAction: "desc" }, { id: "desc" }],
+    select: { raison: true, dateAction: true },
+  });
 }
 
 /* ---------- Recherche publique ---------- */

@@ -26,7 +26,9 @@ export function DocumentActionBar({
   isOwner?: boolean;
   className?: string;
 }) {
+  const isRemoved = document.statut === "retire";
   const canFullscreen =
+    !isRemoved &&
     Boolean(document.fichierUrl) &&
     getPreviewKind(document.format) !== "unsupported";
 
@@ -38,11 +40,13 @@ export function DocumentActionBar({
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 lg:gap-4">
-        <DocumentDownloadButton
-          documentId={document.id}
-          fileName={document.titre}
-          className="h-10 rounded-sm lg:rounded-md min-w-0 flex-1 sm:min-w-42 sm:flex-none"
-        />
+        {isRemoved ? null : (
+          <DocumentDownloadButton
+            documentId={document.id}
+            fileName={document.titre}
+            className="h-10 rounded-sm lg:rounded-md min-w-0 flex-1 sm:min-w-42 sm:flex-none"
+          />
+        )}
         {isOwner ? null : (
           <FavoriteButton
             documentId={document.id}

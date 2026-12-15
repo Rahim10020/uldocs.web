@@ -419,9 +419,10 @@ Corrigé pendant le passage :
 
 À trancher :
 
-- [ ] Document retiré vu par son auteur : la fiche n'indique pas qu'il a été
-      retiré et propose « Télécharger » (qui répond `404`). Prévoir un état
-      « Document retiré » (design à valider). `[Front]`
+- [x] Document retiré vu par son auteur : bandeau « Document retiré » avec la
+      date et la raison (champ `retrait` de `DocumentDetail`, tiré de la
+      dernière action de modération) à la place de l'aperçu ; « Télécharger »
+      et le plein écran sont masqués. `[Front]` `[API]`
 - [ ] Points de contribution : aucune règle n'attribue de points ; tous les
       comptes restent à 0 et le classement suit l'ordre d'inscription. Définir
       la règle (contrat d'abord). `[API][Front]`

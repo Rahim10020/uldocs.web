@@ -177,4 +177,45 @@ describe("DocumentDetailPage", () => {
     );
     expect(mockedTrackEvent).toHaveBeenCalledTimes(1);
   });
+
+  it("remplace l'aperçu et le téléchargement par le bandeau d'un document retiré", () => {
+    mockDocumentQuery({
+      data: documentFixture({
+        titre: "Annale retirée",
+        statut: "retire",
+        retrait: {
+          raison: "Contenu protégé par le droit d'auteur.",
+          date: "2026-12-10T09:00:00.000Z",
+        },
+      }),
+    });
+
+    renderWithProviders(<DocumentDetailPage documentId={12} />);
+
+    expect(
+      screen.getByRole("heading", { name: "Document retiré" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Contenu protégé par le droit d'auteur."),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("document-preview")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Télécharger/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Ouvrir l'aperçu en plein écran" }),
+    ).toBeNull();
+  });
+
+  it("garde l'aperçu et le téléchargement d'un document publié", () => {
+    mockDocumentQuery({ data: documentFixture() });
+
+    renderWithProviders(<DocumentDetailPage documentId={12} />);
+
+    expect(
+      screen.queryByRole("heading", { name: "Document retiré" }),
+    ).toBeNull();
+    expect(screen.getByTestId("document-preview")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: /Télécharger/ }).length,
+    ).toBeGreaterThan(0);
+  });
 });

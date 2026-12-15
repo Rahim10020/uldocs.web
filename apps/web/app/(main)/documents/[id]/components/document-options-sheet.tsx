@@ -86,12 +86,14 @@ export function DocumentOptionsSheet({
             onRequireAuth={onClose}
           />
         )}
-        <DocumentDownloadButton
-          documentId={doc.id}
-          fileName={doc.titre}
-          variant="row"
-          onDownloaded={onClose}
-        />
+        {doc.statut === "retire" ? null : (
+          <DocumentDownloadButton
+            documentId={doc.id}
+            fileName={doc.titre}
+            variant="row"
+            onDownloaded={onClose}
+          />
+        )}
       </div>
     </BottomSheet>
   );

@@ -36,6 +36,7 @@ export function makeDocument(
     enseignant: null,
     tags: [],
     reaction: { votesUtiles: 0, votesInutiles: 0, voteUtilisateur: null },
+    retrait: null,
     ...overrides,
   };
 }
