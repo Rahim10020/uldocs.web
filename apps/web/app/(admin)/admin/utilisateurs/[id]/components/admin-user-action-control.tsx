@@ -3,6 +3,7 @@ import {
   ArrowDownLeft,
   ArrowUp,
   ExternalLink,
+  KeyRound,
   Power,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -92,6 +93,8 @@ function AdminUserActionIcon({ action }: { action: AdminUserActionKind }) {
       return <ArrowDownLeft aria-hidden className="size-5" />;
     case "ban":
       return <Power aria-hidden className="size-5" />;
+    case "reset_2fa":
+      return <KeyRound aria-hidden className="size-5" />;
   }
 }
 
@@ -101,6 +104,7 @@ function actionColor(action: AdminUserActionKind): string {
     case "reactivate":
       return "bg-success text-white hover:opacity-90";
     case "demote":
+    case "reset_2fa":
       return "bg-black text-white hover:opacity-90";
     case "suspend":
       return "bg-warning text-white hover:opacity-90";

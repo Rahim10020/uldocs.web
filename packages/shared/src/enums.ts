@@ -123,6 +123,7 @@ export const TYPES_NOTIFICATION = [
   "compte_suspendu",
   "compte_reactive",
   "role_modifie",
+  "deux_facteurs_reinitialises",
 ] as const;
 export type TypeNotification = (typeof TYPES_NOTIFICATION)[number];
 
@@ -139,6 +140,7 @@ export const ACTIONS_AUDIT = [
   "utilisateur_reactive",
   "utilisateur_banni",
   "role_modifie",
+  "deux_facteurs_reinitialises",
 ] as const;
 export type AuditAction = (typeof ACTIONS_AUDIT)[number];
 

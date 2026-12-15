@@ -572,7 +572,8 @@ export type AuditAction =
   | "utilisateur_suspendu"
   | "utilisateur_reactive"
   | "utilisateur_banni"
-  | "role_modifie";
+  | "role_modifie"
+  | "deux_facteurs_reinitialises";
 
 export type AuditTargetType =
   "document" | "utilisateur" | "signalement" | "systeme";
@@ -619,7 +620,12 @@ export type AdminUserDetail = {
   };
   historiqueModeration: AuditEntry[];
   documentsRecents: DocumentListItem[];
+  /** 2FA active sur le compte (seuls les administrateurs peuvent l'activer). */
+  deuxFacteursActive: boolean;
 };
+
+/** Réinitialisation de la 2FA d'un autre administrateur. */
+export type AdminTwoFactorResetPayload = { raison: string };
 
 export type AdminUserSearchParams = {
   q?: string;
@@ -752,7 +758,8 @@ export type TypeNotification =
   | "avertissement"
   | "compte_suspendu"
   | "compte_reactive"
-  | "role_modifie";
+  | "role_modifie"
+  | "deux_facteurs_reinitialises";
 
 export type Notification = {
   id: number;
@@ -790,10 +797,12 @@ d'une action qu'il a faite lui-même.
 | Compte suspendu (signalement ou administration)    | `compte_suspendu`   | raison           |
 | Compte réactivé                                    | `compte_reactive`   | raison           |
 | Rôle modifié (promotion ou rétrogradation)         | `role_modifie`      | raison           |
+| 2FA réinitialisée par un autre administrateur      | `deux_facteurs_reinitialises` | raison |
 
 - `lien` pointe vers le document concerné (visible par son auteur, même
   retiré) ou vers `/profil` pour les événements de compte ; `null` pour un
-  document supprimé.
+  document supprimé. Pour `deux_facteurs_reinitialises`, il pointe vers
+  `/admin/parametres`, où la 2FA se réactive.
 - Un bannissement ne crée pas de notification : le compte ne peut plus se
   connecter.
 - La notification est créée dans la même transaction que l'action.
@@ -1265,6 +1274,7 @@ export type UpdateUserPreferencesPayload = {
 | `GET`    | `/admin/users`                          | `AdminUserSearchParams`         | `Paginated<AdminUserListItem>`       |
 | `GET`    | `/admin/users/:id`                      | —                               | `AdminUserDetail`                    |
 | `PATCH`  | `/admin/users/:id`                      | `AdminUserUpdatePayload`        | `AdminUserListItem`                  |
+| `POST`   | `/admin/users/:id/2fa/reset`            | `AdminTwoFactorResetPayload`    | `204`                                |
 | `GET`    | `/admin/documents`                      | `AdminSearchParams`             | `Paginated<DocumentListItem>`        |
 | `GET`    | `/admin/academic/tree`                  | —                               | `AdminFaculteTree`                   |
 | `POST`   | `/admin/academic/facultes`              | `AdminFaculteCreatePayload`     | `AdminFaculteNode`                   |
@@ -1375,6 +1385,18 @@ ALREADY_PROCESSED`.
   L'endpoint répond `403` si l'acteur vise son propre compte ou un compte
   `admin`, et `409` si la transition de rôle/statut est invalide. Il répond
   `404` si l'utilisateur n'existe pas.
+- `POST /admin/users/:id/2fa/reset` permet à un administrateur de retirer la
+  2FA d'un **autre** administrateur qui a perdu son téléphone et ses codes de
+  secours. `raison` est obligatoire (10 à 1000 caractères). En une
+  transaction : la configuration 2FA et les vérifications de connexion en
+  cours du compte sont supprimées, une entrée d'audit
+  `deux_facteurs_reinitialises` est créée (`details` : « Double
+  authentification réinitialisée. Motif : … ») et le compte est notifié. Ses
+  sessions ne sont pas fermées. Le compte se reconnecte ensuite avec son seul
+  mot de passe et réactive la 2FA depuis ses paramètres. Réponses : `204` ;
+  `403` si l'acteur vise son propre compte (il utilise
+  `POST /auth/2fa/disable`) ; `404` si le compte n'existe pas ; `409` si la
+  2FA du compte n'est pas active.
 - `GET /admin/academic/tree` renvoie l'arbre complet avec les compteurs
   `nbDocuments` et `nbUtilisateurs` de chaque sous-arbre.
 - `POST /admin/academic/facultes/bulk-delete` supprime les structures fournies

@@ -18,6 +18,7 @@ import { normalizeSearchText } from "@/lib/search-text";
 import { ApiError } from "../api/errors";
 import { MOCK_DOCUMENTS } from "./documents";
 import { countMockReportsForUploader, listMockReports } from "./reports";
+import { isMockTwoFactorEnabled, resetMockTwoFactor } from "./two-factor";
 import { MOCK_USERS, requireMockAdmin } from "./users";
 
 /**
@@ -479,7 +480,50 @@ export function getMockAdminUser(id: number): AdminUserDetail {
       (entry) => entry.cible.type === "utilisateur" && entry.cible.id === id,
     ).sort((a, b) => b.dateAction.localeCompare(a.dateAction)),
     documentsRecents: documents.slice(0, 5),
+    deuxFacteursActive: isMockTwoFactorEnabled(id),
   };
+}
+
+/** POST /admin/users/:id/2fa/reset — 2FA d'un autre administrateur retirée. */
+export function resetMockAdminUserTwoFactor(id: number, raison: unknown): void {
+  const actor = requireMockAdmin();
+  const target = MOCK_USERS.find((user) => user.id === id);
+
+  if (!target) {
+    throw new ApiError("Utilisateur introuvable", 404, "NOT_FOUND");
+  }
+  if (target.id === actor.id) {
+    throw new ApiError(
+      "Pour ton propre compte, désactive la double authentification depuis tes paramètres.",
+      403,
+      "FORBIDDEN",
+    );
+  }
+
+  const reason = typeof raison === "string" ? raison.trim() : "";
+  if (reason.length < 10 || reason.length > 1000) {
+    throw new ApiError(
+      "La raison doit contenir entre 10 et 1000 caractères",
+      400,
+      "VALIDATION_ERROR",
+    );
+  }
+  if (!resetMockTwoFactor(id)) {
+    throw new ApiError(
+      "La double authentification de ce compte n’est pas active.",
+      409,
+      "CONFLICT",
+    );
+  }
+
+  AUDIT_ENTRIES.push({
+    id: Math.max(0, ...AUDIT_ENTRIES.map((entry) => entry.id)) + 1,
+    acteur: { id: actor.id, nom: actor.nom },
+    action: "deux_facteurs_reinitialises",
+    cible: { type: "utilisateur", id: target.id, libelle: target.nom },
+    details: `Double authentification réinitialisée. Motif : ${reason}`,
+    dateAction: new Date().toISOString(),
+  });
 }
 
 /** PATCH /admin/users/:id — mutation simulée et inscrite à l'audit. */

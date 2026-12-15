@@ -2,6 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as users from "./helpers/fake-auth-store.js";
 import { resetFakeSettings } from "./helpers/fake-settings-store.js";
+import * as twoFactorStore from "./helpers/fake-two-factor-store.js";
 
 const adminStore = vi.hoisted(() => ({
   getStats: vi.fn(),
@@ -10,6 +11,7 @@ const adminStore = vi.hoisted(() => ({
   findUser: vi.fn(),
   getUserActivity: vi.fn(),
   applyUserChange: vi.fn(),
+  resetTwoFactor: vi.fn(),
 }));
 const docsStore = vi.hoisted(() => ({
   searchDocuments: vi.fn(),
@@ -94,6 +96,7 @@ beforeEach(() => {
 
   adminStore.findUser.mockResolvedValue(target());
   adminStore.applyUserChange.mockResolvedValue(true);
+  adminStore.resetTwoFactor.mockResolvedValue(true);
   adminStore.listUsers.mockResolvedValue({ items: [], total: 0 });
   adminStore.listAudit.mockResolvedValue({ items: [], total: 0 });
   docsStore.searchDocuments.mockResolvedValue({ items: [], total: 0 });
@@ -291,6 +294,7 @@ describe("/admin/users", () => {
       utilisateur: { id: 50 },
       statistiques: { documents: 2, telechargements: 12, signalementsRecus: 1 },
       documentsRecents: [{ id: 7 }],
+      deuxFacteursActive: false,
     });
 
     adminStore.findUser.mockResolvedValue(null);
@@ -429,6 +433,101 @@ describe("/admin/users", () => {
         )
       ).status,
     ).toBe(404);
+  });
+});
+
+describe("POST /admin/users/:id/2fa/reset", () => {
+  function reset(cookie: string, body: unknown, id = "50") {
+    return request(app)
+      .post(`/admin/users/${id}/2fa/reset`)
+      .set("Cookie", cookie)
+      .set("Origin", ORIGIN)
+      .send(body as object);
+  }
+
+  it("retire la 2FA d'un autre administrateur avec audit et notification", async () => {
+    const admin = await account("admin");
+    adminStore.findUser.mockResolvedValue(target({ role: "admin" }));
+
+    const res = await reset(admin.cookie, {
+      raison: "  Téléphone perdu, plus de codes.  ",
+    });
+
+    expect(res.status).toBe(204);
+    expect(adminStore.resetTwoFactor).toHaveBeenCalledWith({
+      targetId: 50,
+      actorId: admin.id,
+      details:
+        "Double authentification réinitialisée. Motif : Téléphone perdu, plus de codes.",
+      notification: {
+        utilisateurId: 50,
+        type: "deux_facteurs_reinitialises",
+        titre:
+          "Ta double authentification a été réinitialisée par un administrateur",
+        message: "Téléphone perdu, plus de codes.",
+        lien: "/admin/parametres",
+      },
+      now: expect.any(Date),
+    });
+  });
+
+  it("refuse son propre compte, un compte absent ou sans 2FA", async () => {
+    const admin = await account("admin");
+
+    adminStore.findUser.mockResolvedValue(
+      target({ id: admin.id, role: "admin" }),
+    );
+    expect(
+      (await reset(admin.cookie, { raison: RAISON }, String(admin.id))).status,
+    ).toBe(403);
+
+    adminStore.findUser.mockResolvedValue(null);
+    expect((await reset(admin.cookie, { raison: RAISON })).status).toBe(404);
+
+    adminStore.findUser.mockResolvedValue(target({ role: "admin" }));
+    adminStore.resetTwoFactor.mockResolvedValue(false);
+    expect((await reset(admin.cookie, { raison: RAISON })).status).toBe(409);
+  });
+
+  it("exige une raison et un administrateur", async () => {
+    const admin = await account("admin");
+    const mod = await account("moderateur");
+
+    expect((await reset(admin.cookie, { raison: "court" })).status).toBe(400);
+    expect((await reset(admin.cookie, {})).status).toBe(400);
+    expect((await reset(mod.cookie, { raison: RAISON })).status).toBe(403);
+    expect(adminStore.resetTwoFactor).not.toHaveBeenCalled();
+  });
+
+  it("indique dans la fiche si la 2FA est active", async () => {
+    const admin = await account("admin");
+    adminStore.getUserActivity.mockResolvedValue({
+      telechargements: 0,
+      signalementsRecus: 0,
+      historique: [],
+      documentIds: [],
+    });
+    docsStore.hydrateDocuments.mockResolvedValue([]);
+    await twoFactorStore.saveSetup({
+      utilisateurId: 50,
+      secretChiffre: "x",
+      setupIdHash: "h",
+      setupExpiresAt: new Date(Date.now() + 60_000),
+      now: new Date(),
+    });
+    await twoFactorStore.activate({
+      utilisateurId: 50,
+      setupIdHash: "h",
+      recoveryCodeHashes: [],
+      step: 1,
+      now: new Date(),
+    });
+
+    const res = await request(app)
+      .get("/admin/users/50")
+      .set("Cookie", admin.cookie);
+
+    expect(res.body.data.deuxFacteursActive).toBe(true);
   });
 });
 

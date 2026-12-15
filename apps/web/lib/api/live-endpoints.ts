@@ -65,6 +65,7 @@ const LIVE_ENDPOINTS: ReadonlyArray<readonly [method: string, path: string]> = [
   ["GET", "/admin/users"],
   ["GET", "/admin/users/:id"],
   ["PATCH", "/admin/users/:id"],
+  ["POST", "/admin/users/:id/2fa/reset"],
   ["GET", "/admin/documents"],
   ["GET", "/admin/academic/tree"],
   ["POST", "/admin/academic/facultes"],

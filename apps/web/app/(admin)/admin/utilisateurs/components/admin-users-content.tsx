@@ -14,7 +14,7 @@ import { useAdminUsersSearch } from "@/hooks/use-admin-users-search";
 import { useSession } from "@/hooks/use-session";
 import {
   ADMIN_USERS_PAGE_SIZE,
-  type AdminUserActionKind,
+  type AdminUserUpdateActionKind,
   getAdminUserUpdatePayload,
   getContributionCategory,
 } from "@/lib/admin-users";
@@ -34,7 +34,7 @@ import { AdminUsersSkeleton } from "./admin-users-skeleton";
 
 type PendingAction = {
   user: AdminUserListItem;
-  action: AdminUserActionKind;
+  action: AdminUserUpdateActionKind;
 };
 
 export function AdminUsersContent() {
@@ -62,7 +62,7 @@ export function AdminUsersContent() {
 
   const openActionDialog = (
     user: AdminUserListItem,
-    action: AdminUserActionKind,
+    action: AdminUserUpdateActionKind,
   ) => {
     updateMutation.reset();
     setPendingAction({ user, action });

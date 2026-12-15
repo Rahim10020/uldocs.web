@@ -62,6 +62,7 @@ export const endpoints = {
     copyrightReportById: (id: number) => `/admin/copyright-reports/${id}`,
     users: "/admin/users",
     userById: (id: number) => `/admin/users/${id}`,
+    userTwoFactorReset: (id: number) => `/admin/users/${id}/2fa/reset`,
     documents: "/admin/documents",
     academic: {
       tree: "/admin/academic/tree",

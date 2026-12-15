@@ -19,6 +19,7 @@ import {
 } from "../utils/notifications.js";
 import * as store from "./admin-store.js";
 import * as documents from "./documents-store.js";
+import * as twoFactorStore from "./two-factor-store.js";
 
 type Actor = { id: number; role: Role };
 
@@ -77,7 +78,47 @@ export async function getUser(
     },
     historiqueModeration: activity.historique,
     documentsRecents: recent satisfies DocumentListItem[],
+    deuxFacteursActive:
+      (await twoFactorStore.findTwoFactor(id))?.enabled === true,
   };
+}
+
+/**
+ * Retire la 2FA d'un autre administrateur (téléphone et codes de secours
+ * perdus). Il se reconnecte avec son mot de passe et la réactive ensuite.
+ */
+export async function resetUserTwoFactor(
+  id: number,
+  actor: Actor,
+  raison: string,
+): Promise<void> {
+  const target = await store.findUser(id);
+
+  if (!target) {
+    throw userNotFound();
+  }
+
+  if (target.id === actor.id) {
+    throw forbidden(
+      "Pour ton propre compte, désactive la double authentification depuis tes paramètres.",
+    );
+  }
+
+  const reset = await store.resetTwoFactor({
+    targetId: target.id,
+    actorId: actor.id,
+    details: `Double authentification réinitialisée. Motif : ${raison}`,
+    notification: accountNotification(
+      { type: "deux_facteurs_reinitialises" },
+      target.id,
+      raison,
+    ),
+    now: new Date(),
+  });
+
+  if (!reset) {
+    throw conflict("La double authentification de ce compte n’est pas active.");
+  }
 }
 
 const ROLE_LABELS: Record<Role, string> = {

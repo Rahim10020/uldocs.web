@@ -11,7 +11,13 @@ export const ADMIN_USER_REASON_MIN_LENGTH = 10;
 export const ADMIN_USER_REASON_MAX_LENGTH = 1000;
 
 export type AdminUserActionKind =
-  "promote" | "demote" | "suspend" | "reactivate" | "ban";
+  "promote" | "demote" | "suspend" | "reactivate" | "ban" | "reset_2fa";
+
+/** Actions qui modifient le rôle ou le statut (`PATCH /admin/users/:id`). */
+export type AdminUserUpdateActionKind = Exclude<
+  AdminUserActionKind,
+  "reset_2fa"
+>;
 
 export const ADMIN_USER_ACTION_LABELS: Record<AdminUserActionKind, string> = {
   promote: "Promouvoir modérateur",
@@ -19,13 +25,14 @@ export const ADMIN_USER_ACTION_LABELS: Record<AdminUserActionKind, string> = {
   suspend: "Suspendre",
   reactivate: "Réactiver",
   ban: "Bannir",
+  reset_2fa: "Réinitialiser la 2FA",
 };
 
 /** Actions possibles selon le rôle et le statut du compte ciblé. */
 export function getAdminUserActions(
   role: Role,
   statut: StatutUtilisateur,
-): AdminUserActionKind[] {
+): AdminUserUpdateActionKind[] {
   if (statut === "actif") {
     return [
       ...(role === "etudiant" ? (["promote"] as const) : []),
@@ -44,7 +51,7 @@ export function getAdminUserActions(
 
 /** Traduit une action admin en payload d'API. */
 export function getAdminUserUpdatePayload(
-  action: AdminUserActionKind,
+  action: AdminUserUpdateActionKind,
   raison: string,
 ): AdminUserUpdatePayload {
   switch (action) {
@@ -59,6 +66,30 @@ export function getAdminUserUpdatePayload(
     case "ban":
       return { statut: "supprime", raison };
   }
+}
+
+/**
+ * La 2FA d'un compte peut-elle être réinitialisée par l'administrateur
+ * connecté ? Seulement celle d'un autre compte, quand elle est active.
+ */
+export function canResetTwoFactor(
+  targetId: number,
+  currentUserId: number | null | undefined,
+  deuxFacteursActive: boolean,
+): boolean {
+  return deuxFacteursActive && targetId !== currentUserId;
+}
+
+/**
+ * Une action est verrouillée sur un compte protégé (soi-même ou un
+ * administrateur), sauf la réinitialisation de la 2FA, prévue pour les
+ * administrateurs.
+ */
+export function isAdminUserActionLocked(
+  action: AdminUserActionKind,
+  protectedAccount: boolean,
+): boolean {
+  return protectedAccount && action !== "reset_2fa";
 }
 
 export function getContributionCategory(

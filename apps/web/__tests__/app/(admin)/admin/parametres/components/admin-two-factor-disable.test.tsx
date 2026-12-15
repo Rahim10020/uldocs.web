@@ -78,10 +78,7 @@ describe("AdminTwoFactorSetup : 2FA active", () => {
 
     expect(submit).toBeDisabled();
     await user.type(within(dialog).getByLabelText(/^Mot de passe/), "secret");
-    await user.type(
-      within(dialog).getByLabelText(/^Code de l’application/),
-      " 123456 ",
-    );
+    await user.type(within(dialog).getByLabelText("Chiffre 1 sur 6"), "123456");
     await user.click(submit);
 
     expect(mockedDisable).toHaveBeenCalledWith({
@@ -95,15 +92,36 @@ describe("AdminTwoFactorSetup : 2FA active", () => {
     ).toBeInTheDocument();
   });
 
+  it("accepte un code de secours", async () => {
+    mockedDisable.mockResolvedValue(undefined);
+    const { user, dialog } = await openDisableDialog();
+
+    await user.type(within(dialog).getByLabelText(/^Mot de passe/), "secret");
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Utiliser un code de secours",
+      }),
+    );
+    await user.type(
+      within(dialog).getByLabelText(/^Code de secours/),
+      "abcd-efgh-2345",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Désactiver" }),
+    );
+
+    expect(mockedDisable).toHaveBeenCalledWith({
+      motDePasse: "secret",
+      code: "ABCD-EFGH-2345",
+    });
+  });
+
   it("affiche une erreur sans fermer la fenêtre", async () => {
     mockedDisable.mockRejectedValue(new ApiError("x", 400, "VALIDATION_ERROR"));
     const { user, dialog } = await openDisableDialog();
 
     await user.type(within(dialog).getByLabelText(/^Mot de passe/), "faux");
-    await user.type(
-      within(dialog).getByLabelText(/^Code de l’application/),
-      "000000",
-    );
+    await user.type(within(dialog).getByLabelText("Chiffre 1 sur 6"), "000000");
     await user.click(
       within(dialog).getByRole("button", { name: "Désactiver" }),
     );

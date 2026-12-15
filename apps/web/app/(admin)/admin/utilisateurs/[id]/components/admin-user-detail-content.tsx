@@ -5,14 +5,18 @@ import { AdminUserActionDialog } from "@/app/(admin)/admin/utilisateurs/componen
 import { Button } from "@/components/ui/button";
 import { useAcademicTree } from "@/hooks/use-academic-tree";
 import { useAdminUser } from "@/hooks/use-admin-user";
-import { useAdminUserUpdate } from "@/hooks/use-admin-user-update";
+import {
+  useAdminUserTwoFactorReset,
+  useAdminUserUpdate,
+} from "@/hooks/use-admin-user-update";
 import { useSession } from "@/hooks/use-session";
 import {
   type AdminUserActionKind,
+  canResetTwoFactor,
   getAdminUserActions,
   getAdminUserUpdatePayload,
 } from "@/lib/admin-users";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, hasApiErrorCode } from "@/lib/api/errors";
 import { AdminUserDesktopActionBar } from "./admin-user-desktop-action-bar";
 import { AdminUserDetailIdentity } from "./admin-user-detail-identity";
 import { AdminUserDetailSkeleton } from "./admin-user-detail-skeleton";
@@ -27,6 +31,7 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
   const academicTree = useAcademicTree();
   const { user: currentUser } = useSession();
   const updateMutation = useAdminUserUpdate();
+  const resetMutation = useAdminUserTwoFactorReset();
   const [pendingAction, setPendingAction] =
     useState<AdminUserActionKind | null>(null);
 
@@ -61,19 +66,49 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
     statistiques,
     historiqueModeration,
     documentsRecents,
+    deuxFacteursActive,
   } = data;
   const faculty = academicTree.data?.find((item) => item.id === user.faculteId);
   const filiere = faculty?.filieres.find((item) => item.id === user.filiereId);
   const protectedAccount = user.id === currentUser?.id || user.role === "admin";
-  const actions = getAdminUserActions(user.role, user.statut);
+  const actions: AdminUserActionKind[] = [
+    ...getAdminUserActions(user.role, user.statut),
+    ...(canResetTwoFactor(user.id, currentUser?.id, deuxFacteursActive)
+      ? (["reset_2fa"] as const)
+      : []),
+  ];
+  const isMutating = updateMutation.isPending || resetMutation.isPending;
 
   async function confirmAction(raison: string) {
     if (!pendingAction) return;
+
+    if (pendingAction === "reset_2fa") {
+      await resetMutation.mutateAsync({ id: user.id, raison });
+      return;
+    }
 
     await updateMutation.mutateAsync({
       id: user.id,
       payload: getAdminUserUpdatePayload(pendingAction, raison),
     });
+  }
+
+  function dialogErrorMessage(): string | null {
+    if (pendingAction === "reset_2fa") {
+      if (!resetMutation.error) return null;
+      return hasApiErrorCode(resetMutation.error, "CONFLICT")
+        ? "La double authentification de ce compte n’est plus active."
+        : "Impossible de réinitialiser la double authentification pour le moment.";
+    }
+
+    return updateMutation.error instanceof Error
+      ? updateMutation.error.message
+      : null;
+  }
+
+  function closeDialog() {
+    setPendingAction(null);
+    resetMutation.reset();
   }
 
   return (
@@ -94,7 +129,7 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
         userId={user.id}
         actions={actions}
         protectedAccount={protectedAccount}
-        isPending={updateMutation.isPending}
+        isPending={isMutating}
         onAction={setPendingAction}
       />
       <AdminUserMobileActionRail
@@ -102,7 +137,7 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
         userName={user.nom}
         actions={actions}
         protectedAccount={protectedAccount}
-        isPending={updateMutation.isPending}
+        isPending={isMutating}
         onAction={setPendingAction}
       />
 
@@ -110,14 +145,10 @@ export function AdminUserDetailContent({ userId }: { userId: number }) {
         <AdminUserActionDialog
           userName={user.nom}
           action={pendingAction}
-          errorMessage={
-            updateMutation.error instanceof Error
-              ? updateMutation.error.message
-              : null
-          }
-          isPending={updateMutation.isPending}
+          errorMessage={dialogErrorMessage()}
+          isPending={isMutating}
           onConfirm={confirmAction}
-          onClose={() => setPendingAction(null)}
+          onClose={closeDialog}
         />
       ) : null}
     </>

@@ -86,6 +86,7 @@ describe("hooks admin queries", () => {
       },
       historiqueModeration: [],
       documentsRecents: [],
+      deuxFacteursActive: false,
     });
 
     const { result } = renderHookWithProviders(() => useAdminUser(1));

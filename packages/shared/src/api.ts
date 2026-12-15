@@ -552,7 +552,12 @@ export type AdminUserDetail = {
   };
   historiqueModeration: AuditEntry[];
   documentsRecents: DocumentListItem[];
+  /** 2FA active sur le compte (seuls les administrateurs peuvent l'activer). */
+  deuxFacteursActive: boolean;
 };
+
+/** Réinitialisation de la 2FA d'un autre administrateur. */
+export type AdminTwoFactorResetPayload = { raison: string };
 
 /** Paramètres de GET /admin/users. */
 export type AdminUserSearchParams = {

@@ -3,7 +3,10 @@
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { AdminUserActionKind } from "@/lib/admin-users";
+import {
+  type AdminUserActionKind,
+  isAdminUserActionLocked,
+} from "@/lib/admin-users";
 import {
   AdminUserActionIconButton,
   AdminUserPublicProfileIconLink,
@@ -34,7 +37,10 @@ export function AdminUserMobileActionRail({
         {firstAction ? (
           <AdminUserActionIconButton
             action={firstAction}
-            disabled={protectedAccount || isPending}
+            disabled={
+              isAdminUserActionLocked(firstAction, protectedAccount) ||
+              isPending
+            }
             userName={userName}
             onClick={() => onAction(firstAction)}
           />
@@ -62,7 +68,10 @@ export function AdminUserMobileActionRail({
                   >
                     <AdminUserActionIconButton
                       action={action}
-                      disabled={protectedAccount || isPending}
+                      disabled={
+                        isAdminUserActionLocked(action, protectedAccount) ||
+                        isPending
+                      }
                       userName={userName}
                       onClick={() => onAction(action)}
                     />

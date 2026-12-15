@@ -41,6 +41,8 @@ const DOCUMENT_TITLES: Record<
   avertissement: (titre) => `Tu as reçu un avertissement pour « ${titre} »`,
 };
 
+/** Page où un administrateur réactive sa 2FA. */
+const ADMIN_SETTINGS_PATH = "/admin/parametres";
 const PROFILE_PATH = "/profil";
 
 /** Notification liée à un document, adressée à son auteur. */
@@ -62,7 +64,10 @@ export function documentNotification(
 /** Notification d'un changement sur le compte lui-même. */
 export function accountNotification(
   change:
-    | { type: "compte_suspendu" | "compte_reactive" }
+    | {
+        type:
+          "compte_suspendu" | "compte_reactive" | "deux_facteurs_reinitialises";
+      }
     | { type: "role_modifie"; role: Role },
   utilisateurId: number,
   raison: string | null,
@@ -82,6 +87,10 @@ export function accountNotification(
           ? "Tu fais maintenant partie de l'équipe de modération"
           : "Tu ne fais plus partie de l'équipe de modération";
       break;
+    case "deux_facteurs_reinitialises":
+      titre =
+        "Ta double authentification a été réinitialisée par un administrateur";
+      break;
   }
 
   return {
@@ -89,7 +98,10 @@ export function accountNotification(
     type: change.type,
     titre,
     message: raison,
-    lien: PROFILE_PATH,
+    lien:
+      change.type === "deux_facteurs_reinitialises"
+        ? ADMIN_SETTINGS_PATH
+        : PROFILE_PATH,
   };
 }
 

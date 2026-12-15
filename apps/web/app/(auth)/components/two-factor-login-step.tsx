@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { FloatingInput } from "@/components/ui/floating-input";
 import { LoadingDots } from "@/components/ui/loading-dots";
+import { emptyOtpCode, OtpCodeInput } from "@/components/ui/otp-code-input";
 import { useTwoFactorLogin } from "@/hooks/use-login";
 import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 
@@ -43,13 +44,14 @@ export function TwoFactorLoginStep({
 }) {
   const challenge = useTwoFactorLogin();
   const [recovery, setRecovery] = useState(false);
-  const [code, setCode] = useState("");
+  const [digits, setDigits] = useState<string[]>(emptyOtpCode);
+  const [recoveryCode, setRecoveryCode] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const trimmed = code.trim();
+  const trimmed = recovery ? recoveryCode.trim() : digits.join("");
   const canSubmit = recovery
     ? trimmed.replace(/[\s-]/g, "").length === 12
-    : /^\d{6}$/.test(trimmed);
+    : digits.every(Boolean);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +72,8 @@ export function TwoFactorLoginStep({
 
   function toggleRecovery() {
     setRecovery((value) => !value);
-    setCode("");
+    setDigits(emptyOtpCode());
+    setRecoveryCode("");
     setError(null);
   }
 
@@ -83,7 +86,7 @@ export function TwoFactorLoginStep({
         <p className="mt-1 text-sm text-black-60">
           {recovery
             ? "Saisis l’un de tes codes de secours. Chaque code ne sert qu’une fois."
-            : "Saisis le code à six chiffres affiché dans ton application d’authentification."}
+            : "Saisis le code à 6 chiffres généré par ton application d’authentification."}
         </p>
       </div>
 
@@ -96,24 +99,27 @@ export function TwoFactorLoginStep({
         </div>
       ) : null}
 
-      <FloatingInput
-        key={recovery ? "recovery" : "totp"}
-        label={recovery ? "Code de secours" : "Code à six chiffres"}
-        value={code}
-        onChange={(event) =>
-          setCode(
-            recovery
-              ? event.target.value.toUpperCase().slice(0, 16)
-              : event.target.value.replace(/\D/g, "").slice(0, 6),
-          )
-        }
-        inputMode={recovery ? "text" : "numeric"}
-        autoComplete={recovery ? "off" : "one-time-code"}
-        autoCapitalize={recovery ? "characters" : "off"}
-        spellCheck={false}
-        autoFocus
-        required
-      />
+      {recovery ? (
+        <FloatingInput
+          label="Code de secours"
+          value={recoveryCode}
+          onChange={(event) =>
+            setRecoveryCode(event.target.value.toUpperCase().slice(0, 16))
+          }
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          required
+        />
+      ) : (
+        <OtpCodeInput
+          value={digits}
+          onChange={(next) => {
+            setDigits(next);
+            setError(null);
+          }}
+        />
+      )}
 
       <button
         type="submit"

@@ -80,12 +80,12 @@ describe("LoginForm : double authentification (administrateurs)", () => {
 
     await submit();
     expect(onSuccess).not.toHaveBeenCalled();
-    const input = await screen.findByLabelText(/^Code à six chiffres/);
+    const first = await screen.findByLabelText("Chiffre 1 sur 6");
     const verify = screen.getByRole("button", { name: "Vérifier" });
     expect(verify).toBeDisabled();
 
-    await user.type(input, "12a3456");
-    expect(input).toHaveValue("123456");
+    await user.type(first, "12a3456");
+    expect(screen.getByLabelText("Chiffre 6 sur 6")).toHaveValue("6");
     await user.click(verify);
 
     expect(mockedChallenge).toHaveBeenCalledWith({ code: "123456" });
@@ -121,16 +121,13 @@ describe("LoginForm : double authentification (administrateurs)", () => {
     const user = userEvent.setup();
 
     await submit();
-    await user.type(
-      await screen.findByLabelText(/^Code à six chiffres/),
-      "000000",
-    );
+    await user.type(await screen.findByLabelText("Chiffre 1 sur 6"), "000000");
     await user.click(screen.getByRole("button", { name: "Vérifier" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /code est invalide ou expiré/i,
     );
-    expect(screen.getByLabelText(/^Code à six chiffres/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Chiffre 1 sur 6")).toBeInTheDocument();
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
@@ -140,10 +137,7 @@ describe("LoginForm : double authentification (administrateurs)", () => {
     const user = userEvent.setup();
 
     await submit();
-    await user.type(
-      await screen.findByLabelText(/^Code à six chiffres/),
-      "123456",
-    );
+    await user.type(await screen.findByLabelText("Chiffre 1 sur 6"), "123456");
     await user.click(screen.getByRole("button", { name: "Vérifier" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AdminUserListItem } from "shared";
 import {
   ADMIN_USER_ACTION_LABELS,
-  type AdminUserActionKind,
+  type AdminUserUpdateActionKind,
   getAdminUserActions,
 } from "@/lib/admin-users";
 
@@ -16,7 +16,7 @@ export function AdminUserActions({
 }: {
   user: AdminUserListItem;
   currentUserId: number | null;
-  onAction: (action: AdminUserActionKind) => void;
+  onAction: (action: AdminUserUpdateActionKind) => void;
 }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();

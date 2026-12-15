@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   FileCheck,
   FileX,
+  KeyRound,
   ShieldCheck,
   Trash2,
   TriangleAlert,
@@ -22,6 +23,7 @@ export const NOTIFICATION_ICONS: Record<TypeNotification, LucideIcon> = {
   compte_suspendu: UserX,
   compte_reactive: UserCheck,
   role_modifie: ShieldCheck,
+  deux_facteurs_reinitialises: KeyRound,
 };
 
 /** Types dont le message est la raison donnée par l'équipe. */

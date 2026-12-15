@@ -453,3 +453,45 @@ export async function applyUserChange(change: UserChange): Promise<boolean> {
     return true;
   });
 }
+
+/**
+ * Retire la 2FA d'un compte en une transaction : configuration, vérifications
+ * de connexion en cours, journal d'audit et notification. Renvoie `false`
+ * (rien n'est modifié) si la 2FA du compte n'est pas active.
+ */
+export async function resetTwoFactor(reset: {
+  targetId: number;
+  actorId: number;
+  details: string;
+  notification: NotificationDraft;
+  now: Date;
+}): Promise<boolean> {
+  return runTransaction(async (tx) => {
+    const { count } = await tx.twoFactorAccount.deleteMany({
+      where: { utilisateurId: reset.targetId, enabled: true },
+    });
+
+    if (count !== 1) {
+      return false;
+    }
+
+    await tx.twoFactorChallenge.deleteMany({
+      where: { utilisateurId: reset.targetId },
+    });
+    await tx.journalAudit.create({
+      data: {
+        utilisateurId: reset.actorId,
+        action: "deux_facteurs_reinitialises",
+        cibleType: "utilisateur",
+        cibleId: reset.targetId,
+        details: reset.details,
+        dateAction: reset.now,
+      },
+    });
+    await tx.notification.create({
+      data: { ...reset.notification, dateCreation: reset.now },
+    });
+
+    return true;
+  });
+}

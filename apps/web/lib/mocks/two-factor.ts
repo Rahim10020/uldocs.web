@@ -207,3 +207,16 @@ export function disableMockTwoFactor(
 export function resetMockTwoFactorLogin(): void {
   pendingLogin = null;
 }
+
+/** Retire la 2FA d'un compte (réinitialisation par un autre admin). */
+export function resetMockTwoFactor(adminId: number): boolean {
+  if (!isEnabled(adminId)) return false;
+  writeEnabledAdminIds(readEnabledAdminIds().filter((id) => id !== adminId));
+  writeRecoveryCodes(adminId, null);
+  if (pendingLogin?.userId === adminId) pendingLogin = null;
+  return true;
+}
+
+export function isMockTwoFactorEnabled(adminId: number): boolean {
+  return isEnabled(adminId);
+}

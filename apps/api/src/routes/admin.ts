@@ -200,6 +200,15 @@ adminRouter.patch("/users/:id", async (req, res) => {
   res.json(body);
 });
 
+const twoFactorResetSchema = z.object({ raison: raisonField });
+
+adminRouter.post("/users/:id/2fa/reset", async (req, res) => {
+  const id = userId(req.params.id);
+  const { raison } = parseBody(twoFactorResetSchema, req.body ?? {});
+  await admin.resetUserTwoFactor(id, actor(res), raison);
+  res.status(204).end();
+});
+
 adminRouter.get("/documents", async (req, res) => {
   const { page, pageSize, tri, ...filters } = parseBody(
     searchSchema,

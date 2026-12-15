@@ -20,6 +20,7 @@ const ACTION_CONFIRM_LABELS: Record<AdminUserActionKind, string> = {
   suspend: "Suspendre le compte",
   reactivate: "Réactiver le compte",
   ban: "Bannir définitivement",
+  reset_2fa: "Réinitialiser la 2FA",
 };
 
 export function AdminUserActionDialog({

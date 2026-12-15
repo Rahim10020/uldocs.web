@@ -2,6 +2,7 @@ import type {
   AdminSearchParams,
   AdminStats,
   AdminStatsPeriod,
+  AdminTwoFactorResetPayload,
   AdminUserDetail,
   AdminUserListItem,
   AdminUserSearchParams,
@@ -79,6 +80,17 @@ export function updateAdminUser(
 ): Promise<AdminUserListItem> {
   return apiFetch<AdminUserListItem>(`${endpoints.admin.users}/${id}`, {
     method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** POST /admin/users/:id/2fa/reset : 2FA d'un autre administrateur retirée. */
+export function resetAdminUserTwoFactor(
+  id: number,
+  payload: AdminTwoFactorResetPayload,
+): Promise<void> {
+  return apiFetch<void>(endpoints.admin.userTwoFactorReset(id), {
+    method: "POST",
     body: JSON.stringify(payload),
   });
 }

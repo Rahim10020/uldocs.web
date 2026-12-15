@@ -64,6 +64,7 @@ import {
   getMockAdminStats,
   getMockAdminUser,
   listMockAudit,
+  resetMockAdminUserTwoFactor,
   searchMockAdminDocuments,
   searchMockUsers,
   updateMockAdminUser,
@@ -680,6 +681,18 @@ export async function mockRequest(
   if (method === "GET" && pathname === "/admin/users") {
     requireMockAdmin();
     return searchMockUsers(parseAdminUserSearchParams(searchParams));
+  }
+
+  const adminTwoFactorResetMatch = /^\/admin\/users\/(\d+)\/2fa\/reset$/.exec(
+    pathname,
+  );
+
+  if (method === "POST" && adminTwoFactorResetMatch) {
+    resetMockAdminUserTwoFactor(
+      Number(adminTwoFactorResetMatch[1]),
+      readJsonBody<{ raison?: unknown }>(init).raison,
+    );
+    return undefined;
   }
 
   const adminUserMatch = /^\/admin\/users\/(\d+)$/.exec(pathname);

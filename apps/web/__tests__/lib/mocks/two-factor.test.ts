@@ -6,6 +6,8 @@ import {
   createMockTwoFactorSetup,
   disableMockTwoFactor,
   getMockTwoFactorStatus,
+  isMockTwoFactorEnabled,
+  resetMockTwoFactor,
   resetMockTwoFactorLogin,
   startMockTwoFactorLogin,
   verifyMockTwoFactorSetup,
@@ -183,5 +185,19 @@ describe("mock 2FA : désactivation", () => {
         disableMockTwoFactor(605, { motDePasse: "x", code: "123456" }, true),
       ).code,
     ).toBe("CONFLICT");
+  });
+});
+
+describe("mock 2FA : réinitialisation par un autre admin", () => {
+  it("retire la 2FA active et annule la connexion en attente", () => {
+    enable(606);
+    startMockTwoFactorLogin(606);
+
+    expect(resetMockTwoFactor(606)).toBe(true);
+    expect(isMockTwoFactorEnabled(606)).toBe(false);
+    expect(errorOf(() => completeMockTwoFactorLogin("123456")).status).toBe(
+      401,
+    );
+    expect(resetMockTwoFactor(606)).toBe(false);
   });
 });

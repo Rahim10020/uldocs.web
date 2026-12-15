@@ -5,6 +5,7 @@ import {
   FilePen,
   FilePlus,
   FileX,
+  KeyRound,
   ShieldCheck,
   Trash2,
   TriangleAlert,
@@ -38,6 +39,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   utilisateur_reactive: "a réactivé",
   utilisateur_banni: "a banni",
   role_modifie: "a changé le rôle de",
+  deux_facteurs_reinitialises: "a réinitialisé la double authentification de",
 };
 
 export const AUDIT_ACTION_OPTIONS = ACTIONS_AUDIT.map((value) => ({
@@ -90,6 +92,7 @@ export const AUDIT_ACTION_ICONS: Record<AuditAction, LucideIcon> = {
   utilisateur_reactive: UserCheck,
   utilisateur_banni: Ban,
   role_modifie: UserCog,
+  deux_facteurs_reinitialises: KeyRound,
 };
 
 /** Libellés des types de cible du journal d'audit. */

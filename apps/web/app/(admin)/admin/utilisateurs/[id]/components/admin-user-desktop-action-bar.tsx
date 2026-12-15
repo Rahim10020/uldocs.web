@@ -1,4 +1,7 @@
-import type { AdminUserActionKind } from "@/lib/admin-users";
+import {
+  type AdminUserActionKind,
+  isAdminUserActionLocked,
+} from "@/lib/admin-users";
 import {
   AdminUserActionTextButton,
   AdminUserPublicProfileIconLink,
@@ -27,7 +30,9 @@ export function AdminUserDesktopActionBar({
           >
             <AdminUserActionTextButton
               action={action}
-              disabled={protectedAccount || isPending}
+              disabled={
+                isAdminUserActionLocked(action, protectedAccount) || isPending
+              }
               onClick={() => onAction(action)}
             />
           </div>
