@@ -267,9 +267,12 @@ export type ProblemReportPayload = {
 
 `POST /support/problem-reports` est public : une session n'est pas requise.
 `details` contient entre 20 et 2000 caractères après suppression des espaces
-superflus. `email` est facultatif, mais s'il est fourni il doit être valide.
-`documentUrl` est requis quand `sujet = "document"`. L'endpoint est rate-limité
-et ne révèle jamais si l'email correspond à un compte existant.
+superflus. `email` est facultatif, mais s'il est fourni il doit être valide
+(254 caractères au plus). `documentUrl` (500 caractères au plus) est requis
+quand `sujet = "document"` et ignoré pour les autres sujets. L'endpoint est
+rate-limité et ne révèle jamais si l'email correspond à un compte existant.
+Le signalement est enregistré dans `SUPPORT_REPORT`, rattaché au compte si une
+session est ouverte. Réponse : `204`.
 
 ### Demande de retrait pour atteinte au droit d'auteur
 
@@ -333,6 +336,16 @@ le fichier facultatif `preuve` accepte PDF, JPG ou PNG (10 Mo maximum).
 `nomComplet` contient entre 2 et 100 caractères, `titreDocument` entre 2 et 200,
 et `message` entre 20 et 2000. `documentUrl` doit être une URL HTTP(S).
 `certification` doit valoir `true`. L'endpoint est rate-limité.
+
+- `email` : format valide, 254 caractères au plus ; `documentUrl` : 500
+  caractères au plus.
+- `certification` est envoyé en texte : seule la valeur `"true"` est acceptée.
+- La preuve est reconnue d'après son contenu (signature PDF, JPEG ou PNG),
+  jamais d'après son nom ; un autre contenu donne `400 VALIDATION_ERROR`, un
+  fichier de plus de 10 Mo `413 PAYLOAD_TOO_LARGE`. Elle est stockée en privé
+  (clé `preuves/…`) ; seul son nom d'origine (`preuveNom`) est conservé en
+  clair.
+- Réponse : `204`. Le demandeur n'a pas besoin de compte.
 
 ### 4.1 `DocumentListItem`
 
@@ -787,17 +800,17 @@ l'équipe qui le concerne**. Ces notifications sont toujours envoyées : les
 préférences de notification ne s'y appliquent pas. Personne n'est notifié
 d'une action qu'il a faite lui-même.
 
-| Événement                                          | `type`              | `message`        |
-| -------------------------------------------------- | ------------------- | ---------------- |
-| Document publié depuis la file de validation       | `document_publie`   | raison ou `null` |
-| Document refusé depuis la file de validation       | `document_refuse`   | raison           |
-| Document retiré (signalement : retirer, suspendre) | `document_retire`   | raison           |
-| Document supprimé par un administrateur            | `document_supprime` | `null`           |
-| Avertissement (signalement : avertir)              | `avertissement`     | raison           |
-| Compte suspendu (signalement ou administration)    | `compte_suspendu`   | raison           |
-| Compte réactivé                                    | `compte_reactive`   | raison           |
-| Rôle modifié (promotion ou rétrogradation)         | `role_modifie`      | raison           |
-| 2FA réinitialisée par un autre administrateur      | `deux_facteurs_reinitialises` | raison |
+| Événement                                          | `type`                        | `message`        |
+| -------------------------------------------------- | ----------------------------- | ---------------- |
+| Document publié depuis la file de validation       | `document_publie`             | raison ou `null` |
+| Document refusé depuis la file de validation       | `document_refuse`             | raison           |
+| Document retiré (signalement : retirer, suspendre) | `document_retire`             | raison           |
+| Document supprimé par un administrateur            | `document_supprime`           | `null`           |
+| Avertissement (signalement : avertir)              | `avertissement`               | raison           |
+| Compte suspendu (signalement ou administration)    | `compte_suspendu`             | raison           |
+| Compte réactivé                                    | `compte_reactive`             | raison           |
+| Rôle modifié (promotion ou rétrogradation)         | `role_modifie`                | raison           |
+| 2FA réinitialisée par un autre administrateur      | `deux_facteurs_reinitialises` | raison           |
 
 - `lien` pointe vers le document concerné (visible par son auteur, même
   retiré) ou vers `/profil` pour les événements de compte ; `null` pour un
@@ -886,14 +899,16 @@ d'étudiants partagent la même adresse IP publique (réseau du campus) : les
 tentatives sur un compte sont comptées par couple IP + email, et les plafonds
 par IP seule restent larges.
 
-| Endpoint                | Limite                                             |
-| ----------------------- | -------------------------------------------------- |
-| `/auth/login`           | 10 / 15 min par IP + email, et 100 / 15 min par IP |
-| `/auth/register`        | 30 / heure par IP                                  |
-| `/auth/forgot-password` | 5 / heure par IP + email, et 30 / heure par IP     |
-| `/auth/reset-password`  | 20 / 15 min par IP                                 |
-| `/auth/2fa/challenge`   | 30 / 15 min par IP                                 |
-| `/auth/2fa/disable`     | 10 / 15 min par IP                                 |
+| Endpoint                     | Limite                                             |
+| ---------------------------- | -------------------------------------------------- |
+| `/auth/login`                | 10 / 15 min par IP + email, et 100 / 15 min par IP |
+| `/auth/register`             | 30 / heure par IP                                  |
+| `/auth/forgot-password`      | 5 / heure par IP + email, et 30 / heure par IP     |
+| `/auth/reset-password`       | 20 / 15 min par IP                                 |
+| `/auth/2fa/challenge`        | 30 / 15 min par IP                                 |
+| `/support/problem-reports`   | 10 / heure par IP                                  |
+| `/support/copyright-reports` | 10 / heure par IP                                  |
+| `/auth/2fa/disable`          | 10 / 15 min par IP                                 |
 
 Les compteurs sont en mémoire (une seule instance d'API en V1).
 
@@ -1315,6 +1330,19 @@ ALREADY_PROCESSED`.
   document correspondant. Le retrait accepté rend le document indisponible.
   Les preuves téléversées sont conservées ; seul le détail admin expose
   `preuveUrl`, une URL temporaire inaccessible aux modérateurs.
+- Une URL vise un document UL Docs quand son hôte est celui du frontend
+  (`WEB_ORIGIN`) et son chemin `/documents/:id`. Avec `decision = "retirer"`,
+  si ce document n'existe pas, la requête répond `404 NOT_FOUND` et la demande
+  reste `en_attente` (l'admin peut la refuser). Une URL externe est acceptée :
+  la demande passe à `retiree` sans toucher aux documents.
+- Le retrait d'un document par une demande, dans la même transaction que la
+  décision : `statut → retire`, entrée d'audit `document_retire` (`details` :
+  « Retrait pour atteinte au droit d'auteur (demande n° X). Motif : … ») et
+  notification `document_retire` à l'auteur, avec la raison. Si le document
+  était déjà retiré, seule la demande change.
+- `preuveUrl` est une URL de l'API (`/files/preuves/…?expires=…&signature=…`),
+  signée et valable 15 minutes ; au-delà, ou modifiée, elle répond `404`.
+  `null` s'il n'y a pas de preuve.
 - `GET /settings` est public et renvoie uniquement la configuration nécessaire
   au comportement du site. `PATCH /admin/settings` est réservé aux admins.
   Stockage : une ligne `ADMIN_SETTING` par champ de premier niveau

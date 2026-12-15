@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   ACTIONS_AUDIT,
+  ACTIONS_DEMANDE_RETRAIT,
   type AdminSettings,
   type AdminStats,
   type AdminUserDetail,
@@ -8,9 +9,11 @@ import {
   type AdminUserUpdatePayload,
   type ApiResponse,
   CATEGORIES_CONTRIBUTION,
+  type CopyrightReportDetail,
   FORMATS_DOCUMENT,
   PERIODES_STATS_ADMIN,
   ROLES,
+  STATUTS_DEMANDE_RETRAIT,
   STATUTS_UTILISATEUR,
 } from "shared";
 import { z } from "zod";
@@ -21,6 +24,7 @@ import {
   MAX_UPLOAD_SIZE_MB_CEILING,
   updateSettings,
 } from "../services/settings-service.js";
+import * as support from "../services/support-service.js";
 import { HttpError } from "../utils/http-error.js";
 import {
   optionalQuery,
@@ -207,6 +211,58 @@ adminRouter.post("/users/:id/2fa/reset", async (req, res) => {
   const { raison } = parseBody(twoFactorResetSchema, req.body ?? {});
   await admin.resetUserTwoFactor(id, actor(res), raison);
   res.status(204).end();
+});
+
+/* ---------- Demandes de retrait (droit d'auteur) ---------- */
+
+const copyrightListSchema = z.object({
+  statut: optionalQuery(
+    z.enum(STATUTS_DEMANDE_RETRAIT, { error: "Statut invalide." }),
+  ),
+  ...pageQueryFields(10),
+});
+
+const copyrightDecisionSchema = z.object({
+  decision: z.enum(ACTIONS_DEMANDE_RETRAIT, { error: "Décision invalide." }),
+  raison: raisonField,
+});
+
+function copyrightReportId(raw: unknown): number {
+  const id = parseIdParam(raw);
+
+  if (id === null) {
+    throw new HttpError(404, "NOT_FOUND", "Demande de retrait introuvable.");
+  }
+
+  return id;
+}
+
+adminRouter.get("/copyright-reports", async (req, res) => {
+  const { statut, page, pageSize } = parseBody(copyrightListSchema, req.query);
+  const { items, total } = await support.listCopyrightReports(
+    statut,
+    page,
+    pageSize,
+  );
+  res.json({ ok: true, data: items, total, page, pageSize });
+});
+
+adminRouter.get("/copyright-reports/:id", async (req, res) => {
+  const body: ApiResponse<CopyrightReportDetail> = {
+    ok: true,
+    data: await support.getCopyrightReport(copyrightReportId(req.params.id)),
+  };
+  res.json(body);
+});
+
+adminRouter.patch("/copyright-reports/:id", async (req, res) => {
+  const id = copyrightReportId(req.params.id);
+  const input = parseBody(copyrightDecisionSchema, req.body ?? {});
+  const body: ApiResponse<CopyrightReportDetail> = {
+    ok: true,
+    data: await support.decideCopyrightReport(id, actor(res).id, input),
+  };
+  res.json(body);
 });
 
 adminRouter.get("/documents", async (req, res) => {

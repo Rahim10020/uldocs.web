@@ -1,5 +1,6 @@
 import type { CopyrightReportPayload } from "shared";
 import { z } from "zod";
+import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "./api/errors";
 import { getDocumentFormat } from "./document-upload";
 
 export const COPYRIGHT_NAME_MIN_LENGTH = 2;
@@ -145,4 +146,30 @@ export function toCopyrightReportPayload(
     message: values.message,
     certification: true,
   };
+}
+
+/** Message d'erreur de `POST /support/copyright-reports`, selon le code. */
+export function copyrightReportErrorMessage(error: unknown): string {
+  if (hasApiErrorCode(error, "RATE_LIMITED")) return RATE_LIMITED_MESSAGE;
+  if (hasApiErrorCode(error, "PAYLOAD_TOO_LARGE")) {
+    return `La preuve ne peut pas dépasser ${COPYRIGHT_PROOF_MAX_LABEL}.`;
+  }
+  if (hasApiErrorCode(error, "VALIDATION_ERROR")) {
+    return "Certaines informations sont invalides. Vérifie le formulaire et le format de la preuve (PDF, JPG ou PNG).";
+  }
+  return "Impossible d’envoyer la demande pour le moment.";
+}
+
+/** Message d'erreur de la décision admin sur une demande, selon le code. */
+export function copyrightDecisionErrorMessage(error: unknown): string {
+  if (hasApiErrorCode(error, "ALREADY_PROCESSED")) {
+    return "Cette demande a déjà été traitée. Recharge la page.";
+  }
+  if (hasApiErrorCode(error, "NOT_FOUND")) {
+    return "Le document visé n’existe pas sur UL Docs. Tu peux refuser la demande.";
+  }
+  if (hasApiErrorCode(error, "VALIDATION_ERROR")) {
+    return "La raison doit contenir entre 10 et 1000 caractères.";
+  }
+  return "Impossible d’enregistrer la décision pour le moment.";
 }

@@ -4,6 +4,7 @@ import {
   type SujetProblemeSupport,
 } from "shared";
 import { z } from "zod";
+import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "./api/errors";
 
 /** Libellés français des sujets du formulaire de support (UI uniquement). */
 export const SUJET_PROBLEME_LABELS: Record<SujetProblemeSupport, string> = {
@@ -90,4 +91,13 @@ export function toProblemReportPayload(
     email: isAuthenticated || !values.email ? undefined : values.email,
     documentUrl: values.sujet === "document" ? values.documentUrl : undefined,
   };
+}
+
+/** Message d'erreur de `POST /support/problem-reports`, selon le code. */
+export function problemReportErrorMessage(error: unknown): string {
+  if (hasApiErrorCode(error, "RATE_LIMITED")) return RATE_LIMITED_MESSAGE;
+  if (hasApiErrorCode(error, "VALIDATION_ERROR")) {
+    return "Certaines informations sont invalides. Vérifie le formulaire.";
+  }
+  return "Impossible d’envoyer le signalement pour le moment.";
 }

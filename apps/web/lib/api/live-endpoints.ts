@@ -84,6 +84,12 @@ const LIVE_ENDPOINTS: ReadonlyArray<readonly [method: string, path: string]> = [
   ["POST", "/admin/academic/semestres/:id/ues"],
   ["PATCH", "/admin/academic/ues/:id"],
   ["DELETE", "/admin/academic/ues/:id"],
+  // Lot 6 — support et demandes de retrait (droit d'auteur)
+  ["POST", "/support/problem-reports"],
+  ["POST", "/support/copyright-reports"],
+  ["GET", "/admin/copyright-reports"],
+  ["GET", "/admin/copyright-reports/:id"],
+  ["PATCH", "/admin/copyright-reports/:id"],
 ];
 
 function matches(pattern: string, pathname: string): boolean {

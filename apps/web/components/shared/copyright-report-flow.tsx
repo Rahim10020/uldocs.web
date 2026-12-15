@@ -15,6 +15,7 @@ import {
   COPYRIGHT_PROOF_MAX_LABEL,
   type CopyrightReportFormOutput,
   type CopyrightReportFormValues,
+  copyrightReportErrorMessage,
   copyrightReportSchema,
   validateCopyrightProof,
 } from "@/lib/copyright";
@@ -378,9 +379,7 @@ export function CopyrightReportFlow({
 
       {mutation.isError ? (
         <p role="alert" className="text-sm text-error">
-          {mutation.error instanceof Error
-            ? mutation.error.message
-            : "Impossible d’envoyer la demande pour le moment."}
+          {copyrightReportErrorMessage(mutation.error)}
         </p>
       ) : null}
 

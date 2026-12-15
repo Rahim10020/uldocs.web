@@ -24,6 +24,10 @@ describe("isLiveEndpoint", () => {
     ["POST", "/auth/2fa/challenge"],
     ["GET", "/auth/2fa/status"],
     ["POST", "/auth/2fa/disable"],
+    ["POST", "/support/problem-reports"],
+    ["POST", "/support/copyright-reports"],
+    ["GET", "/admin/copyright-reports"],
+    ["PATCH", "/admin/copyright-reports/4"],
   ])("%s %s est servi par l'API réelle", (method, path) => {
     expect(isLiveEndpoint(method, path)).toBe(true);
   });
@@ -32,9 +36,9 @@ describe("isLiveEndpoint", () => {
     ["GET", "/documents/abc"],
     ["GET", "/documents/12/extra"],
     ["POST", "/documents/12/reaction"],
-    ["GET", "/admin/copyright-reports"],
     ["DELETE", "/admin/users/9"],
-    ["POST", "/support/problem-reports"],
+    ["GET", "/admin/copyright-reports/abc"],
+    ["GET", "/route-inconnue"],
   ])("%s %s reste mocké", (method, path) => {
     expect(isLiveEndpoint(method, path)).toBe(false);
   });

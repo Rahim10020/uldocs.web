@@ -14,6 +14,7 @@ import {
   PROBLEM_EMAIL_MAX_LENGTH,
   type ProblemReportFormOutput,
   type ProblemReportFormValues,
+  problemReportErrorMessage,
   problemReportSchema,
   SUJET_PROBLEME_OPTIONS,
   toProblemReportPayload,
@@ -233,9 +234,7 @@ export function ProblemReportForm({
 
       {mutation.isError ? (
         <p role="alert" className="text-sm text-error">
-          {mutation.error instanceof Error
-            ? mutation.error.message
-            : "Impossible d’envoyer le signalement pour le moment."}
+          {problemReportErrorMessage(mutation.error)}
         </p>
       ) : null}
 

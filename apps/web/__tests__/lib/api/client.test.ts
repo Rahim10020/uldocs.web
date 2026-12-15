@@ -57,8 +57,8 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     mockRequest.mockResolvedValue({ ok: "mock" });
     const { apiFetch } = await loadClient("true");
 
-    await apiFetch("/admin/copyright-reports?page=1");
-    await apiFetch("/support/problem-reports", { method: "POST" });
+    await apiFetch("/route-inconnue?page=1");
+    await apiFetch("/documents/1/reaction", { method: "POST" });
 
     expect(mockRequest).toHaveBeenCalledTimes(2);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -77,10 +77,30 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     });
     await apiFetch("/users/me/preferences");
     await apiFetch("/users/me/preferences", { method: "PATCH", body: "{}" });
-    await apiFetch("/admin/copyright-reports?page=1");
+    await apiFetch("/route-inconnue?page=1");
 
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(mockRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("envoie le support et les demandes de retrait à l'API réelle (lot 6)", async () => {
+    fetchMock.mockImplementation(async () =>
+      jsonResponse(200, { ok: true, data: {} }),
+    );
+    const { apiFetch } = await loadClient("true");
+
+    await apiFetch("/support/problem-reports", { method: "POST", body: "{}" });
+    await apiFetch("/support/copyright-reports", {
+      method: "POST",
+      body: new FormData(),
+    });
+    await apiFetch("/admin/copyright-reports/3", {
+      method: "PATCH",
+      body: "{}",
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(mockRequest).not.toHaveBeenCalled();
   });
 
   it("distingue la méthode : PUT /documents/1/reaction est réel, POST reste mocké", async () => {

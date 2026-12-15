@@ -9,6 +9,7 @@ import { healthRouter } from "./health.js";
 import { notificationsRouter } from "./notifications.js";
 import { moderationRouter, reportsRouter } from "./reports.js";
 import { settingsRouter } from "./settings.js";
+import { supportRouter } from "./support.js";
 import { usersRouter } from "./users.js";
 
 export const router = Router();
@@ -24,4 +25,5 @@ router.use("/files", filesRouter);
 router.use("/reports", reportsRouter);
 router.use("/moderation", moderationRouter);
 router.use("/notifications", notificationsRouter);
+router.use("/support", supportRouter);
 router.use("/admin", adminRouter);

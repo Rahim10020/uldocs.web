@@ -11,6 +11,7 @@ import {
   useAdminCopyrightReport,
   useDecideAdminCopyrightReport,
 } from "@/hooks/use-admin-copyright-reports";
+import { copyrightDecisionErrorMessage } from "@/lib/copyright";
 import {
   MODERATION_REASON_MAX_LENGTH,
   MODERATION_REASON_MIN_LENGTH,
@@ -229,8 +230,7 @@ export function AdminCopyrightReportDetail({ reportId }: { reportId: number }) {
             </p>
             {decisionMutation.isError ? (
               <p role="alert" className="mt-3 text-sm text-error">
-                Impossible d’enregistrer la décision. La demande a peut-être
-                déjà été traitée.
+                {copyrightDecisionErrorMessage(decisionMutation.error)}
               </p>
             ) : null}
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
