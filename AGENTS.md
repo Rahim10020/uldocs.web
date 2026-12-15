@@ -269,6 +269,9 @@ ou d'une map de libellés apparaît, **arrête-toi et factorise**.
 
 - `pnpm dev` — lance toutes les apps (Turborepo).
 - `pnpm build` — build de tous les packages et apps.
+  `shared` est compilé avant les apps (`dist/`) : en production, l'API importe
+  `shared/dist`. En développement (Vitest, `pnpm dev` de l'API via
+  `--conditions=development`), les sources `src/` sont utilisées directement.
 - `pnpm test` — tous les tests.
 - `pnpm typecheck` — vérification des types.
 - `pnpm check` — lint Biome.
