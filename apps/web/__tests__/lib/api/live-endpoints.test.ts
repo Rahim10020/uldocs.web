@@ -13,6 +13,14 @@ describe("isLiveEndpoint", () => {
     ["GET", "/reports?statut=ouvert"],
     ["PATCH", "/reports/3"],
     ["POST", "/moderation/actions"],
+    ["GET", "/moderation/documents?page=1"],
+    ["POST", "/notifications/4/read"],
+    ["PATCH", "/admin/settings"],
+    ["GET", "/admin/users/9"],
+    ["GET", "/admin/stats?period=7d"],
+    ["GET", "/admin/academic/tree"],
+    ["POST", "/admin/academic/facultes/bulk-delete"],
+    ["DELETE", "/admin/academic/ues/12"],
   ])("%s %s est servi par l'API réelle", (method, path) => {
     expect(isLiveEndpoint(method, path)).toBe(true);
   });
@@ -21,9 +29,9 @@ describe("isLiveEndpoint", () => {
     ["GET", "/documents/abc"],
     ["GET", "/documents/12/extra"],
     ["POST", "/documents/12/reaction"],
-    ["GET", "/admin/stats"],
-    ["PATCH", "/admin/settings"],
-    ["GET", "/admin/academic/tree"],
+    ["GET", "/admin/copyright-reports"],
+    ["DELETE", "/admin/users/9"],
+    ["GET", "/auth/2fa/status"],
   ])("%s %s reste mocké", (method, path) => {
     expect(isLiveEndpoint(method, path)).toBe(false);
   });

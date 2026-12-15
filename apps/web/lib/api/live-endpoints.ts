@@ -46,6 +46,36 @@ const LIVE_ENDPOINTS: ReadonlyArray<readonly [method: string, path: string]> = [
   // File de validation des documents en attente
   ["GET", "/moderation/documents"],
   ["POST", "/moderation/documents/:id/decision"],
+  // Notifications
+  ["GET", "/notifications"],
+  ["GET", "/notifications/unread-count"],
+  ["POST", "/notifications/read-all"],
+  ["POST", "/notifications/:id/read"],
+  // Lot 5 — administration
+  ["PATCH", "/admin/settings"],
+  ["GET", "/admin/stats"],
+  ["GET", "/admin/audit"],
+  ["GET", "/admin/users"],
+  ["GET", "/admin/users/:id"],
+  ["PATCH", "/admin/users/:id"],
+  ["GET", "/admin/documents"],
+  ["GET", "/admin/academic/tree"],
+  ["POST", "/admin/academic/facultes"],
+  ["POST", "/admin/academic/facultes/bulk-delete"],
+  ["PATCH", "/admin/academic/facultes/:id"],
+  ["DELETE", "/admin/academic/facultes/:id"],
+  ["POST", "/admin/academic/facultes/:id/filieres"],
+  ["PATCH", "/admin/academic/filieres/:id"],
+  ["DELETE", "/admin/academic/filieres/:id"],
+  ["POST", "/admin/academic/filieres/:id/niveaux"],
+  ["PATCH", "/admin/academic/niveaux/:id"],
+  ["DELETE", "/admin/academic/niveaux/:id"],
+  ["POST", "/admin/academic/niveaux/:id/semestres"],
+  ["PATCH", "/admin/academic/semestres/:id"],
+  ["DELETE", "/admin/academic/semestres/:id"],
+  ["POST", "/admin/academic/semestres/:id/ues"],
+  ["PATCH", "/admin/academic/ues/:id"],
+  ["DELETE", "/admin/academic/ues/:id"],
 ];
 
 function matches(pattern: string, pathname: string): boolean {

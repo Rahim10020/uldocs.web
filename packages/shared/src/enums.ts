@@ -113,6 +113,19 @@ export type ActionModeration = (typeof ACTIONS_MODERATION)[number];
 export const DECISIONS_DOCUMENT = ["publier", "refuser"] as const;
 export type DecisionDocument = (typeof DECISIONS_DOCUMENT)[number];
 
+/** Notifications envoyées à l'auteur ou au compte visé par une action. */
+export const TYPES_NOTIFICATION = [
+  "document_publie",
+  "document_refuse",
+  "document_retire",
+  "document_supprime",
+  "avertissement",
+  "compte_suspendu",
+  "compte_reactive",
+  "role_modifie",
+] as const;
+export type TypeNotification = (typeof TYPES_NOTIFICATION)[number];
+
 /** Actions consignées dans le journal d'audit. */
 export const ACTIONS_AUDIT = [
   "document_cree",

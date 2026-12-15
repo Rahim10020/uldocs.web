@@ -6,7 +6,7 @@
  */
 import type { Utilisateur } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
-import { getPrisma } from "../lib/prisma.js";
+import { getPrisma, runTransaction } from "../lib/prisma.js";
 
 export type UserRow = Utilisateur;
 
@@ -226,7 +226,7 @@ export async function consumeResetToken(data: {
   motDePasseHash: string;
   now: Date;
 }): Promise<boolean> {
-  return getPrisma().$transaction(async (tx) => {
+  return runTransaction(async (tx) => {
     const { count } = await tx.passwordResetToken.updateMany({
       where: { id: data.tokenId, usedAt: null, expiresAt: { gt: data.now } },
       data: { usedAt: data.now },
@@ -313,7 +313,7 @@ export type AccountDeletion = {
  * Renvoie `false` (rien n'est modifié) si c'est le dernier administrateur actif.
  */
 export async function deleteAccount(data: AccountDeletion): Promise<boolean> {
-  return getPrisma().$transaction(async (tx) => {
+  return runTransaction(async (tx) => {
     if (data.isAdmin) {
       // Verrouille les administrateurs actifs : deux suppressions simultanées
       // ne peuvent pas laisser la plateforme sans administrateur.

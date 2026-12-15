@@ -10,6 +10,7 @@ import { DesktopAccountMenu } from "@/components/shared/desktop-account-menu";
 import { HeaderSearch } from "@/components/shared/header-search";
 import { HeaderShell } from "@/components/shared/header-shell";
 import { MobileMenu } from "@/components/shared/mobile-menu";
+import { NotificationBell } from "@/components/shared/notification-bell";
 import { SearchBar } from "@/components/ui/search-bar";
 import { routes } from "@/lib/routes";
 
@@ -41,6 +42,8 @@ export function Header() {
           </Suspense>
         </div>
 
+        <NotificationBell className="-mr-1 lg:hidden" />
+
         <nav
           aria-label="Actions du compte"
           className="ml-auto hidden items-center gap-2 lg:flex"
@@ -56,6 +59,7 @@ export function Header() {
             <Bookmark aria-hidden className="size-4" />
             Enregistrés
           </Link>
+          <NotificationBell />
           <DesktopAccountMenu />
           <ContributeButtonLink className="ml-1 text-sm">
             Contribuer

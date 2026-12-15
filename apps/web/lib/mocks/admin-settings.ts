@@ -14,7 +14,7 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
   allowedFormats: [...FORMATS_DOCUMENT],
   registrationsEnabled: true,
   maintenanceMode: false,
-  manualDocumentValidation: true,
+  manualDocumentValidation: false,
   adminNotifications: {
     newReports: true,
     newDocuments: true,

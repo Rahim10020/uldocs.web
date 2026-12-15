@@ -8,6 +8,7 @@ export type ErrorCode =
   | "ALREADY_PROCESSED"
   | "PAYLOAD_TOO_LARGE"
   | "RATE_LIMITED"
+  | "MAINTENANCE"
   | "INTERNAL_ERROR";
 
 /** Erreur HTTP attendue, traduite telle quelle par le gestionnaire d'erreurs. */

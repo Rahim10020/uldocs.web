@@ -137,7 +137,7 @@ const pageSchema = z.object({
 const label = (message: string) =>
   optionalText(z.string().trim().max(20, message));
 
-const searchSchema = pageSchema.extend({
+export const searchSchema = pageSchema.extend({
   q: optionalText(
     z.string().trim().max(200, "La recherche est trop longue (200 max)."),
   ),

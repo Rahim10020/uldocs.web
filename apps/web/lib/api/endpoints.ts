@@ -41,6 +41,12 @@ export const endpoints = {
     list: "/reports",
     byId: (id: number) => `/reports/${id}`,
   },
+  notifications: {
+    list: "/notifications",
+    unreadCount: "/notifications/unread-count",
+    readAll: "/notifications/read-all",
+    read: (id: number) => `/notifications/${id}/read`,
+  },
   moderation: {
     actions: "/moderation/actions",
     pendingDocuments: "/moderation/documents",

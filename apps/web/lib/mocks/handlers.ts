@@ -104,6 +104,12 @@ import {
   setMockReaction,
   updateMockDocument,
 } from "./documents";
+import {
+  countMockUnread,
+  listMockNotifications,
+  markAllMockNotificationsRead,
+  markMockNotificationRead,
+} from "./notifications";
 import { decideMockPendingDocument } from "./pending-documents";
 import {
   getMockUserPreferences,
@@ -1073,6 +1079,35 @@ export async function mockRequest(
       reportId: Number(reportDetailMatch[1]),
       raison: body.raison,
     });
+  }
+
+  if (method === "GET" && pathname === "/notifications") {
+    return listMockNotifications(
+      requireMockSession().id,
+      readNumber(searchParams.get("page")) ?? 1,
+      readNumber(searchParams.get("pageSize")) ?? 20,
+    );
+  }
+
+  if (method === "GET" && pathname === "/notifications/unread-count") {
+    return { count: countMockUnread(requireMockSession().id) };
+  }
+
+  if (method === "POST" && pathname === "/notifications/read-all") {
+    markAllMockNotificationsRead(requireMockSession().id);
+    return undefined;
+  }
+
+  const notificationReadMatch = /^\/notifications\/(\d+)\/read$/.exec(pathname);
+
+  if (method === "POST" && notificationReadMatch) {
+    const user = requireMockSession();
+
+    if (!markMockNotificationRead(Number(notificationReadMatch[1]), user.id)) {
+      throw new ApiError("Notification introuvable", 404, "NOT_FOUND");
+    }
+
+    return undefined;
   }
 
   if (method === "GET" && pathname === "/moderation/documents") {

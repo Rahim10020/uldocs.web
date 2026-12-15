@@ -39,6 +39,12 @@ export const queryKeys = {
     preferences: (userId: number) => ["users", "preferences", userId] as const,
     publicProfile: (id: number) => ["users", "public-profile", id] as const,
   },
+  notifications: {
+    all: ["notifications"] as const,
+    list: (page: number, pageSize: number) =>
+      ["notifications", "list", page, pageSize] as const,
+    unreadCount: ["notifications", "unread-count"] as const,
+  },
   reports: {
     all: ["reports"] as const,
     list: (params: ReportSearchParams) => ["reports", "list", params] as const,

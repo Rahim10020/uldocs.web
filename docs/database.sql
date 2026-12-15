@@ -425,6 +425,7 @@ CREATE INDEX ON "DOCUMENT" ("uploader_id");
 CREATE INDEX ON "SIGNALEMENT" ("statut", "date_signalement");
 CREATE INDEX ON "JOURNAL_AUDIT" ("date_action");
 CREATE INDEX ON "JOURNAL_AUDIT" ("utilisateur_id", "date_action");
+CREATE INDEX ON "NOTIFICATION" ("utilisateur_id", "date_creation");
 CREATE INDEX ON "DEMANDE_RETRAIT" ("statut", "date_soumission");
 CREATE INDEX ON "SESSION" ("utilisateur_id", "expires_at");
 CREATE INDEX ON "PASSWORD_RESET_TOKEN" ("utilisateur_id", "expires_at");

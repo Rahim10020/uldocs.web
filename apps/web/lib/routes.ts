@@ -20,6 +20,7 @@ export const routes = {
     `/categories/${id}` as `/categories/${string}`,
   filiere: (id: string | number) => `/filieres/${id}` as `/filieres/${string}`,
   favorites: "/favoris",
+  notifications: "/notifications" as Route,
 
   matiere: (id: string | number) => `/matieres/${id}` as `/matieres/${string}`,
 

@@ -21,13 +21,14 @@ import type {
   VoteDocument,
 } from "shared";
 import { Prisma } from "../generated/prisma/client.js";
-import { getPrisma } from "../lib/prisma.js";
+import { getPrisma, runTransaction } from "../lib/prisma.js";
 import {
   type DocumentDetailRow,
   type DocumentListRow,
   toDocumentDetail,
   toDocumentListItem,
 } from "../utils/document-dto.js";
+import { documentNotification } from "../utils/notifications.js";
 
 const listInclude = {
   ue: {
@@ -104,6 +105,13 @@ async function favoriteIds(
 }
 
 /** Charge les cartes dans l'ordre des ids donnés. */
+export async function hydrateDocuments(
+  ids: number[],
+  viewerId: number | null,
+): Promise<DocumentListItem[]> {
+  return hydrateList(ids, viewerId);
+}
+
 async function hydrateList(
   ids: number[],
   viewerId: number | null,
@@ -210,9 +218,12 @@ export function likePattern(query: string): string {
  * la casse et les accents (`unaccent`, extension PostgreSQL) : « economie »
  * trouve « Économie », « oeuvre » trouve « œuvre ».
  */
-function scoreSql(pattern: string): Prisma.Sql {
+function scoreSql(pattern: string, matchUploader: boolean): Prisma.Sql {
   const matches = (column: Prisma.Sql) =>
     Prisma.sql`unaccent(${column}) ILIKE unaccent(${pattern})`;
+  const uploader = matchUploader
+    ? Prisma.sql`+ (CASE WHEN ${matches(Prisma.sql`ut.nom`)} THEN 1 ELSE 0 END)`
+    : Prisma.empty;
 
   return Prisma.sql`(
     (CASE WHEN ${matches(Prisma.sql`d.titre`)} THEN 3 ELSE 0 END)
@@ -220,20 +231,31 @@ function scoreSql(pattern: string): Prisma.Sql {
          OR ${matches(Prisma.sql`COALESCE(u.aliases, '')`)} THEN 2 ELSE 0 END)
     + (CASE WHEN ${matches(Prisma.sql`COALESCE(d.description, '')`)}
          THEN 1 ELSE 0 END)
+    ${uploader}
   )`;
 }
+
+/**
+ * Portée de la recherche : `public` ne renvoie que les documents validés ;
+ * `admin` renvoie tous les statuts et cherche aussi dans le nom de l'auteur.
+ */
+export type SearchScope = "public" | "admin";
 
 export async function searchDocuments(
   filters: SearchFilters,
   { page, pageSize }: Page,
   viewerId: number | null,
+  scope: SearchScope = "public",
 ): Promise<PageResult> {
-  const conditions: Prisma.Sql[] = [
-    Prisma.sql`d.statut = 'valide'`,
-    Prisma.sql`d.date_suppression IS NULL`,
-  ];
+  const admin = scope === "admin";
+  const conditions: Prisma.Sql[] = [Prisma.sql`d.date_suppression IS NULL`];
+
+  if (!admin) {
+    conditions.push(Prisma.sql`d.statut = 'valide'`);
+  }
+
   const query = filters.q?.trim();
-  const score = query ? scoreSql(likePattern(query)) : Prisma.sql`0`;
+  const score = query ? scoreSql(likePattern(query), admin) : Prisma.sql`0`;
 
   if (query) {
     conditions.push(Prisma.sql`${score} > 0`);
@@ -279,6 +301,7 @@ export async function searchDocuments(
     JOIN "SEMESTRE" s ON s.id = u.semestre_id
     JOIN "NIVEAU" n ON n.id = s.niveau_id
     JOIN "FILIERE" f ON f.id = n.filiere_id
+    ${admin ? Prisma.sql`JOIN "UTILISATEUR" ut ON ut.id = d.uploader_id` : Prisma.empty}
     WHERE ${Prisma.join(conditions, " AND ")}`;
 
   const orderBy = {
@@ -473,14 +496,28 @@ export async function softDeleteDocument(
   actorId: number,
   now: Date,
 ): Promise<boolean> {
-  return getPrisma().$transaction(async (tx) => {
+  return runTransaction(async (tx) => {
+    const document = await tx.document.findUnique({
+      where: { id },
+      select: { id: true, titre: true, uploaderId: true },
+    });
     const { count } = await tx.document.updateMany({
       where: { id, dateSuppression: null },
       data: { dateSuppression: now, supprimeParId: actorId },
     });
 
-    if (count !== 1) {
+    if (count !== 1 || !document) {
       return false;
+    }
+
+    // Suppression par un administrateur : l'auteur est prévenu.
+    if (document.uploaderId !== actorId) {
+      await tx.notification.create({
+        data: {
+          ...documentNotification("document_supprime", document, null),
+          dateCreation: now,
+        },
+      });
     }
 
     await tx.journalAudit.create({
@@ -704,9 +741,13 @@ export async function decidePendingDocument(
     ? "document_valide"
     : "document_retire";
 
-  return getPrisma().$transaction(async (tx) => {
+  return runTransaction(async (tx) => {
     // Mise à jour conditionnelle : deux décisions simultanées sur le même
     // document ne peuvent pas aboutir toutes les deux.
+    const document = await tx.document.findUnique({
+      where: { id: documentId },
+      select: { id: true, titre: true, uploaderId: true },
+    });
     const { count } = await tx.document.updateMany({
       where: { id: documentId, statut: "en_attente", dateSuppression: null },
       data: {
@@ -715,7 +756,7 @@ export async function decidePendingDocument(
       },
     });
 
-    if (count !== 1) {
+    if (count !== 1 || !document) {
       return false;
     }
 
@@ -728,6 +769,19 @@ export async function decidePendingDocument(
         dateAction: now,
       },
     });
+    if (document.uploaderId !== moderatorId) {
+      await tx.notification.create({
+        data: {
+          ...documentNotification(
+            publish ? "document_publie" : "document_refuse",
+            document,
+            raison,
+          ),
+          dateCreation: now,
+        },
+      });
+    }
+
     await tx.journalAudit.create({
       data: {
         utilisateurId: moderatorId,

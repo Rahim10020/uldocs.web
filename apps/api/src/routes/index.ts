@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { academicRouter } from "./academic.js";
+import { adminRouter } from "./admin.js";
 import { authRouter } from "./auth.js";
 import { avatarsRouter } from "./avatars.js";
 import { documentsRouter } from "./documents.js";
 import { filesRouter } from "./files.js";
 import { healthRouter } from "./health.js";
+import { notificationsRouter } from "./notifications.js";
 import { moderationRouter, reportsRouter } from "./reports.js";
 import { settingsRouter } from "./settings.js";
 import { usersRouter } from "./users.js";
@@ -21,3 +23,5 @@ router.use("/settings", settingsRouter);
 router.use("/files", filesRouter);
 router.use("/reports", reportsRouter);
 router.use("/moderation", moderationRouter);
+router.use("/notifications", notificationsRouter);
+router.use("/admin", adminRouter);

@@ -679,6 +679,63 @@ export type AdminUeUpdatePayload = {
 - `nom` et `ordre` d'un niveau ou d'un semestre restent modifiables ; le
   parent d'un nœud n'est **jamais** modifiable par ces endpoints.
 
+### 4.9 Notifications
+
+```ts
+export type TypeNotification =
+  | "document_publie"
+  | "document_refuse"
+  | "document_retire"
+  | "document_supprime"
+  | "avertissement"
+  | "compte_suspendu"
+  | "compte_reactive"
+  | "role_modifie";
+
+export type Notification = {
+  id: number;
+  type: TypeNotification;
+  /** Phrase courte, ex. « Ton document « Annale L1 » a été retiré ». */
+  titre: string;
+  /** Raison donnée par l'équipe, telle quelle ; `null` s'il n'y en a pas. */
+  message: string | null;
+  /** Chemin du frontend à ouvrir (ex. `/documents/12`), ou `null`. */
+  lien: string | null;
+  lue: boolean;
+  dateCreation: string;
+};
+
+export type NotificationSearchParams = {
+  page?: number;
+  pageSize?: number;
+};
+
+export type UnreadNotificationsCount = { count: number };
+```
+
+L'auteur d'un document, ou le compte visé, est notifié de **chaque action de
+l'équipe qui le concerne**. Ces notifications sont toujours envoyées : les
+préférences de notification ne s'y appliquent pas. Personne n'est notifié
+d'une action qu'il a faite lui-même.
+
+| Événement                                          | `type`              | `message`        |
+| -------------------------------------------------- | ------------------- | ---------------- |
+| Document publié depuis la file de validation       | `document_publie`   | raison ou `null` |
+| Document refusé depuis la file de validation       | `document_refuse`   | raison           |
+| Document retiré (signalement : retirer, suspendre) | `document_retire`   | raison           |
+| Document supprimé par un administrateur            | `document_supprime` | `null`           |
+| Avertissement (signalement : avertir)              | `avertissement`     | raison           |
+| Compte suspendu (signalement ou administration)    | `compte_suspendu`   | raison           |
+| Compte réactivé                                    | `compte_reactive`   | raison           |
+| Rôle modifié (promotion ou rétrogradation)         | `role_modifie`      | raison           |
+
+- `lien` pointe vers le document concerné (visible par son auteur, même
+  retiré) ou vers `/profil` pour les événements de compte ; `null` pour un
+  document supprimé.
+- Un bannissement ne crée pas de notification : le compte ne peut plus se
+  connecter.
+- La notification est créée dans la même transaction que l'action.
+
 ---
 
 ## 5. Endpoints V1
@@ -1107,6 +1164,21 @@ export type UpdateUserPreferencesPayload = {
   `notifications_nouvelles_documents`, `notifications.documentInteractions` ↔
   `notifications_reponses`. `notifications_email` n'est pas exposée en V1.
 
+### Notifications
+
+| Méthode | Chemin                        | Entrée                     | Sortie                     |
+| ------- | ----------------------------- | -------------------------- | -------------------------- |
+| `GET`   | `/notifications`              | `NotificationSearchParams` | `Paginated<Notification>`  |
+| `GET`   | `/notifications/unread-count` | —                          | `UnreadNotificationsCount` |
+| `POST`  | `/notifications/:id/read`     | —                          | `204`                      |
+| `POST`  | `/notifications/read-all`     | —                          | `204`                      |
+
+- Session requise (`401` sinon). Chacun ne voit et ne modifie que ses propres
+  notifications : l'id d'une notification d'un autre compte renvoie `404`.
+- `GET /notifications` trie de la plus récente à la plus ancienne ;
+  `pageSize` vaut 20 par défaut, 50 au maximum.
+- Marquer comme lue est idempotent.
+
 ### Modération et administration (phase finale V1)
 
 | Méthode  | Chemin                                  | Entrée                          | Sortie                               |
@@ -1172,16 +1244,32 @@ ALREADY_PROCESSED`.
   Stockage : une ligne `ADMIN_SETTING` par champ de premier niveau
   d'`AdminSettings` (`cle` = nom du champ, `valeur` = JSON). Un champ absent ou
   invalide prend sa valeur par défaut (taille 20 Mo, tous les formats,
-  validation manuelle active, inscriptions ouvertes) ; `maxUploadSizeMb` est
+  validation manuelle inactive : publication directe, inscriptions ouvertes) ; `maxUploadSizeMb` est
   plafonné à 100.
-  L'inscription, l'upload et la publication doivent appliquer cette
-  configuration côté serveur; le frontend ne remplace pas ces contrôles.
+  L'inscription, l'upload et la publication appliquent cette configuration
+  côté serveur ; le frontend ne remplace pas ces contrôles :
+  - `registrationsEnabled = false` : `POST /auth/register` répond `403`.
+  - `maintenanceMode = true` : toute requête répond `503 MAINTENANCE`, sauf
+    `/health`, `GET /settings`, `/auth/*` et les sessions administrateur
+    (un administrateur doit pouvoir se connecter pour lever la maintenance).
+  - La configuration est relue au plus toutes les 5 secondes.
+- `PATCH /admin/settings` : au moins un champ, aucun champ inconnu (`400`).
+  `contactName` 1 à 100 caractères, `contactEmail` email valide,
+  `maxUploadSizeMb` entier de 1 à 100, `allowedFormats` non vide (doublons
+  retirés), booléens stricts. `adminNotifications` peut être partiel : il est
+  fusionné avec la valeur courante.
 - `GET /admin/stats` accepte `period=7d|30d|12m` (défaut : `30d`). Les totaux
   proviennent des données réelles ; `evolution` contient des séries cumulées
-  sur la période.
+  sur la période : un point par jour UTC (`7d`, `30d`) ou par mois (`12m`),
+  daté du début du jour ou du mois, dont la valeur compte tout ce qui a été
+  créé jusqu'à la fin de cet intervalle. Utilisateurs : comptes non bannis ;
+  documents : non supprimés ; `signalements.enAttente` : `ouvert` ou
+  `en_cours` (la série compte tous les signalements reçus).
 - `GET /admin/audit` trie du plus récent au plus ancien, filtre par `period`
   (`7d` ou `30d`, défaut `30d`) et `action`, puis pagine avec `page` /
-  `pageSize`. La période est calculée à partir de l'heure courante UTC et
+  `pageSize` (20 par défaut, 50 au maximum). `cible.libelle` est le titre du
+  document, le nom du compte ou, pour un signalement, le titre du document
+  signalé ; `null` si la cible n'existe plus. La période est calculée à partir de l'heure courante UTC et
   inclut les entrées dont `dateAction` est supérieure ou égale à la borne.
 - `GET /admin/users` accepte `q`, `role`, `contribution`, `statut`, `page` et
   `pageSize`. Les filtres se combinent en `AND`; `q` cherche dans le nom et
@@ -1197,14 +1285,15 @@ ALREADY_PROCESSED`.
 - `GET /admin/users/:id` est réservé aux administrateurs. Il renvoie les
   informations privées du compte (sans téléphone ni mot de passe), les
   statistiques calculées sur tous ses documents, les entrées d'audit où le
-  compte est la cible d'une action de modération et ses cinq documents les
-  plus récents tous statuts confondus. Un identifiant inexistant renvoie
+  compte est la cible d'une action de modération (50 au plus) et ses cinq
+  documents non supprimés les plus récents, tous statuts confondus. Un identifiant inexistant renvoie
   `404 NOT_FOUND`.
 - `GET /admin/documents` accepte `q`, `faculteId`, `type`, `anneeAcademique`,
   `tri`, `page` et `pageSize`. Les filtres se combinent en `AND`; `q` cherche
   dans le titre, l'UE et l'uploader. `tri` accepte `pertinence` (défaut),
   `recent`, `populaire` et `mieux_note`. Contrairement aux listes publiques,
-  `/admin/documents` renvoie **tous** les statuts.
+  `/admin/documents` renvoie **tous** les statuts (documents supprimés
+  exclus). `pageSize` vaut 20 par défaut, 50 au maximum.
 - `PATCH /admin/users/:id` accepte exactement une opération : promouvoir un
   compte étudiant actif au rôle `moderateur`, rétrograder un modérateur actif au
   rôle `etudiant`, ou modifier son `statut`.
@@ -1212,7 +1301,11 @@ ALREADY_PROCESSED`.
   journal d'audit. `statut=supprime` correspond à un bannissement dans
   l'interface admin; seul un compte `suspendu` peut être réactivé (`actif`).
   Les actions correspondantes sont `role_modifie`, `utilisateur_suspendu`,
-  `utilisateur_reactive` et `utilisateur_banni`.
+  `utilisateur_reactive` et `utilisateur_banni`. `details` décrit le
+  changement puis la raison (ex. « Compte suspendu. Motif : … »). Suspendre
+  ou bannir ferme les sessions du compte. Le compte est notifié (rôle,
+  suspension, réactivation), sauf en cas de bannissement. Si le compte change
+  entre la lecture et l'écriture, la requête répond `409`.
   L'endpoint répond `403` si l'acteur vise son propre compte ou un compte
   `admin`, et `409` si la transition de rôle/statut est invalide. Il répond
   `404` si l'utilisateur n'existe pas.
@@ -1318,6 +1411,7 @@ File de validation (documents `en_attente`, alimentée quand
 | 409  | `ALREADY_PROCESSED` | Signalement, document en attente ou demande déjà traités     |
 | 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée                      |
 | 429  | `RATE_LIMITED`      | Trop de requêtes                                             |
+| 503  | `MAINTENANCE`       | Mode maintenance actif (compte non administrateur)           |
 | 500  | `INTERNAL_ERROR`    | Erreur serveur                                               |
 
 Le front mappe `code` vers un message français ; il ne se base **jamais** sur

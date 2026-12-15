@@ -430,3 +430,15 @@ export async function decidePendingDocument(
 
   return document;
 }
+
+/** `GET /admin/documents` : tous les statuts, recherche aussi par auteur. */
+export async function searchAdminDocuments(
+  filters: SearchFilters,
+  page: Page,
+  viewerId: number,
+): Promise<Paginated<DocumentListItem>> {
+  return paginated(
+    await store.searchDocuments(filters, page, viewerId, "admin"),
+    page,
+  );
+}

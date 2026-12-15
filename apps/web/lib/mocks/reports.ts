@@ -19,6 +19,7 @@ import {
   MOCK_DOCUMENTS,
   setMockDocumentStatus,
 } from "./documents";
+import { pushMockNotification } from "./notifications";
 import { MOCK_USERS, setMockUserStatus } from "./users";
 
 type StoredModerationAction = ModerationAction & {
@@ -530,6 +531,40 @@ export function applyMockModerationAction({
 
   if (action === "bannir") {
     setMockUserStatus(document.uploader.id, "supprime");
+  }
+
+  if (document.uploader.id !== moderatorId) {
+    const lien = `/documents/${document.id}`;
+
+    if (action === "retirer" || action === "suspendre") {
+      pushMockNotification({
+        utilisateurId: document.uploader.id,
+        type: "document_retire",
+        titre: `Ton document « ${document.titre} » a été retiré`,
+        message: trimmedReason,
+        lien,
+      });
+    }
+
+    if (action === "avertir") {
+      pushMockNotification({
+        utilisateurId: document.uploader.id,
+        type: "avertissement",
+        titre: `Tu as reçu un avertissement pour « ${document.titre} »`,
+        message: trimmedReason,
+        lien,
+      });
+    }
+
+    if (action === "suspendre") {
+      pushMockNotification({
+        utilisateurId: document.uploader.id,
+        type: "compte_suspendu",
+        titre: "Ton compte a été suspendu",
+        message: trimmedReason,
+        lien: "/profil",
+      });
+    }
   }
 
   report.statut = "traite";

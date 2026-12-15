@@ -97,7 +97,7 @@ describe("routeur mock", () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 
-  it("crée un document en attente à partir d'un FormData", async () => {
+  it("publie directement un document à partir d'un FormData (validation manuelle inactive par défaut)", async () => {
     const context = getUeContextByName("Droit Civil");
 
     expect(context).toBeDefined();
@@ -123,7 +123,7 @@ describe("routeur mock", () => {
 
     expect(created.titre).toBe("Résumé de droit civil");
     expect(created.type).toBe("resume");
-    expect(created.statut).toBe("en_attente");
+    expect(created.statut).toBe("valide");
     expect(created.format).toBe("pdf");
     expect(created.nbPages).toBe(4);
     expect(created.uploader.id).toBe(1);
@@ -137,9 +137,9 @@ describe("routeur mock", () => {
 
     expect(
       mine.data.find((document) => document.id === created.id)?.statut,
-    ).toBe("en_attente");
+    ).toBe("valide");
     expect(publicList.data.some((document) => document.id === created.id)).toBe(
-      false,
+      true,
     );
   });
 

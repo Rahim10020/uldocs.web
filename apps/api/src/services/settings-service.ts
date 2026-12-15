@@ -3,7 +3,7 @@ import {
   FORMATS_DOCUMENT,
   type FormatDocument,
 } from "shared";
-import { getPrisma } from "../lib/prisma.js";
+import * as store from "./settings-store.js";
 
 /**
  * Configuration de la plateforme (`GET /settings`). Chaque champ de premier
@@ -18,7 +18,7 @@ export const DEFAULT_SETTINGS: AdminSettings = {
   allowedFormats: [...FORMATS_DOCUMENT],
   registrationsEnabled: true,
   maintenanceMode: false,
-  manualDocumentValidation: true,
+  manualDocumentValidation: false,
   adminNotifications: {
     newReports: true,
     newDocuments: true,
@@ -87,9 +87,59 @@ export function mergeSettings(
   return settings;
 }
 
+/**
+ * Cache court : la configuration est lue à chaque requête (maintenance) mais
+ * change rarement. Une mise à jour le vide aussitôt sur cette instance.
+ */
+const CACHE_TTL_MS = 5_000;
+let cache: { value: AdminSettings; expiresAt: number } | null = null;
+
+export function clearSettingsCache(): void {
+  cache = null;
+}
+
 export async function getSettings(): Promise<AdminSettings> {
-  const rows = await getPrisma().adminSetting.findMany({
-    select: { cle: true, valeur: true },
-  });
-  return mergeSettings(rows);
+  const now = Date.now();
+
+  if (!cache || cache.expiresAt <= now) {
+    cache = {
+      value: mergeSettings(await store.readSettingRows()),
+      expiresAt: now + CACHE_TTL_MS,
+    };
+  }
+
+  return structuredClone(cache.value);
+}
+
+/**
+ * `PATCH /admin/settings` : enregistre les champs fournis (déjà validés) et
+ * renvoie la configuration complète. `adminNotifications` est fusionné avec
+ * la valeur courante.
+ */
+export type SettingsPatch = Omit<
+  Partial<AdminSettings>,
+  "adminNotifications"
+> & {
+  adminNotifications?: Partial<AdminSettings["adminNotifications"]>;
+};
+
+export async function updateSettings(
+  patch: SettingsPatch,
+  actorId: number,
+): Promise<AdminSettings> {
+  const current = await getSettings();
+  const rows: store.SettingRow[] = Object.entries(patch)
+    .filter(([, value]) => value !== undefined)
+    .map(([cle, valeur]) => ({
+      cle,
+      valeur:
+        cle === "adminNotifications"
+          ? { ...current.adminNotifications, ...(valeur as object) }
+          : valeur,
+    }));
+
+  await store.saveSettingRows(rows, actorId, new Date());
+  clearSettingsCache();
+
+  return getSettings();
 }

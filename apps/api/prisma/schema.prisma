@@ -497,6 +497,7 @@ model Notification {
 
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
 
+  @@index([utilisateurId, dateCreation])
   @@map("NOTIFICATION")
 }
 

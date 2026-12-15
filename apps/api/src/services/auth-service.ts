@@ -19,6 +19,7 @@ import { generateToken, hashIp, hashToken } from "../utils/tokens.js";
 import type { UserRow } from "./auth-store.js";
 import * as store from "./auth-store.js";
 import { sendPasswordResetEmail } from "./mailer.js";
+import { getSettings } from "./settings-service.js";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 /** Fréquence maximale de mise à jour de `last_seen_at`. */
@@ -67,6 +68,10 @@ export async function register(
     filiereId: input.filiereId,
     niveauId: input.niveauId,
   };
+
+  if (!(await getSettings()).registrationsEnabled) {
+    throw forbidden("Les inscriptions sont fermées pour le moment.");
+  }
 
   if (!(await store.academicChainExists(chain))) {
     throw validationError(

@@ -8,6 +8,7 @@ export type ApiErrorCode =
   | "ALREADY_PROCESSED"
   | "PAYLOAD_TOO_LARGE"
   | "RATE_LIMITED"
+  | "MAINTENANCE"
   | "INTERNAL_ERROR";
 
 /** Erreur renvoyée par l'API (réelle ou mockée). */

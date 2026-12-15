@@ -5,6 +5,7 @@ import {
   MODERATION_REASON_MIN_LENGTH,
 } from "../reports";
 import { getMockDocument, setMockDocumentStatus } from "./documents";
+import { pushMockNotification } from "./notifications";
 
 function validateReason(raison: unknown, required: boolean): string | null {
   if (raison === undefined || raison === null || raison === "") {
@@ -55,7 +56,10 @@ export function decideMockPendingDocument({
     throw new ApiError("Décision invalide", 400, "VALIDATION_ERROR");
   }
 
-  validateReason(raison, (decision as DecisionDocument) === "refuser");
+  const reason = validateReason(
+    raison,
+    (decision as DecisionDocument) === "refuser",
+  );
 
   const document = getMockDocument(documentId);
 
@@ -83,6 +87,19 @@ export function decideMockPendingDocument({
     documentId,
     decision === "publier" ? "valide" : "retire",
   );
+
+  if (document.uploader.id !== moderator.id) {
+    pushMockNotification({
+      utilisateurId: document.uploader.id,
+      type: decision === "publier" ? "document_publie" : "document_refuse",
+      titre:
+        decision === "publier"
+          ? `Ton document « ${document.titre} » est publié`
+          : `Ton document « ${document.titre} » n'a pas été publié`,
+      message: reason,
+      lien: `/documents/${documentId}`,
+    });
+  }
 
   return getMockDocument(documentId) as DocumentDetail;
 }

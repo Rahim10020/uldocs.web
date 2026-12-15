@@ -286,6 +286,7 @@ describe("POST /documents (upload)", () => {
   });
 
   it("crée un document en attente quand la validation manuelle est active", async () => {
+    settings.current = { manualDocumentValidation: true };
     const me = await account();
 
     const res = await upload(me.cookie, PDF, { nbPages: "12" });
@@ -311,8 +312,7 @@ describe("POST /documents (upload)", () => {
     expect(objects.has(created.fichierUrl)).toBe(true);
   });
 
-  it("publie directement sans validation manuelle ; une image compte une page", async () => {
-    settings.current = { manualDocumentValidation: false };
+  it("publie directement par défaut (validation manuelle inactive) ; une image compte une page", async () => {
     const me = await account();
     const png = await sharp({
       create: { width: 8, height: 8, channels: 3, background: "#fff" },

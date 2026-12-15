@@ -13,7 +13,11 @@ import type {
   StatutUtilisateur,
 } from "shared";
 import type { Prisma } from "../generated/prisma/client.js";
-import { getPrisma } from "../lib/prisma.js";
+import { getPrisma, runTransaction } from "../lib/prisma.js";
+import {
+  reportDecisionNotifications,
+  withoutSelf,
+} from "../utils/notifications.js";
 
 const documentSummary = {
   select: { id: true, titre: true, format: true, statut: true },
@@ -159,12 +163,14 @@ const PENDING: StatutSignalement[] = ["ouvert", "en_cours"];
 export async function applyDecision(decision: Decision): Promise<boolean> {
   const { reportId, moderatorId, action, raison, now } = decision;
 
-  return getPrisma().$transaction(async (tx) => {
+  return runTransaction(async (tx) => {
     const report = await tx.signalement.findUniqueOrThrow({
       where: { id: reportId },
       select: {
         documentId: true,
-        document: { select: { statut: true, uploaderId: true } },
+        document: {
+          select: { id: true, titre: true, statut: true, uploaderId: true },
+        },
       },
     });
 
@@ -267,6 +273,17 @@ export async function applyDecision(decision: Decision): Promise<boolean> {
         dateAction: now,
       })),
     });
+
+    const notifications = withoutSelf(
+      reportDecisionNotifications(action, report.document, raison),
+      moderatorId,
+    );
+
+    if (notifications.length > 0) {
+      await tx.notification.createMany({
+        data: notifications.map((draft) => ({ ...draft, dateCreation: now })),
+      });
+    }
 
     return true;
   });

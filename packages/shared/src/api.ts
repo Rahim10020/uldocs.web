@@ -26,6 +26,7 @@ import type {
   SujetProblemeSupport,
   TriDocuments,
   TypeDocument,
+  TypeNotification,
   VoteDocument,
 } from "./enums.js";
 
@@ -634,3 +635,23 @@ export type ChangePasswordPayload = {
   currentPassword: string;
   newPassword: string;
 };
+
+/** Notification d'une action de l'équipe qui concerne le compte. */
+export type Notification = {
+  id: number;
+  type: TypeNotification;
+  titre: string;
+  /** Raison donnée par l'équipe, telle quelle ; `null` s'il n'y en a pas. */
+  message: string | null;
+  /** Chemin du frontend à ouvrir (ex. `/documents/12`), ou `null`. */
+  lien: string | null;
+  lue: boolean;
+  dateCreation: string;
+};
+
+export type NotificationSearchParams = {
+  page?: number;
+  pageSize?: number;
+};
+
+export type UnreadNotificationsCount = { count: number };
