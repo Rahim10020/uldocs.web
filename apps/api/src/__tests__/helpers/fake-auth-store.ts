@@ -4,8 +4,11 @@
  * suppression des sessions, consommation unique des jetons).
  */
 import type {
+  AccountDeletion,
   NewSession,
   NewUser,
+  PreferencePatch,
+  PreferenceRow,
   ProfilePatch,
   ResetTokenRow,
   SessionWithUser,
@@ -28,6 +31,20 @@ type SessionRecord = NewSession & {
 
 type ResetTokenRecord = ResetTokenRow & { tokenHash: string };
 
+type DocumentRecord = {
+  id: number;
+  uploaderId: number;
+  dateSuppression: Date | null;
+  supprimeParId: number | null;
+};
+
+type AuditRecord = {
+  utilisateurId: number;
+  action: string;
+  cibleType: string;
+  cibleId: number;
+};
+
 type AcademicData = {
   facultes: Set<number>;
   filieres: Map<number, number>;
@@ -38,6 +55,9 @@ const state = {
   users: new Map<number, UserRow>(),
   sessions: new Map<number, SessionRecord>(),
   resetTokens: new Map<number, ResetTokenRecord>(),
+  preferences: new Map<number, PreferenceRow>(),
+  documents: new Map<number, DocumentRecord>(),
+  audits: [] as AuditRecord[],
   academic: {
     facultes: new Set<number>(),
     filieres: new Map<number, number>(),
@@ -56,6 +76,9 @@ export function resetFakeStore(): void {
   state.users.clear();
   state.sessions.clear();
   state.resetTokens.clear();
+  state.preferences.clear();
+  state.documents.clear();
+  state.audits.length = 0;
   state.academic.facultes.clear();
   state.academic.filieres.clear();
   state.academic.niveaux.clear();
@@ -311,4 +334,109 @@ export async function updateUserProfile(
 ): Promise<UserRow> {
   patchUser(id, patch);
   return state.users.get(id) as UserRow;
+}
+
+export function getUser(id: number): UserRow | undefined {
+  return state.users.get(id);
+}
+
+export function hasPreferences(utilisateurId: number): boolean {
+  return state.preferences.has(utilisateurId);
+}
+
+/** Ajoute un document (non supprimé) à un auteur. */
+export function seedDocument(uploaderId: number): number {
+  const id = nextId();
+  state.documents.set(id, {
+    id,
+    uploaderId,
+    dateSuppression: null,
+    supprimeParId: null,
+  });
+  return id;
+}
+
+export function listDocuments(): DocumentRecord[] {
+  return [...state.documents.values()];
+}
+
+export function listAudits(): AuditRecord[] {
+  return [...state.audits];
+}
+
+export async function findPreferences(
+  utilisateurId: number,
+): Promise<PreferenceRow | null> {
+  return state.preferences.get(utilisateurId) ?? null;
+}
+
+export async function upsertPreferences(
+  utilisateurId: number,
+  patch: PreferencePatch,
+): Promise<PreferenceRow> {
+  const current = state.preferences.get(utilisateurId) ?? {
+    langue: "fr",
+    notificationsNouvellesDocuments: true,
+    notificationsReponses: true,
+  };
+  const next = { ...current, ...patch };
+  state.preferences.set(utilisateurId, next);
+  return next;
+}
+
+export async function setAvatarKey(
+  id: number,
+  avatarUrl: string | null,
+): Promise<UserRow> {
+  patchUser(id, { avatarUrl });
+  return state.users.get(id) as UserRow;
+}
+
+export async function deleteAccount(data: AccountDeletion): Promise<boolean> {
+  if (data.isAdmin) {
+    const otherAdmin = [...state.users.values()].some(
+      (user) =>
+        user.id !== data.utilisateurId &&
+        user.role === "admin" &&
+        user.statut === "actif",
+    );
+
+    if (!otherAdmin) {
+      return false;
+    }
+  }
+
+  for (const doc of state.documents.values()) {
+    if (doc.uploaderId === data.utilisateurId && doc.dateSuppression === null) {
+      doc.dateSuppression = data.now;
+      doc.supprimeParId = data.utilisateurId;
+      state.audits.push({
+        utilisateurId: data.utilisateurId,
+        action: "document_supprime",
+        cibleType: "document",
+        cibleId: doc.id,
+      });
+    }
+  }
+
+  patchUser(data.utilisateurId, {
+    statut: "supprime",
+    nom: data.nom,
+    email: data.email,
+    motDePasseHash: data.motDePasseHash,
+    avatarUrl: null,
+    faculteId: null,
+    filiereId: null,
+    niveauId: null,
+    emailVerifie: false,
+  });
+  deleteUserSessions(data.utilisateurId);
+
+  for (const [id, token] of state.resetTokens) {
+    if (token.utilisateurId === data.utilisateurId) {
+      state.resetTokens.delete(id);
+    }
+  }
+
+  return true;
 }

@@ -937,6 +937,27 @@ export type DocumentUpdatePayload = {
 - La suppression de son propre compte invalide la session. Un administrateur
   ne peut pas supprimer le dernier compte administrateur actif (`409 CONFLICT`).
 
+#### Suppression de son compte (`DELETE /users/me`)
+
+La ligne `UTILISATEUR` n'est pas effacée : les traces (signalements, audit,
+modération, téléchargements) la référencent. La suppression est logique et
+anonymise le compte, en une transaction :
+
+- `statut → supprime`, `nom → "Compte supprimé"`,
+  `email → supprime-<id>@uldocs.invalid` (l'adresse d'origine redevient libre
+  pour une nouvelle inscription), mot de passe remplacé par une valeur
+  aléatoire, `avatar_url`, faculté, filière et niveau vidés.
+- Toutes les sessions, les jetons de réinitialisation et la configuration 2FA
+  du compte sont supprimés ; le cookie est effacé.
+- Ses documents non encore supprimés le sont selon les règles de
+  `DELETE /documents/:id` (`date_suppression`, `supprime_par` = le compte,
+  entrée d'audit `document_supprime` par document).
+- Commentaires, notes et réactions restent en base ; l'auteur apparaît sous le
+  nom `Compte supprimé`.
+- La photo de profil est effacée du stockage.
+- Réponse `204`. Un administrateur actif seul de son rôle reçoit
+  `409 CONFLICT` et rien n'est modifié.
+
 #### Photo de profil
 
 `POST /users/me/avatar` reçoit un fichier unique dans le champ
@@ -952,8 +973,21 @@ export type AvatarUploadResponse = {
 VALIDATION_ERROR` sinon.
 - Taille maximale : 2 Mo, `400 VALIDATION_ERROR` au-delà.
 - L'utilisateur doit être connecté (`401` sinon).
+- Le format est vérifié sur le contenu du fichier, pas sur son nom ni son type
+  déclaré. Un fichier absent, illisible ou envoyé dans un autre champ renvoie
+  `400 VALIDATION_ERROR`.
+- L'image est recadrée au carré (256 × 256), réencodée en WebP et débarrassée
+  de ses métadonnées (EXIF, position GPS). La photo précédente est effacée.
+- Limite : 20 envois par heure et par compte (`429 RATE_LIMITED`).
 - L'avatar ne peut pas être défini via `PATCH /users/me` : cet endpoint ne
   modifie que le nom et les informations académiques.
+
+Stockage : l'objet est privé (R2, ou dossier local `STORAGE_DIR` hors
+production). `avatar_url` contient sa clé (`avatars/<aléatoire>.webp`) et
+l'API expose l'URL absolue `<API_PUBLIC_URL>/avatars/<aléatoire>.webp`.
+`GET /avatars/:fichier` est public, sert l'image avec un cache long
+(`immutable` : chaque envoi crée une nouvelle clé) et renvoie `404` pour une
+clé inconnue.
 
 #### Préférences de compte
 
@@ -986,6 +1020,11 @@ export type UpdateUserPreferencesPayload = {
   `400 VALIDATION_ERROR`.
 - V1 : seule la langue française est proposée. L'anglais sera ajouté avec
   l'interface multilingue.
+- `GET` sans préférences enregistrées renvoie les valeurs par défaut sans rien
+  écrire ; le premier `PATCH` crée la ligne `PREFERENCE_UTILISATEUR`.
+- Correspondance SQL : `notifications.newDocuments` ↔
+  `notifications_nouvelles_documents`, `notifications.documentInteractions` ↔
+  `notifications_reponses`. `notifications_email` n'est pas exposée en V1.
 
 ### Modération et administration (phase finale V1)
 

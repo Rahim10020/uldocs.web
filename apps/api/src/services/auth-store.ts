@@ -1,7 +1,8 @@
 /**
- * Accès aux données de l'authentification (utilisateurs, sessions, jetons de
- * réinitialisation). Seul ce module parle à Prisma pour l'auth ; les tests de
- * routes le remplacent par `__tests__/helpers/fake-auth-store.ts`.
+ * Accès aux données des comptes (utilisateurs, sessions, jetons de
+ * réinitialisation, préférences, suppression). Seul ce module parle à Prisma
+ * pour l'auth et le profil ; les tests de routes le remplacent par
+ * `__tests__/helpers/fake-auth-store.ts`.
  */
 import type { Utilisateur } from "../generated/prisma/client.js";
 import { Prisma } from "../generated/prisma/client.js";
@@ -240,6 +241,135 @@ export async function consumeResetToken(data: {
       data: { motDePasseHash: data.motDePasseHash },
     });
     await tx.session.deleteMany({
+      where: { utilisateurId: data.utilisateurId },
+    });
+
+    return true;
+  });
+}
+
+/* ---------- Profil et préférences (lot 2) ---------- */
+
+export type PreferenceRow = {
+  langue: "fr";
+  notificationsNouvellesDocuments: boolean;
+  notificationsReponses: boolean;
+};
+
+export type PreferencePatch = Partial<PreferenceRow>;
+
+const preferenceSelect = {
+  langue: true,
+  notificationsNouvellesDocuments: true,
+  notificationsReponses: true,
+} as const;
+
+export function findPreferences(
+  utilisateurId: number,
+): Promise<PreferenceRow | null> {
+  return getPrisma().preferenceUtilisateur.findUnique({
+    where: { utilisateurId },
+    select: preferenceSelect,
+  });
+}
+
+/** Crée la ligne au premier enregistrement, sinon fusionne les champs fournis. */
+export function upsertPreferences(
+  utilisateurId: number,
+  patch: PreferencePatch,
+  now: Date,
+): Promise<PreferenceRow> {
+  return getPrisma().preferenceUtilisateur.upsert({
+    where: { utilisateurId },
+    create: { utilisateurId, ...patch, dateMiseAJour: now },
+    update: { ...patch, dateMiseAJour: now },
+    select: preferenceSelect,
+  });
+}
+
+/** Remplace la clé de stockage de l'avatar (ou l'efface avec `null`). */
+export function setAvatarKey(
+  id: number,
+  avatarUrl: string | null,
+): Promise<UserRow> {
+  return getPrisma().utilisateur.update({
+    where: { id },
+    data: { avatarUrl },
+  });
+}
+
+export type AccountDeletion = {
+  utilisateurId: number;
+  /** Vérifie qu'un autre administrateur actif existe avant de supprimer. */
+  isAdmin: boolean;
+  email: string;
+  nom: string;
+  motDePasseHash: string;
+  now: Date;
+};
+
+/**
+ * Suppression logique et anonymisation du compte, en une transaction.
+ * Renvoie `false` (rien n'est modifié) si c'est le dernier administrateur actif.
+ */
+export async function deleteAccount(data: AccountDeletion): Promise<boolean> {
+  return getPrisma().$transaction(async (tx) => {
+    if (data.isAdmin) {
+      // Verrouille les administrateurs actifs : deux suppressions simultanées
+      // ne peuvent pas laisser la plateforme sans administrateur.
+      const admins = await tx.$queryRaw<{ id: number }[]>`
+        SELECT id FROM "UTILISATEUR"
+        WHERE role = 'admin' AND statut = 'actif'
+        FOR UPDATE`;
+
+      if (!admins.some((admin) => admin.id !== data.utilisateurId)) {
+        return false;
+      }
+    }
+
+    const documents = await tx.document.findMany({
+      where: { uploaderId: data.utilisateurId, dateSuppression: null },
+      select: { id: true },
+    });
+
+    if (documents.length > 0) {
+      await tx.document.updateMany({
+        where: { id: { in: documents.map((doc) => doc.id) } },
+        data: { dateSuppression: data.now, supprimeParId: data.utilisateurId },
+      });
+      await tx.journalAudit.createMany({
+        data: documents.map((doc) => ({
+          utilisateurId: data.utilisateurId,
+          action: "document_supprime",
+          cibleType: "document",
+          cibleId: doc.id,
+          details: "Suppression du compte de l'auteur",
+          dateAction: data.now,
+        })),
+      });
+    }
+
+    await tx.utilisateur.update({
+      where: { id: data.utilisateurId },
+      data: {
+        statut: "supprime",
+        nom: data.nom,
+        email: data.email,
+        motDePasseHash: data.motDePasseHash,
+        avatarUrl: null,
+        faculteId: null,
+        filiereId: null,
+        niveauId: null,
+        emailVerifie: false,
+      },
+    });
+    await tx.session.deleteMany({
+      where: { utilisateurId: data.utilisateurId },
+    });
+    await tx.passwordResetToken.deleteMany({
+      where: { utilisateurId: data.utilisateurId },
+    });
+    await tx.twoFactorAccount.deleteMany({
       where: { utilisateurId: data.utilisateurId },
     });
 

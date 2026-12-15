@@ -64,12 +64,31 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("distingue la méthode : PATCH /users/me est réel, DELETE /users/me reste mocké", async () => {
+  it("envoie le profil, l'avatar et les préférences à l'API réelle (lot 2)", async () => {
+    fetchMock.mockImplementation(async () =>
+      jsonResponse(200, { ok: true, data: {} }),
+    );
+    const { apiFetch } = await loadClient("true");
+
+    await apiFetch("/users/me", { method: "DELETE" });
+    await apiFetch("/users/me/avatar", {
+      method: "POST",
+      body: new FormData(),
+    });
+    await apiFetch("/users/me/preferences");
+    await apiFetch("/users/me/preferences", { method: "PATCH", body: "{}" });
+    await apiFetch("/users/me/documents?page=1");
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("distingue la méthode : PATCH /documents/1 reste mocké, GET /users/me est réel", async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { ok: true, data: {} }));
     const { apiFetch } = await loadClient("true");
 
-    await apiFetch("/users/me", { method: "PATCH", body: "{}" });
-    await apiFetch("/users/me", { method: "DELETE" });
+    await apiFetch("/users/me");
+    await apiFetch("/documents/1", { method: "PATCH", body: "{}" });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(mockRequest).toHaveBeenCalledTimes(1);

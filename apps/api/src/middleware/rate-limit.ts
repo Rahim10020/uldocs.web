@@ -1,4 +1,4 @@
-import type { Request, RequestHandler } from "express";
+import type { Request, RequestHandler, Response } from "express";
 import { HttpError } from "../utils/http-error.js";
 
 type Bucket = { count: number; resetAt: number };
@@ -7,7 +7,7 @@ type RateLimitOptions = {
   windowMs: number;
   max: number;
   /** Clé du compteur ; `null` pour ne pas compter la requête. */
-  key: (req: Request) => string | null;
+  key: (req: Request, res: Response) => string | null;
 };
 
 const MAX_BUCKETS = 10_000;
@@ -34,7 +34,7 @@ export function rateLimit({
   registry.add(buckets);
 
   return (req, res, next) => {
-    const id = key(req);
+    const id = key(req, res);
 
     if (id === null) {
       next();

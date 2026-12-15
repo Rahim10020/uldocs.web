@@ -56,6 +56,37 @@ export const mail = {
 
 export const bcryptCost = readNumber("BCRYPT_COST", 12);
 
+/** URL publique de l'API, utilisée pour les liens vers les fichiers servis. */
+export const apiPublicUrl = (
+  process.env.API_PUBLIC_URL?.trim() || `http://localhost:${port}`
+).replace(/\/+$/, "");
+
+function readText(name: string): string {
+  return process.env[name]?.trim() ?? "";
+}
+
+/**
+ * Stockage des fichiers : Cloudflare R2 si ses identifiants sont fournis,
+ * sinon un dossier local (`STORAGE_DIR`), refusé en production.
+ */
+export const storage = {
+  r2: {
+    accountId: readText("R2_ACCOUNT_ID"),
+    accessKeyId: readText("R2_ACCESS_KEY_ID"),
+    secretAccessKey: readText("R2_SECRET_ACCESS_KEY"),
+    bucket: readText("R2_BUCKET_NAME"),
+    region: readText("R2_REGION") || "auto",
+  },
+  localDir: readText("STORAGE_DIR") || ".storage",
+};
+
+export const r2Configured = Boolean(
+  storage.r2.accountId &&
+  storage.r2.accessKeyId &&
+  storage.r2.secretAccessKey &&
+  storage.r2.bucket,
+);
+
 if (isProduction && session.secret.length < 32) {
   throw new Error("SESSION_SECRET doit contenir au moins 32 caractères.");
 }
@@ -64,4 +95,14 @@ if (isProduction && (!mail.brevoApiKey || !mail.fromEmail)) {
   throw new Error(
     "BREVO_API_KEY et MAIL_FROM_EMAIL sont requis en production (emails de réinitialisation).",
   );
+}
+
+if (isProduction && !r2Configured) {
+  throw new Error(
+    "R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY et R2_BUCKET_NAME sont requis en production.",
+  );
+}
+
+if (isProduction && !process.env.API_PUBLIC_URL?.trim()) {
+  throw new Error("API_PUBLIC_URL est requis en production.");
 }

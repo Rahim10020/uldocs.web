@@ -13,6 +13,10 @@ const LIVE_ENDPOINTS: ReadonlyArray<readonly [method: string, path: string]> = [
   ["POST", "/auth/change-password"],
   ["GET", "/users/me"],
   ["PATCH", "/users/me"],
+  ["DELETE", "/users/me"],
+  ["POST", "/users/me/avatar"],
+  ["GET", "/users/me/preferences"],
+  ["PATCH", "/users/me/preferences"],
 ];
 
 export function isLiveEndpoint(method: string, path: string): boolean {

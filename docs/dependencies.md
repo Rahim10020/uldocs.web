@@ -34,6 +34,9 @@
   requête (`400 VALIDATION_ERROR`)
 - **Upload** : `multer` (pour recevoir les fichiers)
 - **Stockage** : `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` (pour Cloudflare R2)
+- **Images** : `sharp` (avatars : vérification du contenu, recadrage 256 × 256,
+  réencodage WebP et suppression des métadonnées EXIF/GPS) ; `@types/multer`
+  en développement
 
 ## Services externes
 
