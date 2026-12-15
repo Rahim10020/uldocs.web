@@ -4,6 +4,9 @@ generator client {
   // Imports `.js` explicites : requis par Node (ESM) pour lancer `dist/`.
   moduleFormat        = "esm"
   importFileExtension = "js"
+  // Relations chargées en une seule requête SQL (jointures) plutôt qu'une
+  // requête par niveau d'`include` : chaque aller-retour vers la base compte.
+  previewFeatures     = ["relationJoins"]
 }
 
 datasource db {

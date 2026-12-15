@@ -79,7 +79,8 @@ export function requireAuthContext(res: Response): CurrentSession {
 export const loadSession: RequestHandler = async (req, res, next) => {
   const token = readSessionToken(req);
 
-  if (!token) {
+  // La sonde de santé n'a pas besoin de session : pas de requête SQL.
+  if (!token || req.path === "/health") {
     next();
     return;
   }

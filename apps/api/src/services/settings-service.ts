@@ -89,9 +89,10 @@ export function mergeSettings(
 
 /**
  * Cache court : la configuration est lue à chaque requête (maintenance) mais
- * change rarement. Une mise à jour le vide aussitôt sur cette instance.
+ * change rarement. Une mise à jour le vide aussitôt sur cette instance ; une
+ * autre instance la voit au plus 30 s plus tard.
  */
-const CACHE_TTL_MS = 5_000;
+const CACHE_TTL_MS = 30_000;
 let cache: { value: AdminSettings; expiresAt: number } | null = null;
 
 export function clearSettingsCache(): void {

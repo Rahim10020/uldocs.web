@@ -429,11 +429,14 @@ Corrigé pendant le passage :
 - [ ] Badge « Top du mois » : attribué au rang ≤ 3, même avec 0 document et 0
       point (cas fréquent tant qu'il y a peu de comptes). `[Front]`
 - [ ] Page « À propos » : contenu encore à rédiger. `[Front]`
-- [ ] Performance : la base `uldocs` est en `us-east-2` ; depuis la machine de
-      dev, chaque requête SQL coûte ~300 ms et une page fait 3 à 15 requêtes.
-      Héberger l'API dans la même région que la base (ou les deux en Europe).
-      Pistes de code : une seule requête pour session + utilisateur, pas de
-      session pour `/health`. `[Infra][API]`
+- [x] Performance, côté code : relations Prisma chargées par jointures
+      (`relationJoins`) — session + utilisateur 2 → 1 requête, fiche document
+      13 → 4, listes 10 → 4, arborescence 5 → 1 ; pas de session pour
+      `/health` ; cache des paramètres 30 s ; connexions gardées 1 min. `[API]`
+- [ ] Performance, hébergement : la base `uldocs` est en `us-east-2` ; depuis
+      la machine de dev, chaque requête SQL coûte ~300 ms. Héberger l'API dans
+      la même région que la base (ou les deux en Europe, nouveau projet Neon
+      avant la mise en production). `[Infra]`
 
 ## Ordre recommandé
 

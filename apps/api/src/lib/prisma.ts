@@ -12,7 +12,13 @@ function createPrismaClient() {
     throw new Error("DATABASE_URL est requis pour initialiser Prisma.");
   }
 
-  const adapter = new PrismaPg({ connectionString });
+  const adapter = new PrismaPg({
+    connectionString,
+    // Garde une connexion ouverte une minute entre deux requêtes (10 s par
+    // défaut) : en ouvrir une nouvelle coûte plusieurs allers-retours (TLS).
+    // Reste bien en dessous de la mise en veille de Neon (5 min).
+    idleTimeoutMillis: 60_000,
+  });
   return new PrismaClient({ adapter });
 }
 
