@@ -51,4 +51,3 @@ l'autorisation au moment venu :
 
 une limitation du nombre de tentatives de connexion (express-rate-limit) ;
 une bibliothèque TOTP pour la 2FA (sinon je l'écris avec node:crypto).
-c'est appliqué, passe au lot 4 signalements et modération
