@@ -206,3 +206,28 @@ export function reportErrorMessage(error: unknown): string {
 
   return "Impossible d'envoyer le signalement pour le moment.";
 }
+
+/** Message affiché quand une décision de modération échoue, selon le code d'API. */
+export function moderationErrorMessage(error: unknown): string {
+  if (hasApiErrorCode(error, "ALREADY_PROCESSED")) {
+    return "Ce signalement a déjà été traité. Recharge la page pour voir la décision.";
+  }
+
+  if (hasApiErrorCode(error, "FORBIDDEN")) {
+    return "Tu ne peux pas appliquer cette sanction à ce compte.";
+  }
+
+  if (hasApiErrorCode(error, "CONFLICT")) {
+    return "Ce compte ne peut plus recevoir cette sanction : il est déjà suspendu ou supprimé.";
+  }
+
+  if (hasApiErrorCode(error, "NOT_FOUND")) {
+    return "Ce signalement n'existe plus.";
+  }
+
+  if (hasApiErrorCode(error, "VALIDATION_ERROR")) {
+    return "Vérifie l'action choisie et la raison.";
+  }
+
+  return "La décision n'a pas pu être appliquée.";
+}

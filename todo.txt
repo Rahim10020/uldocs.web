@@ -3,6 +3,10 @@ la meilleure maniere de le faire
 
 --tester les sheet sur vrai telephone mobile
 
+pnpm --filter api db:status:production : une seule migration doit être en attente.
+pnpm --filter api db:deploy.
+pnpm --filter api db:status:production : tu dois lire Database schema is up to date!.
+
 --- Compte modérateur mock :
     - Email : sandrine.houngbo@etu.univ-lome.tg
     - Mot de passe : uldocs2026

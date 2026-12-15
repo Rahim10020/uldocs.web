@@ -57,7 +57,7 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     mockRequest.mockResolvedValue({ ok: "mock" });
     const { apiFetch } = await loadClient("true");
 
-    await apiFetch("/reports?page=1");
+    await apiFetch("/admin/stats?period=30d");
     await apiFetch("/auth/2fa/status");
 
     expect(mockRequest).toHaveBeenCalledTimes(2);
@@ -77,7 +77,7 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     });
     await apiFetch("/users/me/preferences");
     await apiFetch("/users/me/preferences", { method: "PATCH", body: "{}" });
-    await apiFetch("/reports?page=1");
+    await apiFetch("/admin/stats?period=30d");
 
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(mockRequest).toHaveBeenCalledTimes(1);

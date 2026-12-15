@@ -10,6 +10,9 @@ describe("isLiveEndpoint", () => {
     ["GET", "/users/4"],
     ["GET", "/users/4/documents?page=1"],
     ["get", "/academic/tree"],
+    ["GET", "/reports?statut=ouvert"],
+    ["PATCH", "/reports/3"],
+    ["POST", "/moderation/actions"],
   ])("%s %s est servi par l'API réelle", (method, path) => {
     expect(isLiveEndpoint(method, path)).toBe(true);
   });
@@ -18,7 +21,7 @@ describe("isLiveEndpoint", () => {
     ["GET", "/documents/abc"],
     ["GET", "/documents/12/extra"],
     ["POST", "/documents/12/reaction"],
-    ["GET", "/reports"],
+    ["GET", "/admin/stats"],
     ["PATCH", "/admin/settings"],
     ["GET", "/admin/academic/tree"],
   ])("%s %s reste mocké", (method, path) => {

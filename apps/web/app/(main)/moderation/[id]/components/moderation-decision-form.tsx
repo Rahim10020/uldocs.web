@@ -11,6 +11,7 @@ import {
   getModerationReasonFieldCopy,
   MODERATION_DECISION_OPTIONS,
   MODERATION_REASON_MAX_LENGTH,
+  moderationErrorMessage,
 } from "@/lib/reports";
 
 /** Formulaire de décision d'un signalement encore ouvert. */
@@ -102,9 +103,7 @@ export function ModerationDecisionForm({
           role="alert"
           className="mt-4 rounded border border-error bg-white p-3 text-sm text-error"
         >
-          {mutation.error instanceof Error
-            ? mutation.error.message
-            : "La décision n'a pas pu être appliquée."}
+          {moderationErrorMessage(mutation.error)}
         </p>
       ) : null}
 

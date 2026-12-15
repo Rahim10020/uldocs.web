@@ -1240,7 +1240,29 @@ ALREADY_PROCESSED`.
   - `avertir` : document et uploader inchangés.
   - `suspendre` : document → `retire`, uploader → `suspendu`.
   - `bannir` : document → `retire`, uploader → `supprime`.
-- Un signalement déjà `traite` ou `rejete` ne peut plus être modifié (`409`).
+- Un signalement déjà `traite` ou `rejete` ne peut plus être modifié
+  (`409 ALREADY_PROCESSED`), y compris quand deux décisions arrivent en même
+  temps : une seule aboutit.
+- `GET /reports` : `pageSize` vaut 10 par défaut, 50 au maximum. Les
+  signalements des documents supprimés restent listés et traitables.
+- Un signalement ne change pas le statut du document : il reste en ligne
+  jusqu'à la décision (un signalement malveillant ne suffit pas à le masquer).
+  Après un rejet, la même personne peut signaler de nouveau le document.
+- Sanctions (`suspendre`, `bannir`) : jamais sur son propre compte ni sur un
+  administrateur (`403`) ; un modérateur ne peut être sanctionné que par un
+  administrateur (`403`). `suspendre` exige un compte `actif`, `bannir` un
+  compte non supprimé (`409 CONFLICT`). Les deux ferment immédiatement les
+  sessions de l'auteur. Le bannissement conserve l'email : il ne peut pas
+  servir à une nouvelle inscription. `retirer` et `avertir` restent possibles
+  sur les documents de tout auteur.
+- Chaque décision crée une ligne `MODERATION_ACTION` reliée au signalement
+  (`signalement_id`, une décision par signalement) ; c'est elle qu'expose
+  `SignalementDetail.action`. `utilisateur_cible_id` est renseigné pour
+  `avertir`, `suspendre` et `bannir`.
+- Journal d'audit (acteur = modérateur, `details` = raison) :
+  `signalement_traite` pour toute décision, plus `document_retire` (retirer,
+  suspendre, bannir), `utilisateur_averti`, `utilisateur_suspendu` ou
+  `utilisateur_banni` selon l'action.
 
 ---
 
@@ -1253,6 +1275,7 @@ ALREADY_PROCESSED`.
 | 403  | `FORBIDDEN`         | Rôle insuffisant, compte suspendu, origine refusée           |
 | 404  | `NOT_FOUND`         | Ressource inexistante                                        |
 | 409  | `CONFLICT`          | Email déjà utilisé, signalement déjà en cours, dernier admin |
+| 409  | `ALREADY_PROCESSED` | Signalement ou demande de retrait déjà traité                |
 | 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée                      |
 | 429  | `RATE_LIMITED`      | Trop de requêtes                                             |
 | 500  | `INTERNAL_ERROR`    | Erreur serveur                                               |

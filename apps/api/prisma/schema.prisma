@@ -395,9 +395,10 @@ model Signalement {
   dateSignalement DateTime          @default(now()) @map("date_signalement")
   dateTraitement  DateTime?         @map("date_traitement")
 
-  document  Document     @relation(fields: [documentId], references: [id], onDelete: Restrict)
-  signaleur Utilisateur  @relation("SignalementSignaleur", fields: [signaleurId], references: [id])
-  traitePar Utilisateur? @relation("SignalementTraitePar", fields: [traiteParId], references: [id])
+  document  Document          @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  signaleur Utilisateur       @relation("SignalementSignaleur", fields: [signaleurId], references: [id])
+  traitePar Utilisateur?      @relation("SignalementTraitePar", fields: [traiteParId], references: [id])
+  action    ModerationAction?
 
   @@index([statut, dateSignalement])
   @@map("SIGNALEMENT")
@@ -406,6 +407,8 @@ model Signalement {
 model ModerationAction {
   id                 Int              @id @default(autoincrement())
   moderateurId       Int              @map("moderateur_id")
+  /// Signalement à l'origine de la décision (une décision par signalement).
+  signalementId      Int?             @unique @map("signalement_id")
   documentId         Int?             @map("document_id")
   utilisateurCibleId Int?             @map("utilisateur_cible_id")
   action             ActionModeration
@@ -413,6 +416,7 @@ model ModerationAction {
   dateAction         DateTime         @default(now()) @map("date_action")
 
   moderateur       Utilisateur  @relation("ModerateurAction", fields: [moderateurId], references: [id])
+  signalement      Signalement? @relation(fields: [signalementId], references: [id], onDelete: Restrict)
   document         Document?    @relation(fields: [documentId], references: [id], onDelete: Restrict)
   utilisateurCible Utilisateur? @relation("UtilisateurCible", fields: [utilisateurCibleId], references: [id])
 

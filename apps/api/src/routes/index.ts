@@ -5,6 +5,7 @@ import { avatarsRouter } from "./avatars.js";
 import { documentsRouter } from "./documents.js";
 import { filesRouter } from "./files.js";
 import { healthRouter } from "./health.js";
+import { moderationRouter, reportsRouter } from "./reports.js";
 import { settingsRouter } from "./settings.js";
 import { usersRouter } from "./users.js";
 
@@ -18,3 +19,5 @@ router.use("/documents", documentsRouter);
 router.use("/academic", academicRouter);
 router.use("/settings", settingsRouter);
 router.use("/files", filesRouter);
+router.use("/reports", reportsRouter);
+router.use("/moderation", moderationRouter);

@@ -38,6 +38,11 @@ const LIVE_ENDPOINTS: ReadonlyArray<readonly [method: string, path: string]> = [
   ["GET", "/users/me/documents"],
   ["GET", "/users/:id"],
   ["GET", "/users/:id/documents"],
+  // Lot 4 — signalements et modération
+  ["GET", "/reports"],
+  ["GET", "/reports/:id"],
+  ["PATCH", "/reports/:id"],
+  ["POST", "/moderation/actions"],
 ];
 
 function matches(pattern: string, pathname: string): boolean {
