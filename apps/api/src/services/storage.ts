@@ -3,8 +3,10 @@
  * identifiants sont configurés ; sinon, hors production, un dossier local.
  * Les objets sont privés : l'API les sert elle-même (ex. `GET /avatars/:f`).
  */
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { Readable } from "node:stream";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -16,9 +18,13 @@ import { storage as config, r2Configured } from "../config/env.js";
 
 export type StoredObject = { body: Buffer; contentType: string };
 
+/** Objet lu en flux, pour les fichiers volumineux (documents). */
+export type StoredStream = { stream: Readable; size: number | null };
+
 type Driver = {
   put(key: string, body: Buffer, contentType: string): Promise<void>;
   get(key: string): Promise<StoredObject | null>;
+  stream(key: string): Promise<StoredStream | null>;
   delete(key: string): Promise<void>;
 };
 
@@ -29,6 +35,7 @@ const CONTENT_TYPES: Record<string, string> = {
   ".webp": "image/webp",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".pdf": "application/pdf",
 };
 
 function assertKey(key: string): void {
@@ -81,6 +88,28 @@ function r2Driver(): Driver {
         throw error;
       }
     },
+    async stream(key) {
+      try {
+        const res = await client.send(
+          new GetObjectCommand({ Bucket, Key: key }),
+        );
+
+        if (!res.Body) {
+          return null;
+        }
+
+        return {
+          stream: res.Body as Readable,
+          size: res.ContentLength ?? null,
+        };
+      } catch (error) {
+        if (error instanceof NoSuchKey) {
+          return null;
+        }
+
+        throw error;
+      }
+    },
     async delete(key) {
       await client.send(new DeleteObjectCommand({ Bucket, Key: key }));
     },
@@ -103,6 +132,19 @@ function localDriver(root: string): Driver {
           contentType:
             CONTENT_TYPES[path.extname(key)] ?? "application/octet-stream",
         };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+          return null;
+        }
+
+        throw error;
+      }
+    },
+    async stream(key) {
+      try {
+        const file = resolve(key);
+        const { size } = await stat(file);
+        return { stream: createReadStream(file), size };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
           return null;
@@ -138,6 +180,11 @@ export async function putObject(
 export async function getObject(key: string): Promise<StoredObject | null> {
   assertKey(key);
   return getDriver().get(key);
+}
+
+export async function streamObject(key: string): Promise<StoredStream | null> {
+  assertKey(key);
+  return getDriver().stream(key);
 }
 
 export async function deleteObject(key: string): Promise<void> {

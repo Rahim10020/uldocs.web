@@ -57,7 +57,7 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     mockRequest.mockResolvedValue({ ok: "mock" });
     const { apiFetch } = await loadClient("true");
 
-    await apiFetch("/documents/favorites?page=1");
+    await apiFetch("/reports?page=1");
     await apiFetch("/auth/2fa/status");
 
     expect(mockRequest).toHaveBeenCalledTimes(2);
@@ -77,18 +77,18 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     });
     await apiFetch("/users/me/preferences");
     await apiFetch("/users/me/preferences", { method: "PATCH", body: "{}" });
-    await apiFetch("/users/me/documents?page=1");
+    await apiFetch("/reports?page=1");
 
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(mockRequest).toHaveBeenCalledTimes(1);
   });
 
-  it("distingue la méthode : PATCH /documents/1 reste mocké, GET /users/me est réel", async () => {
+  it("distingue la méthode : PUT /documents/1/reaction est réel, POST reste mocké", async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { ok: true, data: {} }));
     const { apiFetch } = await loadClient("true");
 
-    await apiFetch("/users/me");
-    await apiFetch("/documents/1", { method: "PATCH", body: "{}" });
+    await apiFetch("/documents/1/reaction", { method: "PUT", body: "{}" });
+    await apiFetch("/documents/1/reaction", { method: "POST", body: "{}" });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(mockRequest).toHaveBeenCalledTimes(1);

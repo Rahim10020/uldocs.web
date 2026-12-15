@@ -9,6 +9,7 @@ import {
   type StatutSignalement,
 } from "shared";
 import { z } from "zod";
+import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "./api/errors";
 
 /** Libellés français des motifs de signalement (UI uniquement). */
 export const MOTIF_SIGNALEMENT_LABELS: Record<MotifSignalement, string> = {
@@ -184,3 +185,24 @@ export const reportDocumentSchema = z.object({
 
 export type ReportDocumentFormValues = z.input<typeof reportDocumentSchema>;
 export type ReportDocumentFormOutput = z.output<typeof reportDocumentSchema>;
+
+/** Message affiché quand l'envoi d'un signalement échoue, selon le code d'API. */
+export function reportErrorMessage(error: unknown): string {
+  if (hasApiErrorCode(error, "CONFLICT")) {
+    return "Tu as déjà signalé ce document. Il est en cours d'examen.";
+  }
+
+  if (hasApiErrorCode(error, "FORBIDDEN")) {
+    return "Tu ne peux pas signaler ton propre document.";
+  }
+
+  if (hasApiErrorCode(error, "RATE_LIMITED")) {
+    return RATE_LIMITED_MESSAGE;
+  }
+
+  if (hasApiErrorCode(error, "NOT_FOUND")) {
+    return "Ce document n'est plus disponible.";
+  }
+
+  return "Impossible d'envoyer le signalement pour le moment.";
+}

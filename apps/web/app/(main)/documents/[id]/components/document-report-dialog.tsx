@@ -15,6 +15,7 @@ import {
   type ReportDocumentFormOutput,
   type ReportDocumentFormValues,
   reportDocumentSchema,
+  reportErrorMessage,
 } from "@/lib/reports";
 import { getFirstName } from "@/lib/user";
 import { cn } from "@/lib/utils";
@@ -249,9 +250,7 @@ export function DocumentReportDialog({
 
               {mutation.isError ? (
                 <p role="alert" className="text-sm text-error">
-                  {mutation.error instanceof Error
-                    ? mutation.error.message
-                    : "Impossible d'envoyer le signalement pour le moment."}
+                  {reportErrorMessage(mutation.error)}
                 </p>
               ) : null}
 

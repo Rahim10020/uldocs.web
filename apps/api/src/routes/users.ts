@@ -5,6 +5,7 @@ import {
   type ApiResponse,
   type AvatarUploadResponse,
   LANGUES,
+  type PublicUserProfile,
   type UserPreferences,
   type Utilisateur,
 } from "shared";
@@ -17,6 +18,11 @@ import {
 } from "../middleware/auth.js";
 import { rateLimit } from "../middleware/rate-limit.js";
 import {
+  getPublicProfile,
+  listMyDocuments,
+  listPublicDocuments,
+} from "../services/documents-service.js";
+import {
   AVATAR_MAX_BYTES,
   deleteAccount,
   getPreferences,
@@ -24,9 +30,10 @@ import {
   updateProfile,
   uploadAvatar,
 } from "../services/users-service.js";
-import { validationError } from "../utils/http-error.js";
+import { HttpError, validationError } from "../utils/http-error.js";
 import { avatarPublicUrl, toUtilisateur } from "../utils/utilisateur.js";
 import { nomField, parseBody, patchableId } from "../utils/validation.js";
+import { parsePage } from "./documents.js";
 
 /** `email` n'est pas modifiable ici : la clé est ignorée. */
 const updateProfileSchema = z.object({
@@ -161,4 +168,42 @@ usersRouter.patch("/me/preferences", requireAuth, async (req, res) => {
     ),
   };
   res.json(body);
+});
+
+/** Alias de `GET /documents/mine`. */
+usersRouter.get("/me/documents", requireAuth, async (req, res) => {
+  const result = await listMyDocuments(
+    requireAuthContext(res).user.id,
+    parsePage(req.query),
+  );
+  res.json({ ok: true, ...result });
+});
+
+function userId(raw: unknown): number {
+  const value = String(raw);
+
+  if (!/^\d{1,9}$/.test(value) || Number(value) === 0) {
+    throw new HttpError(404, "NOT_FOUND", "Utilisateur introuvable.");
+  }
+
+  return Number(value);
+}
+
+/** Profil public : aucune donnée privée, aucune session requise. */
+usersRouter.get("/:id", async (req, res) => {
+  const body: ApiResponse<PublicUserProfile> = {
+    ok: true,
+    data: await getPublicProfile(userId(req.params.id)),
+  };
+  res.json(body);
+});
+
+usersRouter.get("/:id/documents", async (req, res) => {
+  const auth = getAuth(res);
+  const result = await listPublicDocuments(
+    userId(req.params.id),
+    parsePage(req.query),
+    auth ? { id: auth.user.id, role: auth.user.role } : null,
+  );
+  res.json({ ok: true, ...result });
 });

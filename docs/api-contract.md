@@ -846,6 +846,66 @@ export type ReportDocumentPayload = {
 };
 ```
 
+#### Règles d'implémentation des documents
+
+Visibilité et compteurs :
+
+- Un document `valide` est public. Un document `en_attente`, `signale` ou
+  `retire` n'est visible (détail, téléchargement, favori, réaction,
+  signalement) que par son auteur, les modérateurs et les administrateurs ;
+  les autres reçoivent `404`, jamais `403`, pour ne pas révéler son existence.
+- `GET /documents/:id` compte une vue pour chaque consultation d'un document
+  `valide` par une autre personne que son auteur (`nb_vues`).
+- `POST /documents/:id/download` ajoute une ligne `TELECHARGEMENT`
+  (utilisateur, empreinte HMAC de l'adresse IP dans `ip`) et incrémente
+  `nb_telechargements`, en une transaction. Limite : 200 par heure et par
+  compte.
+
+Recherche (`GET /documents`) :
+
+- La correspondance de `q` est littérale et insensible à la casse (`ILIKE`,
+  `%` et `_` échappés). Pertinence : titre (3) + UE ou alias (2) +
+  description (1) ; à score égal, du plus récent au plus ancien.
+- `populaire` trie par téléchargements, `mieux_note` par note moyenne ; à
+  égalité, l'identifiant le plus récent d'abord.
+- Un filtre vide est ignoré ; une valeur invalide (type, format, tri,
+  identifiant, année hors format `AAAA-AAAA+1`) renvoie `400`. `pageSize`
+  au-delà de 50 est ramené à 50.
+- `/documents/mine` et `/documents/favorites` trient du plus récent au plus
+  ancien (`date_upload`). `/documents/mine` liste tous les statuts.
+
+Upload (`POST /documents`, réponse `201` avec `DocumentDetail`) :
+
+- Champs multipart : ceux de `DocumentCreatePayload` en texte, fichier dans
+  `fichier`. `langue` vaut `fr` par défaut ; `nbPages` vaut `1` pour une
+  image, sinon `null` s'il n'est pas fourni.
+- Le format est déterminé par le **contenu** du fichier (signature PDF, JPEG,
+  PNG ; archive DOCX ou PPTX), jamais par son nom ni son type déclaré. Un
+  contenu non reconnu ou un format absent de `allowedFormats` renvoie `400`.
+- Au-delà de `maxUploadSizeMb` : `413 PAYLOAD_TOO_LARGE`. Une UE ou un
+  enseignant inconnu renvoie `400` et rien n'est stocké.
+- Limite : 30 envois par heure et par compte (`429`).
+- Création, modification et suppression ajoutent respectivement
+  `document_cree`, `document_modifie` et `document_supprime` au journal
+  d'audit.
+
+Fichiers :
+
+- Objet privé `documents/<aléatoire>.<pdf|docx|pptx|jpg|png>` ; la colonne
+  `fichier_url` contient cette clé. `fichierUrl` est l'URL absolue
+  `<API_PUBLIC_URL>/files/documents/<fichier>` (aperçu, `inline`) ; la
+  réponse de `download` donne `<API_PUBLIC_URL>/files/download/documents/<fichier>`
+  (`attachment`, nom de fichier tiré du titre).
+- Ces URL, publiques et impossibles à deviner, ne servent le fichier que si le
+  document existe, n'est pas supprimé et n'est pas `retire` (`404` sinon).
+  DOCX et PPTX sont toujours proposés en téléchargement.
+
+Signalement (`POST /documents/:id/report`, réponse `201`) :
+
+- Signaler son propre document : `403`. Un second signalement du même
+  document par la même personne, tant que le premier est `ouvert` ou
+  `en_cours` : `409 CONFLICT`. Limite : 20 par heure et par compte.
+
 #### Suppression, retrait et purge d'un document
 
 Un document n'est **jamais effacé physiquement** de la base en V1. Trois
@@ -931,7 +991,13 @@ export type DocumentUpdatePayload = {
 
 - `GET /users/:id` et `GET /users/:id/documents` sont publics : aucune session
   n'est requise.
-- Ces endpoints renvoient `404` si l'utilisateur n'existe pas.
+- Ces endpoints renvoient `404` si l'utilisateur n'existe pas ou si son compte
+  est supprimé (anonymisé).
+- `GET /users/me/documents` est un alias de `GET /documents/mine`.
+- `stats` porte sur les documents `valide` non supprimés de l'utilisateur.
+  `rank.position` : rang par points décroissants (à égalité, l'inscription la
+  plus ancienne d'abord) parmi les comptes non supprimés, dont le nombre
+  donne `rank.totalContributors`.
 - `GET /users/:id/documents` ne renvoie que les documents `statut = "valide"`,
   triés du plus récent au plus ancien, comme les autres listes publiques.
 - La suppression de son propre compte invalide la session. Un administrateur
@@ -1086,6 +1152,11 @@ ALREADY_PROCESSED`.
   `preuveUrl`, une URL temporaire inaccessible aux modérateurs.
 - `GET /settings` est public et renvoie uniquement la configuration nécessaire
   au comportement du site. `PATCH /admin/settings` est réservé aux admins.
+  Stockage : une ligne `ADMIN_SETTING` par champ de premier niveau
+  d'`AdminSettings` (`cle` = nom du champ, `valeur` = JSON). Un champ absent ou
+  invalide prend sa valeur par défaut (taille 20 Mo, tous les formats,
+  validation manuelle active, inscriptions ouvertes) ; `maxUploadSizeMb` est
+  plafonné à 100.
   L'inscription, l'upload et la publication doivent appliquer cette
   configuration côté serveur; le frontend ne remplace pas ces contrôles.
 - `GET /admin/stats` accepte `period=7d|30d|12m` (défaut : `30d`). Les totaux
@@ -1174,16 +1245,16 @@ ALREADY_PROCESSED`.
 
 ## 6. Erreurs
 
-| HTTP | `code`              | Cas                                                |
-| ---- | ------------------- | -------------------------------------------------- |
-| 400  | `VALIDATION_ERROR`  | Payload invalide (Zod)                             |
-| 401  | `UNAUTHORIZED`      | Session absente ou expirée                         |
-| 403  | `FORBIDDEN`         | Rôle insuffisant, compte suspendu, origine refusée |
-| 404  | `NOT_FOUND`         | Ressource inexistante                              |
-| 409  | `CONFLICT`          | Email déjà utilisé                                 |
-| 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée            |
-| 429  | `RATE_LIMITED`      | Trop de requêtes                                   |
-| 500  | `INTERNAL_ERROR`    | Erreur serveur                                     |
+| HTTP | `code`              | Cas                                                          |
+| ---- | ------------------- | ------------------------------------------------------------ |
+| 400  | `VALIDATION_ERROR`  | Payload invalide (Zod)                                       |
+| 401  | `UNAUTHORIZED`      | Session absente ou expirée                                   |
+| 403  | `FORBIDDEN`         | Rôle insuffisant, compte suspendu, origine refusée           |
+| 404  | `NOT_FOUND`         | Ressource inexistante                                        |
+| 409  | `CONFLICT`          | Email déjà utilisé, signalement déjà en cours, dernier admin |
+| 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée                      |
+| 429  | `RATE_LIMITED`      | Trop de requêtes                                             |
+| 500  | `INTERNAL_ERROR`    | Erreur serveur                                               |
 
 Le front mappe `code` vers un message français ; il ne se base **jamais** sur
 le texte de `error`.

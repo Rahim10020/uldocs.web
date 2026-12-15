@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { DocumentDetail, TypeDocument } from "shared";
 import { ANALYTICS_EVENTS, trackAnalyticsEvent } from "@/lib/analytics";
 import { createDocument } from "@/lib/api/documents";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 import { buildDocumentFormData } from "@/lib/document-upload";
 import { queryKeys } from "@/lib/query-keys";
 import type {
@@ -34,6 +34,10 @@ function getUploadErrorMessage(error: unknown): string {
 
     if (error.status === 401) {
       return "Ta session a expiré. Reconnecte-toi.";
+    }
+
+    if (error.status === 429) {
+      return RATE_LIMITED_MESSAGE;
     }
 
     if (error.status === 400) {

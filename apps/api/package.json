@@ -13,6 +13,7 @@
     "db:deploy": "node --env-file=.env.production.local node_modules/prisma/build/index.js migrate deploy --config prisma.config.ts",
     "db:status": "node --env-file=.env node_modules/prisma/build/index.js migrate status --config prisma.config.ts",
     "db:status:production": "node --env-file=.env.production.local node_modules/prisma/build/index.js migrate status --config prisma.config.ts",
+    "db:seed": "node --env-file=.env --conditions=development --network-family-autoselection-attempt-timeout=5000 --import tsx/esm prisma/seed.ts",
     "db:studio": "node --env-file=.env node_modules/prisma/build/index.js studio --config prisma.config.ts"
   },
   "dependencies": {
