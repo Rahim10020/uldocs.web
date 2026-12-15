@@ -30,6 +30,10 @@ export const queryKeys = {
     mineRoot: ["documents", "mine"] as const,
     mine: (page: number, pageSize: number) =>
       ["documents", "mine", page, pageSize] as const,
+    /** File de validation (modération) : rafraîchie avec les documents. */
+    pendingRoot: ["documents", "pending"] as const,
+    pending: (page: number, pageSize: number) =>
+      ["documents", "pending", page, pageSize] as const,
   },
   users: {
     preferences: (userId: number) => ["users", "preferences", userId] as const,

@@ -4,12 +4,15 @@ import {
   ACTIONS_MODERATION,
   type ActionModeration,
   type ApiResponse,
+  DECISIONS_DOCUMENT,
+  type DocumentDetail,
   MOTIFS_SIGNALEMENT,
   type SignalementDetail,
   STATUTS_SIGNALEMENT,
 } from "shared";
 import { z } from "zod";
 import { requireAuthContext, requireRole } from "../middleware/auth.js";
+import * as documents from "../services/documents-service.js";
 import * as reports from "../services/reports-service.js";
 import { HttpError } from "../utils/http-error.js";
 import { parseBody } from "../utils/validation.js";
@@ -58,6 +61,13 @@ const positiveInt = (message: string) =>
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
 
+const pageFields = {
+  page: optional(positiveInt("Page invalide.")).transform((v) => v ?? 1),
+  pageSize: optional(positiveInt("Taille de page invalide.")).transform((v) =>
+    Math.min(v ?? DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE),
+  ),
+};
+
 const listSchema = z.object({
   statut: optional(
     z.enum(STATUTS_SIGNALEMENT, { error: "Statut de signalement invalide." }),
@@ -65,11 +75,35 @@ const listSchema = z.object({
   motif: optional(
     z.enum(MOTIFS_SIGNALEMENT, { error: "Motif de signalement invalide." }),
   ),
-  page: optional(positiveInt("Page invalide.")).transform((v) => v ?? 1),
-  pageSize: optional(positiveInt("Taille de page invalide.")).transform((v) =>
-    Math.min(v ?? DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE),
-  ),
+  ...pageFields,
 });
+
+const pendingListSchema = z.object(pageFields);
+
+const decisionSchema = z
+  .object({
+    decision: z.enum(DECISIONS_DOCUMENT, { error: "Décision invalide." }),
+    raison: optional(raisonField),
+  })
+  .superRefine((value, ctx) => {
+    if (value.decision === "refuser" && value.raison === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["raison"],
+        message: "La raison est obligatoire pour refuser un document.",
+      });
+    }
+  });
+
+function documentId(req: Request): number {
+  const raw = String(req.params.id);
+
+  if (!/^\d{1,9}$/.test(raw) || Number(raw) === 0) {
+    throw new HttpError(404, "NOT_FOUND", "Document introuvable.");
+  }
+
+  return Number(raw);
+}
 
 function reportId(req: Request): number {
   const raw = String(req.params.id);
@@ -119,7 +153,7 @@ reportsRouter.patch("/:id", async (req, res) => {
   res.json(body);
 });
 
-/** `/moderation` : décisions sur un signalement. */
+/** `/moderation` : décisions sur un signalement et file de validation. */
 export const moderationRouter = Router();
 
 moderationRouter.post("/actions", staffOnly, async (req, res) => {
@@ -135,3 +169,30 @@ moderationRouter.post("/actions", staffOnly, async (req, res) => {
   };
   res.json(body);
 });
+
+moderationRouter.get("/documents", staffOnly, async (req, res) => {
+  const page = parseBody(pendingListSchema, req.query);
+  res.json({
+    ok: true,
+    ...(await documents.listPendingDocuments(page, moderator(res).id)),
+  });
+});
+
+moderationRouter.post(
+  "/documents/:id/decision",
+  staffOnly,
+  async (req, res) => {
+    const id = documentId(req);
+    const { decision, raison } = parseBody(decisionSchema, req.body);
+    const body: ApiResponse<DocumentDetail> = {
+      ok: true,
+      data: await documents.decidePendingDocument(
+        id,
+        moderator(res),
+        decision,
+        raison ?? null,
+      ),
+    };
+    res.json(body);
+  },
+);

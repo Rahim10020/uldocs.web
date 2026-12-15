@@ -6,6 +6,8 @@
  * n'est jamais renvoyé ici, sauf mention contraire.
  */
 import type {
+  AuditAction,
+  DecisionDocument,
   DocumentDetail,
   DocumentListItem,
   DocumentReaction,
@@ -314,13 +316,14 @@ async function pagedList(
   where: Prisma.DocumentWhereInput,
   { page, pageSize }: Page,
   viewerId: number | null,
+  order: Prisma.SortOrder = "desc",
 ): Promise<PageResult> {
   const prisma = getPrisma();
   const [total, rows] = await Promise.all([
     prisma.document.count({ where }),
     prisma.document.findMany({
       where,
-      orderBy: [{ dateUpload: "desc" }, { id: "desc" }],
+      orderBy: [{ dateUpload: order }, { id: order }],
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: { id: true },
@@ -366,6 +369,19 @@ export function listFavoriteDocuments(
     },
     page,
     userId,
+  );
+}
+
+/** File de validation : documents en attente, du plus ancien au plus récent. */
+export function listPendingDocuments(
+  page: Page,
+  viewerId: number,
+): Promise<PageResult> {
+  return pagedList(
+    { statut: "en_attente", dateSuppression: null },
+    page,
+    viewerId,
+    "asc",
   );
 }
 
@@ -664,4 +680,65 @@ export async function getPublicProfile(id: number): Promise<
     },
     rank: { position: ahead + 1, totalContributors },
   };
+}
+
+export type PendingDecision = {
+  documentId: number;
+  moderatorId: number;
+  decision: DecisionDocument;
+  raison: string | null;
+  now: Date;
+};
+
+/**
+ * Publie ou refuse un document en attente en une transaction : statut,
+ * trace `MODERATION_ACTION` et journal d'audit. Renvoie `false` si le
+ * document n'est plus en attente (décision concurrente, suppression).
+ */
+export async function decidePendingDocument(
+  decision: PendingDecision,
+): Promise<boolean> {
+  const { documentId, moderatorId, raison, now } = decision;
+  const publish = decision.decision === "publier";
+  const auditAction: AuditAction = publish
+    ? "document_valide"
+    : "document_retire";
+
+  return getPrisma().$transaction(async (tx) => {
+    // Mise à jour conditionnelle : deux décisions simultanées sur le même
+    // document ne peuvent pas aboutir toutes les deux.
+    const { count } = await tx.document.updateMany({
+      where: { id: documentId, statut: "en_attente", dateSuppression: null },
+      data: {
+        statut: publish ? "valide" : "retire",
+        dateMiseAJour: now,
+      },
+    });
+
+    if (count !== 1) {
+      return false;
+    }
+
+    await tx.moderationAction.create({
+      data: {
+        moderateurId: moderatorId,
+        documentId,
+        action: publish ? "valider" : "retirer",
+        raison,
+        dateAction: now,
+      },
+    });
+    await tx.journalAudit.create({
+      data: {
+        utilisateurId: moderatorId,
+        action: auditAction,
+        cibleType: "document",
+        cibleId: documentId,
+        details: raison,
+        dateAction: now,
+      },
+    });
+
+    return true;
+  });
 }

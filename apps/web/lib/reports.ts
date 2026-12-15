@@ -231,3 +231,24 @@ export function moderationErrorMessage(error: unknown): string {
 
   return "La décision n'a pas pu être appliquée.";
 }
+
+/** Message d'une décision sur un document en attente, d'après le code API. */
+export function pendingDocumentErrorMessage(error: unknown): string {
+  if (hasApiErrorCode(error, "ALREADY_PROCESSED")) {
+    return "Ce document a déjà été traité par un autre membre de l'équipe.";
+  }
+
+  if (hasApiErrorCode(error, "FORBIDDEN")) {
+    return "Un autre membre de l'équipe doit valider ton propre document.";
+  }
+
+  if (hasApiErrorCode(error, "NOT_FOUND")) {
+    return "Ce document n'existe plus.";
+  }
+
+  if (hasApiErrorCode(error, "VALIDATION_ERROR")) {
+    return `La raison doit contenir entre ${MODERATION_REASON_MIN_LENGTH} et ${MODERATION_REASON_MAX_LENGTH} caractères.`;
+  }
+
+  return "La décision n'a pas pu être enregistrée.";
+}

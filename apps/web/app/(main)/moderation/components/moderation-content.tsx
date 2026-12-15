@@ -11,8 +11,9 @@ import { useOpenReportsCount } from "@/hooks/use-open-reports-count";
 import { useReports } from "@/hooks/use-reports";
 import { useReportsSearch } from "@/hooks/use-reports-search";
 import { useSession } from "@/hooks/use-session";
-import type { ModerationContext } from "@/lib/moderation";
+import type { ModerationContext, ModerationView } from "@/lib/moderation";
 import { MODERATION_PAGE_SIZE } from "@/lib/moderation";
+import { cn } from "@/lib/utils";
 import { ModerationAccess } from "./moderation-access";
 import { ModerationFilters } from "./moderation-filters";
 import { ModerationReportCard } from "./moderation-report-card";
@@ -20,6 +21,7 @@ import {
   ModerationCardsSkeleton,
   ModerationPageSkeleton,
 } from "./moderation-skeleton";
+import { PendingDocumentsQueue } from "./pending-documents-queue";
 
 /** Point d'entrée de la modération : session, rôle et page. */
 export function ModerationContent({ context }: { context: ModerationContext }) {
@@ -43,6 +45,78 @@ export function ModerationContent({ context }: { context: ModerationContext }) {
 function ModerationDashboard({ context }: { context: ModerationContext }) {
   const search = useReportsSearch();
   const { state } = search;
+
+  return (
+    <Container className="max-w-360 py-8 lg:py-12">
+      <h1 className="text-2xl font-semibold text-black lg:text-3xl">
+        Dashboard de modération
+      </h1>
+
+      <ModerationViewSwitch view={state.vue} onChange={search.setView} />
+
+      {state.vue === "documents" ? (
+        <PendingDocumentsQueue
+          page={state.page}
+          onPageChange={search.setPage}
+        />
+      ) : (
+        <ReportsQueue context={context} search={search} />
+      )}
+    </Container>
+  );
+}
+
+const VIEW_OPTIONS: { value: ModerationView; label: string }[] = [
+  { value: "signalements", label: "Signalements" },
+  { value: "documents", label: "Documents en attente" },
+];
+
+function ModerationViewSwitch({
+  view,
+  onChange,
+}: {
+  view: ModerationView;
+  onChange: (view: ModerationView) => void;
+}) {
+  return (
+    <fieldset className="mt-6 flex flex-wrap gap-2">
+      <legend className="sr-only">File de modération</legend>
+      {VIEW_OPTIONS.map((option) => {
+        const active = option.value === view;
+
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => {
+              if (!active) {
+                onChange(option.value);
+              }
+            }}
+            className={cn(
+              "cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-40",
+              active
+                ? "border-primary bg-primary-5 text-primary"
+                : "border-black-20 text-black-70 hover:bg-black-5",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+function ReportsQueue({
+  context,
+  search,
+}: {
+  context: ModerationContext;
+  search: ReturnType<typeof useReportsSearch>;
+}) {
+  const { state } = search;
   const params = useMemo<ReportSearchParams>(
     () => ({
       statut: state.statut,
@@ -50,7 +124,7 @@ function ModerationDashboard({ context }: { context: ModerationContext }) {
       page: state.page,
       pageSize: MODERATION_PAGE_SIZE,
     }),
-    [state],
+    [state.statut, state.motif, state.page],
   );
   const reportsQuery = useReports(params);
   const openCountQuery = useOpenReportsCount();
@@ -60,11 +134,7 @@ function ModerationDashboard({ context }: { context: ModerationContext }) {
     !reportsQuery.isPending && !reportsQuery.isError && total === 0;
 
   return (
-    <Container className="max-w-360 py-8 lg:py-12">
-      <h1 className="text-2xl font-semibold text-black lg:text-3xl">
-        Dashboard de modération
-      </h1>
-
+    <>
       <div className="mt-6 flex flex-col gap-4 lg:mt-10 lg:flex-row lg:items-center lg:justify-between">
         <OpenReportsCount
           count={openCountQuery.data}
@@ -103,7 +173,7 @@ function ModerationDashboard({ context }: { context: ModerationContext }) {
           />
         </>
       )}
-    </Container>
+    </>
   );
 }
 

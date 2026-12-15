@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Ban,
+  FileCheck,
   FilePen,
   FilePlus,
   FileX,
@@ -29,6 +30,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   document_cree: "a importé",
   document_modifie: "a modifié",
   document_retire: "a retiré",
+  document_valide: "a publié",
   document_supprime: "a supprimé",
   signalement_traite: "a traité",
   utilisateur_averti: "a averti",
@@ -80,6 +82,7 @@ export const AUDIT_ACTION_ICONS: Record<AuditAction, LucideIcon> = {
   document_cree: FilePlus,
   document_modifie: FilePen,
   document_retire: FileX,
+  document_valide: FileCheck,
   document_supprime: Trash2,
   signalement_traite: ShieldCheck,
   utilisateur_averti: TriangleAlert,

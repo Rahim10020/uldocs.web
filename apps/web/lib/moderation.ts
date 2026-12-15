@@ -9,17 +9,27 @@ export const MODERATION_PAGE_SIZE = 6;
 
 export type ModerationContext = "admin" | "general";
 
+/** Onglet du tableau de modération : signalements ou file de validation. */
+export type ModerationView = "signalements" | "documents";
+
 export type ModerationSearchState = {
+  vue: ModerationView;
   statut?: StatutSignalement;
   motif?: MotifSignalement;
   page: number;
 };
+
+/** Lit l'onglet depuis l'URL (`?vue=documents`) ; signalements par défaut. */
+export function readModerationView(value: string | null): ModerationView {
+  return value === "documents" ? "documents" : "signalements";
+}
 
 /** Lit l'état des filtres de modération depuis l'URL. */
 export function parseModerationSearchState(
   searchParams: URLSearchParams,
 ): ModerationSearchState {
   return {
+    vue: readModerationView(searchParams.get("vue")),
     statut: readStatutSignalement(searchParams.get("statut")),
     motif: readMotifSignalement(searchParams.get("motif")),
     page: readInt(searchParams.get("page")) ?? 1,

@@ -1,6 +1,10 @@
 import type {
+  DocumentDecisionPayload,
+  DocumentDetail,
+  DocumentListItem,
   ModerationActionPayload,
   Paginated,
+  PendingDocumentsParams,
   RejectReportPayload,
   ReportSearchParams,
   SignalementDetail,
@@ -49,6 +53,32 @@ export function applyModerationAction(
   payload: ModerationActionPayload,
 ): Promise<SignalementDetail> {
   return apiFetch<SignalementDetail>(endpoints.moderation.actions, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** GET /moderation/documents — file des documents en attente de validation. */
+export function listPendingDocuments({
+  page = 1,
+  pageSize = 10,
+}: PendingDocumentsParams = {}): Promise<Paginated<DocumentListItem>> {
+  const query = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+
+  return apiFetchPaginated<DocumentListItem>(
+    `${endpoints.moderation.pendingDocuments}?${query.toString()}`,
+  );
+}
+
+/** POST /moderation/documents/:id/decision — publie ou refuse un document. */
+export function decidePendingDocument(
+  id: number,
+  payload: DocumentDecisionPayload,
+): Promise<DocumentDetail> {
+  return apiFetch<DocumentDetail>(endpoints.moderation.documentDecision(id), {
     method: "POST",
     body: JSON.stringify(payload),
   });

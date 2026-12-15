@@ -1,4 +1,5 @@
 import type {
+  DecisionDocument,
   DocumentDetail,
   DocumentListItem,
   DocumentReaction,
@@ -367,4 +368,65 @@ export async function reportDocument(
     signaleurId: viewer.id,
     ...payload,
   });
+}
+
+/* ---------- File de validation (modérateurs et administrateurs) ---------- */
+
+export async function listPendingDocuments(
+  page: Page,
+  viewerId: number,
+): Promise<Paginated<DocumentListItem>> {
+  return paginated(await store.listPendingDocuments(page, viewerId), page);
+}
+
+const alreadyProcessed = () =>
+  new HttpError(
+    409,
+    "ALREADY_PROCESSED",
+    "Ce document n'est plus en attente de validation.",
+  );
+
+/**
+ * Publie (`valide`) ou refuse (`retire`) un document en attente. Un
+ * modérateur ne décide pas sur ses propres documents ; un admin le peut.
+ */
+export async function decidePendingDocument(
+  id: number,
+  moderator: { id: number; role: Role },
+  decision: DecisionDocument,
+  raison: string | null,
+): Promise<DocumentDetail> {
+  const meta = await store.findDocumentMeta(id);
+
+  if (!meta) {
+    throw notFound();
+  }
+
+  if (meta.uploaderId === moderator.id && moderator.role !== "admin") {
+    throw forbidden("Un autre membre de l'équipe doit valider ton document.");
+  }
+
+  if (meta.statut !== "en_attente") {
+    throw alreadyProcessed();
+  }
+
+  const applied = await store.decidePendingDocument({
+    documentId: id,
+    moderatorId: moderator.id,
+    decision,
+    raison,
+    now: new Date(),
+  });
+
+  if (!applied) {
+    throw alreadyProcessed();
+  }
+
+  const document = await store.findDocumentDetail(id, moderator.id);
+
+  if (!document) {
+    throw notFound();
+  }
+
+  return document;
 }

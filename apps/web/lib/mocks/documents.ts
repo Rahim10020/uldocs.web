@@ -759,3 +759,15 @@ export function listMockFavoriteDocuments(
 
   return paginate(results, page, pageSize);
 }
+
+/** GET /moderation/documents — file de validation, du plus ancien au plus récent. */
+export function listMockPendingDocuments(
+  page = 1,
+  pageSize = 10,
+): Paginated<DocumentListItem> {
+  const results = MOCK_DOCUMENTS.filter(
+    (doc) => doc.statut === "en_attente",
+  ).sort((a, b) => a.dateUpload.localeCompare(b.dateUpload) || a.id - b.id);
+
+  return paginate(results, page, pageSize);
+}

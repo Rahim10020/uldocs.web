@@ -241,6 +241,16 @@ export type RejectReportPayload = {
   raison: string;
 };
 
+/** File des documents en attente de validation. */
+export type PendingDocumentsParams = {
+  page?: number;
+  pageSize?: number;
+};
+
+export type DocumentDecisionPayload =
+  | { decision: "publier"; raison?: string }
+  | { decision: "refuser"; raison: string };
+
 /**
  * Document dénormalisé pour les cartes (GET /documents).
  * Un seul appel suffit : pas de jointure côté client.

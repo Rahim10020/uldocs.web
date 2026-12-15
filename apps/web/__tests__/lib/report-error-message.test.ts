@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/errors";
-import { moderationErrorMessage, reportErrorMessage } from "@/lib/reports";
+import {
+  moderationErrorMessage,
+  pendingDocumentErrorMessage,
+  reportErrorMessage,
+} from "@/lib/reports";
 
 describe("reportErrorMessage", () => {
   it.each([
@@ -53,6 +57,37 @@ describe("moderationErrorMessage", () => {
   it("n'affiche jamais le texte brut de l'API", () => {
     expect(moderationErrorMessage(new ApiError("stack trace", 500))).toBe(
       "La décision n'a pas pu être appliquée.",
+    );
+  });
+});
+
+describe("pendingDocumentErrorMessage", () => {
+  it.each([
+    [
+      409,
+      "ALREADY_PROCESSED",
+      "Ce document a déjà été traité par un autre membre de l'équipe.",
+    ],
+    [
+      403,
+      "FORBIDDEN",
+      "Un autre membre de l'équipe doit valider ton propre document.",
+    ],
+    [404, "NOT_FOUND", "Ce document n'existe plus."],
+    [
+      400,
+      "VALIDATION_ERROR",
+      "La raison doit contenir entre 10 et 1000 caractères.",
+    ],
+  ])("traduit %i %s", (status, code, message) => {
+    expect(
+      pendingDocumentErrorMessage(new ApiError("texte API", status, code)),
+    ).toBe(message);
+  });
+
+  it("n'affiche jamais le texte brut de l'API", () => {
+    expect(pendingDocumentErrorMessage(new ApiError("stack trace", 500))).toBe(
+      "La décision n'a pas pu être enregistrée.",
     );
   });
 });

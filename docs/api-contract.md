@@ -120,6 +120,9 @@ export type StatutSignalement = "ouvert" | "en_cours" | "traite" | "rejete";
 export type ActionModeration =
   "valider" | "retirer" | "avertir" | "suspendre" | "bannir";
 
+/** Décision sur un document en attente de validation. */
+export type DecisionDocument = "publier" | "refuser";
+
 export type TriDocuments = "pertinence" | "recent" | "populaire" | "mieux_note";
 ```
 
@@ -424,6 +427,16 @@ export type RejectReportPayload = {
   statut: "rejete";
   raison: string;
 };
+
+/** File des documents en attente de validation. */
+export type PendingDocumentsParams = {
+  page?: number;
+  pageSize?: number;
+};
+
+export type DocumentDecisionPayload =
+  | { decision: "publier"; raison?: string }
+  | { decision: "refuser"; raison: string };
 ```
 
 ### 4.6 Profil public
@@ -490,6 +503,7 @@ export type AuditAction =
   | "document_cree"
   | "document_modifie"
   | "document_retire"
+  | "document_valide"
   | "document_supprime"
   | "signalement_traite"
   | "utilisateur_averti"
@@ -912,11 +926,11 @@ Signalement (`POST /documents/:id/report`, réponse `201`) :
 Un document n'est **jamais effacé physiquement** de la base en V1. Trois
 opérations distinctes existent :
 
-| Opération   | Déclencheur                               | Acteur                   | Effet                                                               |
-| ----------- | ----------------------------------------- | ------------------------ | ------------------------------------------------------------------- |
-| Suppression | `DELETE /documents/:id`                   | Auteur ou administrateur | `date_suppression` et `supprime_par` renseignés ; `statut` inchangé |
-| Retrait     | `/moderation/actions`, demande de retrait | Modérateur ou admin      | `statut → retire` (règles de la section Modération)                 |
-| Purge       | Hors V1                                   | Administrateur           | Fichier effacé du stockage, métadonnées conservées, entrée d'audit  |
+| Opération   | Déclencheur                         | Acteur                   | Effet                                                               |
+| ----------- | ----------------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| Suppression | `DELETE /documents/:id`             | Auteur ou administrateur | `date_suppression` et `supprime_par` renseignés ; `statut` inchangé |
+| Retrait     | `/moderation/…`, demande de retrait | Modérateur ou admin      | `statut → retire` (règles de la section Modération)                 |
+| Purge       | Hors V1                             | Administrateur           | Fichier effacé du stockage, métadonnées conservées, entrée d'audit  |
 
 Règles de la suppression (`DELETE /documents/:id`) :
 
@@ -1101,6 +1115,8 @@ export type UpdateUserPreferencesPayload = {
 | `GET`    | `/reports/:id`                          | —                               | `SignalementDetail`                  |
 | `PATCH`  | `/reports/:id`                          | `RejectReportPayload`           | `SignalementDetail`                  |
 | `POST`   | `/moderation/actions`                   | `ModerationActionPayload`       | `SignalementDetail`                  |
+| `GET`    | `/moderation/documents`                 | `PendingDocumentsParams`        | `Paginated<DocumentListItem>`        |
+| `POST`   | `/moderation/documents/:id/decision`    | `DocumentDecisionPayload`       | `DocumentDetail`                     |
 | `GET`    | `/admin/copyright-reports`              | `CopyrightReportSearchParams`   | `Paginated<CopyrightReportListItem>` |
 | `GET`    | `/admin/copyright-reports/:id`          | —                               | `CopyrightReportDetail`              |
 | `PATCH`  | `/admin/copyright-reports/:id`          | `DecideCopyrightReportPayload`  | `CopyrightReportDetail`              |
@@ -1264,6 +1280,30 @@ ALREADY_PROCESSED`.
   suspendre, bannir), `utilisateur_averti`, `utilisateur_suspendu` ou
   `utilisateur_banni` selon l'action.
 
+File de validation (documents `en_attente`, alimentée quand
+`manualDocumentValidation` est actif) :
+
+- `GET /moderation/documents` liste les documents `en_attente` non supprimés,
+  du plus ancien au plus récent (premier arrivé, premier traité). `pageSize`
+  vaut 10 par défaut, 50 au maximum. Modérateurs et administrateurs.
+- `POST /moderation/documents/:id/decision` :
+  - `publier` : document → `valide`. `raison` facultative (10 à 1000
+    caractères si fournie).
+  - `refuser` : document → `retire`. `raison` obligatoire (10 à 1000
+    caractères).
+  - Document inexistant ou supprimé : `404`. Document qui n'est plus
+    `en_attente` : `409 ALREADY_PROCESSED`, y compris quand deux décisions
+    arrivent en même temps.
+  - Un modérateur ne décide pas sur son propre document (`403`) ; un
+    administrateur le peut.
+  - Une ligne `MODERATION_ACTION` est créée (`valider` ou `retirer`,
+    `document_id` renseigné, sans `signalement_id`), et une entrée d'audit
+    `document_valide` ou `document_retire` (cible `document`, `details` =
+    raison).
+  - Réponse : le `DocumentDetail` à jour.
+- Désactiver `manualDocumentValidation` ne publie pas les documents déjà en
+  attente : ils restent dans la file.
+
 ---
 
 ## 6. Erreurs
@@ -1275,7 +1315,7 @@ ALREADY_PROCESSED`.
 | 403  | `FORBIDDEN`         | Rôle insuffisant, compte suspendu, origine refusée           |
 | 404  | `NOT_FOUND`         | Ressource inexistante                                        |
 | 409  | `CONFLICT`          | Email déjà utilisé, signalement déjà en cours, dernier admin |
-| 409  | `ALREADY_PROCESSED` | Signalement ou demande de retrait déjà traité                |
+| 409  | `ALREADY_PROCESSED` | Signalement, document en attente ou demande déjà traités     |
 | 413  | `PAYLOAD_TOO_LARGE` | Fichier au-delà de la limite configurée                      |
 | 429  | `RATE_LIMITED`      | Trop de requêtes                                             |
 | 500  | `INTERNAL_ERROR`    | Erreur serveur                                               |

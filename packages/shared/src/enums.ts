@@ -109,11 +109,16 @@ export const ACTIONS_MODERATION = [
 ] as const;
 export type ActionModeration = (typeof ACTIONS_MODERATION)[number];
 
+/** Décision sur un document en attente de validation. */
+export const DECISIONS_DOCUMENT = ["publier", "refuser"] as const;
+export type DecisionDocument = (typeof DECISIONS_DOCUMENT)[number];
+
 /** Actions consignées dans le journal d'audit. */
 export const ACTIONS_AUDIT = [
   "document_cree",
   "document_modifie",
   "document_retire",
+  "document_valide",
   "document_supprime",
   "signalement_traite",
   "utilisateur_averti",

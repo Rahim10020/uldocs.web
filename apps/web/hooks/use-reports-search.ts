@@ -3,7 +3,10 @@
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import { parseModerationSearchState } from "@/lib/moderation";
+import {
+  type ModerationView,
+  parseModerationSearchState,
+} from "@/lib/moderation";
 
 const FILTER_KEYS = ["statut", "motif"] as const;
 
@@ -81,6 +84,24 @@ export function useReportsSearch() {
     [pathname, router, searchParams],
   );
 
+  /** Change d'onglet : filtres et page ne valent que pour un onglet. */
+  const setView = useCallback(
+    (view: ModerationView) => {
+      push((params) => {
+        for (const key of FILTER_KEYS) {
+          params.delete(key);
+        }
+
+        if (view === "documents") {
+          params.set("vue", view);
+        } else {
+          params.delete("vue");
+        }
+      });
+    },
+    [push],
+  );
+
   const resetFilters = useCallback(() => {
     push((params) => {
       for (const key of FILTER_KEYS) {
@@ -94,6 +115,7 @@ export function useReportsSearch() {
     setStatut,
     setMotif,
     setPage,
+    setView,
     resetFilters,
     hasFilters: Boolean(state.statut || state.motif),
   };

@@ -43,6 +43,8 @@ export const endpoints = {
   },
   moderation: {
     actions: "/moderation/actions",
+    pendingDocuments: "/moderation/documents",
+    documentDecision: (id: number) => `/moderation/documents/${id}/decision`,
   },
   admin: {
     settings: "/admin/settings",

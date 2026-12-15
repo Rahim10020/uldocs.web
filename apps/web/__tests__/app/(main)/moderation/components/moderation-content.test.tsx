@@ -25,11 +25,18 @@ vi.mock("@/hooks/use-open-reports-count", () => ({
   useOpenReportsCount: vi.fn(),
 }));
 
+vi.mock("@/app/(main)/moderation/components/pending-documents-queue", () => ({
+  PendingDocumentsQueue: ({ page }: { page: number }) => (
+    <p>File de validation, page {page}</p>
+  ),
+}));
+
 const mockedUseSession = vi.mocked(useSession);
 const mockedSearch = vi.mocked(useReportsSearch);
 const mockedReports = vi.mocked(useReports);
 const mockedOpenCount = vi.mocked(useOpenReportsCount);
 const refetch = vi.fn();
+const setView = vi.fn();
 
 function mockSession({
   isLoading = false,
@@ -43,13 +50,17 @@ function mockSession({
   } as ReturnType<typeof useSession>);
 }
 
-function mockSearch(hasFilters = false) {
+function mockSearch(
+  hasFilters = false,
+  vue: "signalements" | "documents" = "signalements",
+) {
   mockedSearch.mockReturnValue({
-    state: { statut: undefined, motif: undefined, page: 1 },
+    state: { vue, statut: undefined, motif: undefined, page: 1 },
     hasFilters,
     setStatut: vi.fn(),
     setMotif: vi.fn(),
     setPage: vi.fn(),
+    setView,
     resetFilters: vi.fn(),
   } as unknown as ReturnType<typeof useReportsSearch>);
 }
@@ -68,6 +79,7 @@ function mockReports(overrides: Record<string, unknown> = {}) {
 describe("ModerationContent", () => {
   beforeEach(() => {
     refetch.mockReset();
+    setView.mockReset();
     mockedUseSession.mockReset();
     mockedSearch.mockReset();
     mockedReports.mockReset();
@@ -151,5 +163,34 @@ describe("ModerationContent", () => {
     expect(
       screen.getByRole("button", { name: "Réinitialiser les filtres" }),
     ).toBeInTheDocument();
+  });
+
+  it("bascule vers la file des documents en attente", async () => {
+    const user = userEvent.setup();
+
+    render(<ModerationContent context="general" />);
+
+    expect(
+      screen.getByRole("button", { name: "Signalements" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(
+      screen.getByRole("button", { name: "Documents en attente" }),
+    );
+
+    expect(setView).toHaveBeenCalledWith("documents");
+  });
+
+  it("affiche la file de validation sans charger les signalements", () => {
+    mockSearch(false, "documents");
+
+    render(<ModerationContent context="general" />);
+
+    expect(screen.getByText("File de validation, page 1")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Documents en attente" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(mockedReports).not.toHaveBeenCalled();
+    expect(mockedOpenCount).not.toHaveBeenCalled();
   });
 });

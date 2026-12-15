@@ -3,6 +3,7 @@ import {
   moderationDashboardHref,
   moderationReportHref,
   parseModerationSearchState,
+  readModerationView,
 } from "@/lib/moderation";
 
 describe("filtres de modération", () => {
@@ -12,10 +13,19 @@ describe("filtres de modération", () => {
     );
 
     expect(state).toEqual({
+      vue: "signalements",
       statut: "ouvert",
       motif: "droit_auteur",
       page: 2,
     });
+  });
+
+  it("lit l'onglet de la file de validation", () => {
+    expect(
+      parseModerationSearchState(new URLSearchParams("vue=documents&page=3")),
+    ).toMatchObject({ vue: "documents", page: 3 });
+    expect(readModerationView("inconnu")).toBe("signalements");
+    expect(readModerationView(null)).toBe("signalements");
   });
 
   it("ignore les valeurs inconnues et retombe sur la première page", () => {
@@ -24,6 +34,7 @@ describe("filtres de modération", () => {
     );
 
     expect(state).toEqual({
+      vue: "signalements",
       statut: undefined,
       motif: undefined,
       page: 1,

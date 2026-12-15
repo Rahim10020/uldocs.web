@@ -96,6 +96,7 @@ import {
   getMockDocument,
   listMockDocumentsByUploader,
   listMockFavoriteDocuments,
+  listMockPendingDocuments,
   listMockPublicDocumentsByUploader,
   recordMockDownload,
   searchMockDocuments,
@@ -103,6 +104,7 @@ import {
   setMockReaction,
   updateMockDocument,
 } from "./documents";
+import { decideMockPendingDocument } from "./pending-documents";
 import {
   getMockUserPreferences,
   updateMockUserPreferences,
@@ -1069,6 +1071,29 @@ export async function mockRequest(
     return rejectMockReport({
       moderatorId: moderator.id,
       reportId: Number(reportDetailMatch[1]),
+      raison: body.raison,
+    });
+  }
+
+  if (method === "GET" && pathname === "/moderation/documents") {
+    requireMockModerator();
+    return listMockPendingDocuments(
+      readNumber(searchParams.get("page")) ?? 1,
+      readNumber(searchParams.get("pageSize")) ?? 10,
+    );
+  }
+
+  const pendingDecisionMatch =
+    /^\/moderation\/documents\/(\d+)\/decision$/.exec(pathname);
+
+  if (method === "POST" && pendingDecisionMatch) {
+    const moderator = requireMockModerator();
+    const body = readJsonBody<{ decision?: unknown; raison?: unknown }>(init);
+
+    return decideMockPendingDocument({
+      documentId: Number(pendingDecisionMatch[1]),
+      moderator,
+      decision: body.decision,
       raison: body.raison,
     });
   }
