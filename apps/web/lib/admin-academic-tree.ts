@@ -7,6 +7,7 @@ import type {
   CategorieFaculte,
   NiveauScolarite,
 } from "shared";
+import { normalizeSearchText } from "@/lib/search-text";
 import type { AdminAcademicEntityKind } from "./admin-academic";
 import { routes } from "./routes";
 
@@ -108,13 +109,7 @@ export function getNodeCount(node: AcademicNode): number {
   return node.nbDocuments ?? 0;
 }
 
-export function normalizeSearch(value: string): string {
-  return value
-    .toLocaleLowerCase("fr")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-}
+export const normalizeSearch = normalizeSearchText;
 
 export function getChildren(
   tree: AdminFaculteNode[],

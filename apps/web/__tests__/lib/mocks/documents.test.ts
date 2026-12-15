@@ -23,6 +23,19 @@ describe("documents mockés", () => {
     }
   });
 
+  it("cherche sans tenir compte des accents ni de la casse", () => {
+    const accented = searchMockDocuments({
+      q: "Schéma de réseau",
+      pageSize: 50,
+    });
+    const plain = searchMockDocuments({ q: "SCHEMA DE RESEAU", pageSize: 50 });
+
+    expect(plain.total).toBeGreaterThan(0);
+    expect(plain.data.map((doc) => doc.id)).toEqual(
+      accented.data.map((doc) => doc.id),
+    );
+  });
+
   it("n'expose pas les documents en attente dans la recherche publique", () => {
     const result = searchMockDocuments({ pageSize: 50 });
 

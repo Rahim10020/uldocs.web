@@ -14,6 +14,7 @@ import type {
   Paginated,
 } from "shared";
 import { STATUTS_UTILISATEUR } from "shared";
+import { normalizeSearchText } from "@/lib/search-text";
 import { ApiError } from "../api/errors";
 import { MOCK_DOCUMENTS } from "./documents";
 import { countMockReportsForUploader, listMockReports } from "./reports";
@@ -72,13 +73,7 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function normalize(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
-}
+const normalize = normalizeSearchText;
 
 function paginate<T>(
   items: T[],

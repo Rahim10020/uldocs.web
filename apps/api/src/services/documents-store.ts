@@ -204,14 +204,20 @@ export function likePattern(query: string): string {
 
 /**
  * Pertinence : titre (3) + UE ou alias (2) + description (1). Un document
- * sans aucune correspondance est exclu de la recherche.
+ * sans aucune correspondance est exclu de la recherche. La comparaison ignore
+ * la casse et les accents (`unaccent`, extension PostgreSQL) : « economie »
+ * trouve « Économie », « oeuvre » trouve « œuvre ».
  */
 function scoreSql(pattern: string): Prisma.Sql {
+  const matches = (column: Prisma.Sql) =>
+    Prisma.sql`unaccent(${column}) ILIKE unaccent(${pattern})`;
+
   return Prisma.sql`(
-    (CASE WHEN d.titre ILIKE ${pattern} THEN 3 ELSE 0 END)
-    + (CASE WHEN u.nom ILIKE ${pattern}
-         OR COALESCE(u.aliases, '') ILIKE ${pattern} THEN 2 ELSE 0 END)
-    + (CASE WHEN COALESCE(d.description, '') ILIKE ${pattern} THEN 1 ELSE 0 END)
+    (CASE WHEN ${matches(Prisma.sql`d.titre`)} THEN 3 ELSE 0 END)
+    + (CASE WHEN ${matches(Prisma.sql`u.nom`)}
+         OR ${matches(Prisma.sql`COALESCE(u.aliases, '')`)} THEN 2 ELSE 0 END)
+    + (CASE WHEN ${matches(Prisma.sql`COALESCE(d.description, '')`)}
+         THEN 1 ELSE 0 END)
   )`;
 }
 

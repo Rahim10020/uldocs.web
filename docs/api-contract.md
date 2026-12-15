@@ -863,8 +863,9 @@ Visibilité et compteurs :
 
 Recherche (`GET /documents`) :
 
-- La correspondance de `q` est littérale et insensible à la casse (`ILIKE`,
-  `%` et `_` échappés). Pertinence : titre (3) + UE ou alias (2) +
+- La correspondance de `q` est littérale et insensible à la casse et aux
+  accents (`unaccent` + `ILIKE`, `%` et `_` échappés) : « economie » trouve
+  « Économie », « oeuvre » trouve « œuvre ». Pertinence : titre (3) + UE ou alias (2) +
   description (1) ; à score égal, du plus récent au plus ancien.
 - `populaire` trie par téléchargements, `mieux_note` par note moyenne ; à
   égalité, l'identifiant le plus récent d'abord.

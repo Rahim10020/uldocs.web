@@ -10,6 +10,7 @@ import type {
   TypeDocument,
   VoteDocument,
 } from "shared";
+import { normalizeSearchText } from "@/lib/search-text";
 import { fileSizeInKiloOctets, getDocumentFormat } from "../document-upload";
 import { getUeContext, getUeContextByName } from "./academic";
 import { CURRENT_USER, MOCK_USERS } from "./users";
@@ -609,15 +610,15 @@ export function recordMockDownload(id: number): string | undefined {
 function relevance(doc: DocumentDetail, query: string): number {
   let score = 0;
 
-  if (doc.titre.toLowerCase().includes(query)) {
+  if (normalizeSearchText(doc.titre).includes(query)) {
     score += 3;
   }
 
-  if (doc.ue.nom.toLowerCase().includes(query)) {
+  if (normalizeSearchText(doc.ue.nom).includes(query)) {
     score += 2;
   }
 
-  if (doc.description?.toLowerCase().includes(query)) {
+  if (doc.description && normalizeSearchText(doc.description).includes(query)) {
     score += 1;
   }
 
@@ -637,7 +638,7 @@ function compare(
     case "mieux_note":
       return b.noteMoyenne - a.noteMoyenne || b.id - a.id;
     case "pertinence": {
-      const query = params.q?.trim().toLowerCase() ?? "";
+      const query = normalizeSearchText(params.q ?? "");
       return (
         relevance(b, query) - relevance(a, query) ||
         b.dateUpload.localeCompare(a.dateUpload) ||
@@ -670,7 +671,7 @@ function paginate(
 export function searchMockDocuments(
   params: DocumentSearchParams = {},
 ): Paginated<DocumentListItem> {
-  const query = params.q?.trim().toLowerCase();
+  const query = params.q ? normalizeSearchText(params.q) : "";
 
   let results = MOCK_DOCUMENTS.filter((doc) => doc.statut === "valide");
 

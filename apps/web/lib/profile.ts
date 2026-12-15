@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import type { DocumentListItem, FaculteTree, Utilisateur } from "shared";
+import { normalizeSearchText } from "@/lib/search-text";
 import { resolveAcademicSelection } from "./academic-selection";
 import { PROFILE_BADGES, type ProfileBadge } from "./mocks/profile";
 import { routes } from "./routes";
@@ -52,13 +53,7 @@ export function filterProfileDocuments(
   );
 }
 
-function normalizeProfileSearch(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLocaleLowerCase("fr");
-}
+const normalizeProfileSearch = normalizeSearchText;
 
 /** Résumé académique affiché dans l'en-tête du profil. */
 export function formatProfileAcademic(
