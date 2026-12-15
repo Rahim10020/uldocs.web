@@ -117,7 +117,11 @@ supportRouter.post(
   rateLimit({ windowMs: HOUR, max: 10, key: byIp }),
   async (req, res) => {
     const input = parseBody(problemReportSchema, req.body ?? {});
-    await support.submitProblemReport(input, getAuth(res)?.user.id ?? null);
+    const user = getAuth(res)?.user;
+    await support.submitProblemReport(
+      input,
+      user ? { id: user.id, nom: user.nom, email: user.email } : null,
+    );
     res.status(204).end();
   },
 );

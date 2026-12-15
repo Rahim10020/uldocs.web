@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import request from "supertest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { verifySignedPath } from "../utils/signed-url.js";
 import * as users from "./helpers/fake-auth-store.js";
 
@@ -18,7 +18,12 @@ vi.mock(
   "../services/auth-store.js",
   () => import("./helpers/fake-auth-store.js"),
 );
-vi.mock("../services/mailer.js", () => ({ sendPasswordResetEmail: vi.fn() }));
+const mailer = vi.hoisted(() => ({
+  sendPasswordResetEmail: vi.fn(),
+  sendSupportReportEmail: vi.fn(),
+  sendCopyrightDecisionEmail: vi.fn(),
+}));
+vi.mock("../services/mailer.js", () => mailer);
 vi.mock("../services/support-store.js", () => supportStore);
 vi.mock("../services/storage.js", () => ({
   putObject: vi.fn(async (key: string, body: Buffer) => {
@@ -100,12 +105,18 @@ beforeEach(() => {
   users.resetFakeStore();
   resetRateLimits();
   objects.clear();
+  mailer.sendSupportReportEmail.mockReset();
+  mailer.sendCopyrightDecisionEmail.mockReset();
   for (const fn of Object.values(supportStore)) {
     fn.mockReset();
   }
   supportStore.findCopyrightReport.mockResolvedValue(reportRow());
   supportStore.documentExists.mockResolvedValue(true);
   supportStore.decideCopyrightReport.mockResolvedValue(true);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("POST /support/problem-reports", () => {
@@ -125,6 +136,17 @@ describe("POST /support/problem-reports", () => {
       documentUrl: null,
       utilisateurId: null,
     });
+    expect(mailer.sendSupportReportEmail).toHaveBeenCalledWith(
+      "contact@uldocs.tg",
+      {
+        sujet: "bug",
+        details: "La page de recherche reste blanche sur mobile.",
+        email: null,
+        documentUrl: null,
+        compte: null,
+        date: expect.any(Date),
+      },
+    );
   });
 
   it("rattache le signalement au compte connecté", async () => {
@@ -148,6 +170,29 @@ describe("POST /support/problem-reports", () => {
         documentUrl: "http://localhost:3000/documents/3",
       }),
     );
+    expect(mailer.sendSupportReportEmail).toHaveBeenCalledWith(
+      "contact@uldocs.tg",
+      expect.objectContaining({
+        compte: {
+          id: me.id,
+          nom: "Kossi Agbeko",
+          email: "etudiant@example.com",
+        },
+      }),
+    );
+  });
+
+  it("enregistre le signalement même si l'email à l'équipe échoue", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mailer.sendSupportReportEmail.mockRejectedValue(new Error("Brevo HS"));
+
+    const res = await request(app).post("/support/problem-reports").send({
+      sujet: "bug",
+      details: "Un détail suffisamment long ici.",
+    });
+
+    expect(res.status).toBe(204);
+    expect(supportStore.createProblemReport).toHaveBeenCalledOnce();
   });
 
   it.each([
@@ -366,6 +411,32 @@ describe("/admin/copyright-reports", () => {
       documentId: 12,
       now: expect.any(Date),
     });
+    expect(mailer.sendCopyrightDecisionEmail).toHaveBeenCalledWith(
+      "kofi@example.com",
+      {
+        nomComplet: "Kofi Mensah",
+        titreDocument: "Cours d'analyse",
+        documentUrl: "http://localhost:3000/documents/12",
+        decision: "retirer",
+        raison: RAISON,
+        contactEmail: "contact@uldocs.tg",
+      },
+    );
+  });
+
+  it("garde la décision même si l'email au demandeur échoue", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mailer.sendCopyrightDecisionEmail.mockRejectedValue(new Error("Brevo HS"));
+    const admin = await account("admin");
+
+    const res = await request(app)
+      .patch("/admin/copyright-reports/4")
+      .set("Cookie", admin.cookie)
+      .set("Origin", ORIGIN)
+      .send({ decision: "refuser", raison: RAISON });
+
+    expect(res.status).toBe(200);
+    expect(supportStore.decideCopyrightReport).toHaveBeenCalledOnce();
   });
 
   it("répond 404 si le document UL Docs visé n'existe pas", async () => {
@@ -380,6 +451,7 @@ describe("/admin/copyright-reports", () => {
 
     expect(res.status).toBe(404);
     expect(supportStore.decideCopyrightReport).not.toHaveBeenCalled();
+    expect(mailer.sendCopyrightDecisionEmail).not.toHaveBeenCalled();
   });
 
   it("refuse sans toucher aux documents", async () => {
@@ -418,6 +490,7 @@ describe("/admin/copyright-reports", () => {
     const raced = await decide();
     expect(raced.status).toBe(409);
     expect(raced.body.code).toBe("ALREADY_PROCESSED");
+    expect(mailer.sendCopyrightDecisionEmail).not.toHaveBeenCalled();
   });
 
   it("valide la décision et la raison, et répond 404 pour une demande absente", async () => {

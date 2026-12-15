@@ -14,6 +14,11 @@ import { detectDocumentFile, sizeInKo } from "../utils/document-file.js";
 import { HttpError, validationError } from "../utils/http-error.js";
 import { signPath } from "../utils/signed-url.js";
 import { generateToken } from "../utils/tokens.js";
+import {
+  sendCopyrightDecisionEmail,
+  sendSupportReportEmail,
+} from "./mailer.js";
+import { getSettings } from "./settings-service.js";
 import { deleteObjectQuietly, putObject } from "./storage.js";
 import * as store from "./support-store.js";
 
@@ -22,18 +27,47 @@ const PROOF_URL_TTL_MS = 15 * 60 * 1000;
 /** Préfixe du chemin public (servi par `routes/files.ts`). */
 export const PROOF_PATH_PREFIX = "/files/preuves/";
 
+/** Un email qui échoue ne doit pas annuler ce qui est déjà enregistré. */
+async function sendQuietly(label: string, send: () => Promise<void>) {
+  try {
+    await send();
+  } catch (error) {
+    console.error(`[support] Échec de l'envoi de l'email : ${label}`, error);
+  }
+}
+
+export type ReportingAccount = { id: number; nom: string; email: string };
+
+/**
+ * Enregistre le signalement, puis le transmet par email à l'adresse de
+ * contact de la configuration (réponse possible à l'auteur).
+ */
 export async function submitProblemReport(
   input: ProblemReportPayload,
-  utilisateurId: number | null,
+  account: ReportingAccount | null,
 ): Promise<void> {
-  await store.createProblemReport({
+  const report = {
     sujet: input.sujet,
     details: input.details,
     email: input.email ?? null,
     documentUrl:
       input.sujet === "document" ? (input.documentUrl ?? null) : null,
-    utilisateurId,
+  };
+
+  await store.createProblemReport({
+    ...report,
+    utilisateurId: account?.id ?? null,
   });
+
+  const { contactEmail } = await getSettings();
+
+  await sendQuietly("signalement de support", () =>
+    sendSupportReportEmail(contactEmail, {
+      ...report,
+      compte: account,
+      date: new Date(),
+    }),
+  );
 }
 
 export type ProofUpload = { buffer: Buffer; originalName: string };
@@ -220,6 +254,19 @@ export async function decideCopyrightReport(
   if (!decided) {
     throw alreadyProcessed;
   }
+
+  const { contactEmail } = await getSettings();
+
+  await sendQuietly(`décision sur la demande de retrait n° ${id}`, () =>
+    sendCopyrightDecisionEmail(row.email, {
+      nomComplet: row.nomComplet,
+      titreDocument: row.titreDocument,
+      documentUrl: row.documentUrl,
+      decision: input.decision,
+      raison: input.raison,
+      contactEmail,
+    }),
+  );
 
   return getCopyrightReport(id);
 }

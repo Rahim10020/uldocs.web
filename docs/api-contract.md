@@ -272,7 +272,10 @@ superflus. `email` est facultatif, mais s'il est fourni il doit être valide
 quand `sujet = "document"` et ignoré pour les autres sujets. L'endpoint est
 rate-limité et ne révèle jamais si l'email correspond à un compte existant.
 Le signalement est enregistré dans `SUPPORT_REPORT`, rattaché au compte si une
-session est ouverte. Réponse : `204`.
+session est ouverte, puis transmis par email (Brevo) à l'adresse de contact de
+la configuration (`AdminSettings.contactEmail`). La réponse de cet email va à
+l'`email` fourni, sinon à celui du compte connecté. Un échec d'envoi est
+journalisé et ne fait pas échouer la requête. Réponse : `204`.
 
 ### Demande de retrait pour atteinte au droit d'auteur
 
@@ -1340,6 +1343,12 @@ ALREADY_PROCESSED`.
   « Retrait pour atteinte au droit d'auteur (demande n° X). Motif : … ») et
   notification `document_retire` à l'auteur, avec la raison. Si le document
   était déjà retiré, seule la demande change.
+- Une fois la décision enregistrée, le demandeur reçoit un email (Brevo) à
+  l'adresse de sa demande : décision (retrait accepté ou demande non retenue),
+  document visé et `raison`. La réponse à cet email va à
+  `AdminSettings.contactEmail`. Un échec d'envoi est journalisé et ne fait pas
+  échouer la décision. Aucun email n'est envoyé quand la décision échoue
+  (`404`, `409`).
 - `preuveUrl` est une URL de l'API (`/files/preuves/…?expires=…&signature=…`),
   signée et valable 15 minutes ; au-delà, ou modifiée, elle répond `404`.
   `null` s'il n'y a pas de preuve.
