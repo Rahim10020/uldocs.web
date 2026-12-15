@@ -14,7 +14,8 @@ type ProfileHeaderProps = {
   user: ProfileHeaderUser;
   academicLabel: string | null;
   isAcademicLoading: boolean;
-  rank: { position: number; totalContributors: number };
+  /** `null` tant que le classement n'est pas chargé : la ligne est masquée. */
+  rank: { position: number; totalContributors: number } | null;
   /** Masque les actions réservées au propriétaire du profil. */
   editable?: boolean;
 };
@@ -58,9 +59,11 @@ export function ProfileHeader({
               Complète tes informations académiques
             </Link>
           ) : null}
-          <p className="mt-1 text-xs text-black-50 sm:text-sm">
-            #{rank.position} sur {rank.totalContributors} contributeurs
-          </p>
+          {rank ? (
+            <p className="mt-1 text-xs text-black-50 sm:text-sm">
+              #{rank.position} sur {rank.totalContributors} contributeurs
+            </p>
+          ) : null}
         </div>
       </div>
 

@@ -1,13 +1,13 @@
 # Backlog MVP — ce qu'il reste à faire
 
-> Dernière mise à jour : 13 décembre 2026
+> Dernière mise à jour : 15 décembre 2026
 >
 > Périmètre de référence : `docs/mvp-scope.md`
 > Contrat d'API : `docs/api-contract.md`
-> Périmètre de code : frontend `apps/web` uniquement. Les tâches backend/infra sont signalées.
+> Périmètre de code : frontend `apps/web` et API `apps/api`. Les tâches infra sont signalées.
 >
-> Ce backlog a été vérifié contre le code : plusieurs chantiers annoncés « absents »
-> dans la version du 6 novembre sont terminés côté frontend.
+> Vérifié le 15 décembre 2026 contre le code et par un passage complet du site
+> sur l'API réelle, sans mocks (voir « Passage sans mocks »).
 
 ## Légende
 
@@ -22,21 +22,23 @@
 
 ## Résumé
 
-Le socle étudiant, modérateur et administrateur est codé côté frontend et branché
-sur les mocks. Il reste le backend, la couverture de tests admin et l'activation
-infra.
+Le MVP (P0) est codé de bout en bout : frontend, API Express et base PostgreSQL
+(Neon). Tous les endpoints appelés par le frontend sont servis par l'API réelle,
+et un passage complet sans mocks a été fait. Il reste le premier déploiement et
+l'activation infra (observabilité, disponibilité, sauvegardes).
 
 | Chantier                                        | Priorité | Périmètre     | État                                                    |
 | ----------------------------------------------- | -------- | ------------- | ------------------------------------------------------- |
-| Administration (dashboard, users, documents…)   | P0       | Front         | Fait (mocks), endpoints serveur à faire                 |
-| Édition / suppression de document               | P0       | Front         | Fait (mocks), endpoints serveur à faire                 |
-| Journal d'audit                                 | P0       | Front         | Fait (mocks), endpoint serveur à faire                  |
-| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Fait (mocks), endpoint serveur à faire                  |
-| Retrait sur demande d'auteur                    | P0       | Front + API   | File admin faite (mocks), endpoints serveur à faire     |
+| Administration (dashboard, users, documents…)   | P0       | Front + API   | Fait                                                    |
+| Édition / suppression de document               | P0       | Front + API   | Fait                                                    |
+| Journal d'audit                                 | P0       | Front + API   | Fait                                                    |
+| Paramètres de compte (langue, notifications)    | P0       | Front + API   | Fait                                                    |
+| Retrait sur demande d'auteur                    | P0       | Front + API   | Fait, avec emails Brevo                                 |
 | Aperçu multi-format                             | P0       | Front         | PDF + images, fallback sinon                            |
 | Analytics / monitoring / sauvegardes            | P0       | Infra + Front | Code fait (inactif) ; activation et sauvegardes à faire |
-| Tests d'écrans et de hooks                      | P0       | Front         | Faits (433 tests, couverture admin complète)            |
-| Backend (auth, admin, audit, reports, support…) | P0       | API           | Health et documents uniquement                          |
+| Tests                                           | P0       | Front + API   | 563 tests web, 318 tests API                            |
+| Backend (auth, admin, audit, reports, support…) | P0       | API           | Fait (lots 1 à 6, 2FA admin)                            |
+| Premier déploiement                             | P0       | Infra         | À faire                                                 |
 
 ---
 
@@ -60,7 +62,7 @@ infra.
 - [x] Gestion facultés / écoles / instituts / filières / niveaux / semestres / UE. `[Front]`
 - [x] Ajouter l'entrée « Administration » dans le menu de compte pour les admins. `[Front]`
 - [x] Espace paramètres admin : sécurité, 2FA, notifications, configuration. `[Front]`
-- [ ] Implémenter les endpoints serveur admin, audit et arborescence. `[API]`
+- [x] Implémenter les endpoints serveur admin, audit et arborescence. `[API]`
 - [x] Couvrir les écrans admin : dashboard, utilisateurs, documents, arborescence,
       journal d'audit, paramètres, retraits d'auteur, détail utilisateur et recherche.
       Ajouter les tests des hooks admin associés. `[Front]`
@@ -76,7 +78,7 @@ infra.
 - [x] Préremplissage et gestion des erreurs de validation. `[Front]`
 - [x] Suppression branchée avec confirmation (auteur et admin). `[Front]`
 - [x] Invalidation des caches TanStack Query après édition / suppression. `[Front]`
-- [ ] Appliquer les permissions auteur / admin côté serveur. `[API]`
+- [x] Appliquer les permissions auteur / admin côté serveur. `[API]`
 
 ### P0.3 — Aperçu multi-format
 
@@ -113,8 +115,10 @@ classique.
 - [x] Définir le contrat de traitement (statuts et endpoints admin). `[API][Shared]`
 - [x] Ajouter les statuts et la notification des nouvelles demandes dans la cloche admin. `[Front]`
 - [x] Ajouter les tests d'accès, de décision et d'isolation de la file classique. `[Front]`
-- [ ] Implémenter et sécuriser les endpoints côté serveur, la persistance des demandes,
-      la consultation des preuves et les notifications réelles. `[API]`
+- [x] Implémenter et sécuriser les endpoints côté serveur, la persistance des demandes,
+      la consultation des preuves (URL signées, 15 min) et les notifications réelles. `[API]`
+- [x] Emails Brevo : chaque signalement de problème est transmis à l'adresse de
+      contact ; le demandeur d'un retrait reçoit la décision et sa raison. `[API]`
 
 **Notes** :
 
@@ -135,7 +139,7 @@ classique.
 - [x] Définir le contrat et les types partagés des préférences. `[API][Shared]`
 - [x] Ajouter le mock et le hook de mise à jour. `[Front]`
 - [x] Ajouter les tests. `[Front]`
-- [ ] Implémenter `GET/PATCH /users/me/preferences` côté serveur. `[API]`
+- [x] Implémenter `GET/PATCH /users/me/preferences` côté serveur. `[API]`
 
 **Notes** :
 
@@ -219,15 +223,15 @@ classique.
 
 ### P0.8 — Backend
 
-`apps/api` ne contient aujourd'hui que `health` et `documents`. Restent à implémenter :
-
-- [ ] Auth : inscription, connexion, session, mot de passe oublié, changement de mot de passe.
-- [ ] Profil : `/users/me`, suppression de compte.
-- [ ] Upload, édition, suppression, favoris, réactions, signalements.
-- [ ] Modération : file, détail, décisions.
-- [ ] Admin : stats, utilisateurs, documents, audit, paramètres, arborescence.
-- [ ] Support : signalements de problème et demandes de retrait.
-- [ ] 2FA.
+- [x] Lot 1 — Auth : inscription, connexion, session, mot de passe oublié, changement de mot de passe.
+- [x] Lot 2 — Profil : `/users/me`, avatar, préférences, suppression de compte.
+- [x] Lot 3 — Upload, édition, suppression, favoris, réactions, signalements,
+      profil public, arborescence, configuration publique.
+- [x] Lot 4 — Modération : file, détail, décisions, file de validation des
+      documents en attente, notifications.
+- [x] Lot 5 — Admin : stats, utilisateurs, documents, audit, paramètres, arborescence.
+- [x] Lot 6 — Support : signalements de problème et demandes de retrait, emails Brevo.
+- [x] 2FA des administrateurs (TOTP, codes de secours, réinitialisation par un autre admin).
 
 ---
 
@@ -238,7 +242,7 @@ classique.
 - [ ] Vérification email. `[API][Front]`
 - [x] Upload d'avatar : bloc dans `/profil/modifier`, `UserAvatar` affiche la photo,
       hook et mock `POST /users/me/avatar`. `[Front]`
-- [ ] Implémenter l'endpoint serveur `POST /users/me/avatar`. `[API]`
+- [x] Implémenter l'endpoint serveur `POST /users/me/avatar`. `[API]`
 - [ ] Notifications utilisateur (nouveaux documents dans sa filière). `[API][Front]`
 
 ### Upload et documents
@@ -380,26 +384,66 @@ Ne pas coder pour l'instant. Décisions du 11 décembre 2026 :
       sécurité de `/admin/parametres`. `[Front]`
 - [x] Rétrogradation d'un modérateur vers étudiant. `[Front][API][Shared]`
 - [x] Suggestions de recherche. `[Front]`
-- [ ] Endpoints backend manquants : admin, audit, reports, support, auth, préférences. `[API]`
+- [x] Endpoints backend manquants : admin, audit, reports, support, auth, préférences. `[API]`
 - [x] Stratégie d'aperçu multi-format définie : PDF et images en natif, fallback
       téléchargement pour DOCX / PPTX. `[Front]`
-- [ ] Permissions admin sur `PATCH /documents/:id` et `DELETE /documents/:id` non
-      explicites. `[API]`
+- [x] Permissions sur `PATCH /documents/:id` et `DELETE /documents/:id` : auteur ou
+      admin, vérifiées côté serveur. `[API]`
 - [ ] Tester les sheets de filtres sur un vrai téléphone. `[Front]`
 - [ ] Remplacer les icônes par IconScout (chantier outillage, reporté). `[Front]`
 
 ---
 
+## Passage sans mocks — 15 décembre 2026
+
+Parcours joués dans Chrome avec `NEXT_PUBLIC_USE_MOCKS=false`, sur la branche
+Neon de développement (données de test supprimées ensuite) : inscription et
+onboarding, import multi-fichiers, recherche, fiche document, favori, réaction,
+téléchargement, signalement, modération (retrait + notification à l'auteur),
+promotion d'un modérateur, profil, avatar, préférences, édition et suppression
+de document, formulaires de support et de retrait (preuve signée, décision,
+emails), activation de la 2FA admin puis connexion par code de secours, et un
+passage mobile. Toutes les routes appelées par le frontend existent côté API.
+
+Corrigé pendant le passage :
+
+- [x] Listes paginées vides avec l'API réelle (recherche, favoris, profil,
+      admin, modération) : le client perdait `total` / `page` / `pageSize`. `[Front]`
+- [x] Fiche d'un document dont le fichier est indisponible (ex. document retiré
+      vu par son auteur) : la page entière plantait ; l'aperçu affiche désormais
+      « Aperçu indisponible ». `[Front]`
+- [x] En-tête de son propre profil : vues, rang et badges venaient des mocks ;
+      ils viennent maintenant de `GET /users/:id`. `[Front]`
+- [x] Import : un PDF sans page n'envoie plus `nbPages = 0`, et quand tous les
+      fichiers échouent pour la même raison, le bandeau donne cette raison. `[Front]`
+
+À trancher :
+
+- [ ] Document retiré vu par son auteur : la fiche n'indique pas qu'il a été
+      retiré et propose « Télécharger » (qui répond `404`). Prévoir un état
+      « Document retiré » (design à valider). `[Front]`
+- [ ] Points de contribution : aucune règle n'attribue de points ; tous les
+      comptes restent à 0 et le classement suit l'ordre d'inscription. Définir
+      la règle (contrat d'abord). `[API][Front]`
+- [ ] Badge « Top du mois » : attribué au rang ≤ 3, même avec 0 document et 0
+      point (cas fréquent tant qu'il y a peu de comptes). `[Front]`
+- [ ] Page « À propos » : contenu encore à rédiger. `[Front]`
+- [ ] Performance : la base `uldocs` est en `us-east-2` ; depuis la machine de
+      dev, chaque requête SQL coûte ~300 ms et une page fait 3 à 15 requêtes.
+      Héberger l'API dans la même région que la base (ou les deux en Europe).
+      Pistes de code : une seule requête pour session + utilisateur, pas de
+      session pour `/health`. `[Infra][API]`
+
 ## Ordre recommandé
 
-1. **Aperçu multi-format**.
-2. **File de retrait sur demande d'auteur**.
-3. **Paramètres persistés** (langue, notifications).
-4. **Premier déploiement**, puis activer PostHog / Sentry et configurer
-   UptimeRobot et les sauvegardes.
-5. **Tests d'écrans et de hooks** : couverture frontend complète ; maintenir la
-   suite à chaque évolution.
-6. **P1 par blocs** : auth → upload → communauté → éditorial → technique.
+1. **Premier déploiement** : API dans la même région que la base, cookies de
+   session sur un même domaine (ex. `api.` sous-domaine du site), variables de
+   production, migrations, CI (lint, types, tests, build).
+2. **Après la mise en ligne** : activer PostHog / Sentry, configurer
+   UptimeRobot et les sauvegardes (checklist P0.6).
+3. **Points « À trancher »** du passage sans mocks.
+4. **P1 par blocs** : auth (vérification email) → upload → communauté →
+   éditorial → technique.
 
 ---
 
@@ -425,7 +469,7 @@ Pour chaque fonctionnalité :
 
 ## Déjà couvert — ne pas refaire
 
-Côté frontend, avec les mocks :
+Frontend branché sur l'API réelle :
 
 - Inscription, connexion, déconnexion, mot de passe oublié.
 - Profil, édition du profil, profil public.

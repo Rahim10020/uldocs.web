@@ -355,8 +355,15 @@ export function useNewDocumentFlow({ user }: { user: Utilisateur }) {
         return;
       }
 
+      // Une même cause pour tous les fichiers (validation, taille, session…)
+      // est plus utile que le message générique.
+      const reasons = new Set(result.failed.map((failure) => failure.message));
+      const [reason] = reasons;
+
       setSubmitError(
-        "Aucun fichier n'a pu être envoyé. Vérifie ta connexion et réessaie.",
+        reasons.size === 1 && reason
+          ? reason
+          : "Aucun fichier n'a pu être envoyé. Vérifie ta connexion et réessaie.",
       );
     } catch {
       setSubmitError("L'envoi a échoué. Vérifie ta connexion et réessaie.");

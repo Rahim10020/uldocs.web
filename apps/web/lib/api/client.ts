@@ -28,7 +28,17 @@ function shouldMock(method: string, path: string): boolean {
   return MOCK_MODE === "true" && !isLiveEndpoint(method, path);
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/**
+ * Appelle l'API. Les mocks renvoient déjà le résultat final (`data`, ou
+ * `Paginated<T>` pour une liste) ; l'API réelle renvoie une enveloppe
+ * `{ ok, data, … }` : `data` seul, ou l'enveloppe entière si `envelope`, pour
+ * garder `total` / `page` / `pageSize` des listes.
+ */
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  { envelope = false }: { envelope?: boolean } = {},
+): Promise<T> {
   if (shouldMock(init?.method ?? "GET", path)) {
     // Import dynamique : les mocks ne sont pas embarqués en production.
     const { mockRequest } = await import("../mocks/handlers");
@@ -63,7 +73,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
 
-  return payload.data;
+  return envelope ? (payload as T) : payload.data;
 }
 
 /** Appel API typé : renvoie directement `data` et lève une `ApiError` en cas d'échec. */
@@ -76,7 +86,11 @@ export async function apiFetchPaginated<T>(
   path: string,
   init?: RequestInit,
 ): Promise<Paginated<T>> {
-  const payload = await request<PaginatedResponse<T>>(path, init);
+  const payload = await request<PaginatedResponse<T> | Paginated<T>>(
+    path,
+    init,
+    { envelope: true },
+  );
 
   return {
     data: payload.data,

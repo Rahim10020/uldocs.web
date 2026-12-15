@@ -6,7 +6,7 @@ export type ProfileBadge = {
   icon: ProfileBadgeIcon;
 };
 
-/** Badges de démonstration : aucune API de gamification n'existe encore. */
+/** Badges attribués d'après les statistiques du profil (`buildPublicProfileBadges`). */
 export const PROFILE_BADGES: ProfileBadge[] = [
   { id: "premier-upload", label: "Premier upload", icon: "upload" },
   { id: "top-du-mois", label: "Top du mois", icon: "trending" },
@@ -16,10 +16,3 @@ export const PROFILE_BADGES: ProfileBadge[] = [
     icon: "downloads",
   },
 ];
-
-/** Statistiques non exposées par l'API, mockées en attendant la V1.5. */
-export const PROFILE_MOCK = {
-  views: 24_000,
-  rank: 12,
-  totalContributors: 340,
-} as const;

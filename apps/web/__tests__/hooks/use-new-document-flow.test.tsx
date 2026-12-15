@@ -241,6 +241,43 @@ describe("useNewDocumentFlow", () => {
     expect(result.current.progress).toEqual({ completed: 0, total: 1 });
   });
 
+  it("garde le message générique quand les fichiers échouent pour des causes différentes", async () => {
+    const file = pdfFile();
+    const item = {
+      id: getFileKey(file),
+      file,
+      format: "pdf" as const,
+      nbPages: null,
+    };
+    mutateAsync.mockResolvedValue({
+      created: [],
+      failed: [
+        { file: item, titre: "Algèbre 1", message: "Fichier trop lourd." },
+        { file: item, titre: "Algèbre 2", message: "L'envoi a échoué." },
+      ],
+    });
+    const { result } = renderFlow();
+
+    await act(async () => {
+      result.current.handleFilesAdd([file]);
+      result.current.form.setValue("type", "cours");
+      result.current.form.setValue("semestreId", "1");
+      result.current.form.setValue("ueId", "7");
+      result.current.form.setValue("certification", true);
+    });
+    await waitFor(() =>
+      expect(result.current.form.getValues("faculteId")).toBe("1"),
+    );
+
+    await act(async () => {
+      await result.current.handleClassificationContinue();
+    });
+
+    expect(result.current.submitError).toBe(
+      "Aucun fichier n'a pu être envoyé. Vérifie ta connexion et réessaie.",
+    );
+  });
+
   it("signale l'échec quand aucun fichier n'a été créé", async () => {
     const file = pdfFile();
     mutateAsync.mockResolvedValue({
@@ -276,9 +313,8 @@ describe("useNewDocumentFlow", () => {
     });
 
     expect(result.current.step).toBe(1);
-    expect(result.current.submitError).toBe(
-      "Aucun fichier n'a pu être envoyé. Vérifie ta connexion et réessaie.",
-    );
+    // Cause unique : le bandeau reprend le message du fichier.
+    expect(result.current.submitError).toBe("L'envoi a échoué.");
     expect(result.current.failed).toHaveLength(1);
   });
 

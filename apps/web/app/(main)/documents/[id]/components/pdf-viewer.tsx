@@ -269,6 +269,9 @@ export function PdfViewer({
           file={doc.fichierUrl}
           onLoadSuccess={handleLoadSuccess}
           onLoadError={() => setLoadError(true)}
+          // Sans Suspense, un échec (fichier introuvable…) passe par
+          // `onLoadError` au lieu de remonter à la limite d'erreur de la page.
+          suspense={false}
           loading={<ViewerBodySkeleton />}
           className="flex min-h-0 min-w-0 flex-1 items-stretch"
         >

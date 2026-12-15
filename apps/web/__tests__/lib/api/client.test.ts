@@ -135,6 +135,28 @@ describe("apiFetch : bascule mocks / API réelle", () => {
   });
 });
 
+describe("apiFetchPaginated", () => {
+  const page = { data: [{ id: 17 }], total: 41, page: 2, pageSize: 20 };
+
+  it("garde la pagination de l'API réelle", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { ok: true, ...page }));
+    const { apiFetchPaginated } = await loadClient("false");
+
+    await expect(
+      apiFetchPaginated("/documents/favorites?page=2&pageSize=20"),
+    ).resolves.toEqual(page);
+  });
+
+  it("garde la pagination des mocks", async () => {
+    mockRequest.mockResolvedValue(page);
+    const { apiFetchPaginated } = await loadClient("all");
+
+    await expect(apiFetchPaginated("/documents/favorites")).resolves.toEqual(
+      page,
+    );
+  });
+});
+
 describe("apiFetch : erreurs", () => {
   it("transmet le statut, le message et le code de l'API", async () => {
     fetchMock.mockResolvedValue(

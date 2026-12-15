@@ -2,7 +2,8 @@ import { getDocumentFormat } from "@/lib/document-upload";
 
 /**
  * Lit le nombre de pages d'un PDF côté navigateur.
- * Retourne `null` si le fichier n'est pas un PDF ou si la lecture échoue.
+ * Retourne `null` si le fichier n'est pas un PDF, n'a aucune page ou si la
+ * lecture échoue.
  */
 export async function readPdfPageCount(file: File): Promise<number | null> {
   if (getDocumentFormat(file) !== "pdf") {
@@ -21,7 +22,8 @@ export async function readPdfPageCount(file: File): Promise<number | null> {
 
     await loadingTask.destroy();
 
-    return pageCount;
+    // Un PDF sans page est inutilisable : nombre inconnu plutôt que 0.
+    return pageCount > 0 ? pageCount : null;
   } catch {
     return null;
   }
