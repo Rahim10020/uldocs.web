@@ -2,16 +2,38 @@ import type {
   AvatarUploadResponse,
   ChangePasswordPayload,
   LoginPayload,
+  LoginResponse,
   RegisterPayload,
+  TwoFactorChallengePayload,
+  TwoFactorChallengeRequired,
   UpdateProfilePayload,
   Utilisateur,
 } from "shared";
 import { ApiError, apiFetch } from "./client";
 import { endpoints } from "./endpoints";
 
-/** POST /auth/login */
-export function login(payload: LoginPayload): Promise<Utilisateur> {
-  return apiFetch<Utilisateur>(endpoints.auth.login, {
+/**
+ * POST /auth/login : le compte connecté, ou `{ twoFactorRequired: true }`
+ * quand un administrateur doit encore saisir son code 2FA.
+ */
+export function login(payload: LoginPayload): Promise<LoginResponse> {
+  return apiFetch<LoginResponse>(endpoints.auth.login, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function isTwoFactorChallenge(
+  result: LoginResponse,
+): result is TwoFactorChallengeRequired {
+  return "twoFactorRequired" in result && result.twoFactorRequired === true;
+}
+
+/** POST /auth/2fa/challenge : seconde étape de la connexion. */
+export function completeTwoFactorLogin(
+  payload: TwoFactorChallengePayload,
+): Promise<Utilisateur> {
+  return apiFetch<Utilisateur>(endpoints.auth.twoFactorChallenge, {
     method: "POST",
     body: JSON.stringify(payload),
   });

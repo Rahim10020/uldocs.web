@@ -51,6 +51,13 @@ const LIVE_ENDPOINTS: ReadonlyArray<readonly [method: string, path: string]> = [
   ["GET", "/notifications/unread-count"],
   ["POST", "/notifications/read-all"],
   ["POST", "/notifications/:id/read"],
+  // Double authentification (comptes administrateurs)
+  ["POST", "/auth/2fa/challenge"],
+  ["GET", "/auth/2fa/status"],
+  ["POST", "/auth/2fa/setup"],
+  ["DELETE", "/auth/2fa/setup"],
+  ["POST", "/auth/2fa/verify"],
+  ["POST", "/auth/2fa/disable"],
   // Lot 5 — administration
   ["PATCH", "/admin/settings"],
   ["GET", "/admin/stats"],

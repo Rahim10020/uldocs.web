@@ -1,0 +1,26 @@
+-- AlterTable
+ALTER TABLE "TWO_FACTOR_ACCOUNT" ADD COLUMN     "dernier_pas_totp" INTEGER,
+ADD COLUMN     "setup_expires_at" TIMESTAMP(3),
+ADD COLUMN     "setup_id_hash" TEXT;
+
+-- CreateTable
+CREATE TABLE "TWO_FACTOR_CHALLENGE" (
+    "id" SERIAL NOT NULL,
+    "utilisateur_id" INTEGER NOT NULL,
+    "token_hash" TEXT NOT NULL,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+    "tentatives" INTEGER NOT NULL DEFAULT 0,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TWO_FACTOR_CHALLENGE_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "TWO_FACTOR_CHALLENGE_token_hash_key" ON "TWO_FACTOR_CHALLENGE"("token_hash");
+
+-- CreateIndex
+CREATE INDEX "TWO_FACTOR_CHALLENGE_utilisateur_id_idx" ON "TWO_FACTOR_CHALLENGE"("utilisateur_id");
+
+-- AddForeignKey
+ALTER TABLE "TWO_FACTOR_CHALLENGE" ADD CONSTRAINT "TWO_FACTOR_CHALLENGE_utilisateur_id_fkey" FOREIGN KEY ("utilisateur_id") REFERENCES "UTILISATEUR"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+

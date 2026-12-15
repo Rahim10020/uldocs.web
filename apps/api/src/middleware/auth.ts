@@ -34,6 +34,28 @@ export function clearSessionCookie(res: Response): void {
   res.clearCookie(sessionConfig.cookieName, cookieOptions());
 }
 
+/** Cookie de la vérification du second facteur, entre mot de passe et session. */
+export const TWO_FACTOR_COOKIE = "uldDocs_2fa";
+
+export function readTwoFactorToken(req: Request): string | null {
+  return readCookie(req.headers.cookie, TWO_FACTOR_COOKIE);
+}
+
+export function setTwoFactorCookie(
+  res: Response,
+  token: string,
+  maxAgeMs: number,
+): void {
+  res.cookie(TWO_FACTOR_COOKIE, token, {
+    ...cookieOptions(),
+    maxAge: maxAgeMs,
+  });
+}
+
+export function clearTwoFactorCookie(res: Response): void {
+  res.clearCookie(TWO_FACTOR_COOKIE, cookieOptions());
+}
+
 /** Session de la requête, chargée par `loadSession`. */
 export function getAuth(res: Response): CurrentSession | null {
   return (res.locals as AuthLocals).auth ?? null;

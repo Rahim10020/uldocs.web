@@ -15,6 +15,7 @@ import {
   type AdminSemestreUpdatePayload,
   type AdminSettingsUpdatePayload,
   type AdminStatsPeriod,
+  type AdminTwoFactorDisablePayload,
   type AdminTwoFactorVerifyPayload,
   type AdminUeCreatePayload,
   type AdminUeUpdatePayload,
@@ -48,6 +49,7 @@ import {
   type StatutUtilisateur,
   TRIS_DOCUMENTS,
   type TriDocuments,
+  type TwoFactorChallengePayload,
   TYPES_DOCUMENT,
   type TypeDocument,
   type UpdateProfilePayload,
@@ -125,8 +127,10 @@ import {
   removeMockReportsForDocument,
 } from "./reports";
 import {
-  loginMock,
+  checkMockCredentials,
+  isMockPassword,
   logoutMock,
+  openMockSession,
   registerMock,
   requireMockAdmin,
   requireMockModerator,
@@ -531,14 +535,31 @@ export async function mockRequest(
     return requireMockSession();
   }
 
+  if (method === "POST" && pathname === "/auth/2fa/challenge") {
+    const { completeMockTwoFactorLogin } = await import("./two-factor");
+    const { code } = readJsonBody<TwoFactorChallengePayload>(init);
+    return openMockSession(completeMockTwoFactorLogin(code ?? ""));
+  }
+
   if (pathname.startsWith("/auth/2fa/")) {
     const admin = requireMockAdmin();
     const {
       cancelMockTwoFactorSetup,
       createMockTwoFactorSetup,
+      disableMockTwoFactor,
       getMockTwoFactorStatus,
       verifyMockTwoFactorSetup,
     } = await import("./two-factor");
+
+    if (method === "POST" && pathname === "/auth/2fa/disable") {
+      const payload = readJsonBody<AdminTwoFactorDisablePayload>(init);
+      disableMockTwoFactor(
+        admin.id,
+        payload,
+        isMockPassword(admin.id, payload.motDePasse),
+      );
+      return undefined;
+    }
 
     if (method === "GET" && pathname === "/auth/2fa/status") {
       return getMockTwoFactorStatus(admin.id);
@@ -559,7 +580,12 @@ export async function mockRequest(
   }
 
   if (method === "POST" && pathname === "/auth/login") {
-    return loginMock(readJsonBody<LoginPayload>(init));
+    const user = checkMockCredentials(readJsonBody<LoginPayload>(init));
+    const { startMockTwoFactorLogin } = await import("./two-factor");
+    if (user.role === "admin" && startMockTwoFactorLogin(user.id)) {
+      return { twoFactorRequired: true };
+    }
+    return openMockSession(user.id);
   }
 
   if (method === "POST" && pathname === "/auth/register") {

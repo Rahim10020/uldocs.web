@@ -21,6 +21,9 @@ describe("isLiveEndpoint", () => {
     ["GET", "/admin/academic/tree"],
     ["POST", "/admin/academic/facultes/bulk-delete"],
     ["DELETE", "/admin/academic/ues/12"],
+    ["POST", "/auth/2fa/challenge"],
+    ["GET", "/auth/2fa/status"],
+    ["POST", "/auth/2fa/disable"],
   ])("%s %s est servi par l'API réelle", (method, path) => {
     expect(isLiveEndpoint(method, path)).toBe(true);
   });
@@ -31,7 +34,7 @@ describe("isLiveEndpoint", () => {
     ["POST", "/documents/12/reaction"],
     ["GET", "/admin/copyright-reports"],
     ["DELETE", "/admin/users/9"],
-    ["GET", "/auth/2fa/status"],
+    ["POST", "/support/problem-reports"],
   ])("%s %s reste mocké", (method, path) => {
     expect(isLiveEndpoint(method, path)).toBe(false);
   });

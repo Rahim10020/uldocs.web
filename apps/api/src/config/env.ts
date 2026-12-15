@@ -87,6 +87,12 @@ export const r2Configured = Boolean(
   storage.r2.bucket,
 );
 
+/**
+ * Clé AES-256 (32 octets en base64) qui chiffre les secrets 2FA en base.
+ * La changer rend les 2FA déjà activées inutilisables.
+ */
+export const twoFactorEncryptionKey = readText("TWO_FACTOR_ENCRYPTION_KEY");
+
 if (isProduction && session.secret.length < 32) {
   throw new Error("SESSION_SECRET doit contenir au moins 32 caractères.");
 }
@@ -100,6 +106,15 @@ if (isProduction && (!mail.brevoApiKey || !mail.fromEmail)) {
 if (isProduction && !r2Configured) {
   throw new Error(
     "R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY et R2_BUCKET_NAME sont requis en production.",
+  );
+}
+
+if (
+  isProduction &&
+  Buffer.from(twoFactorEncryptionKey, "base64").length !== 32
+) {
+  throw new Error(
+    "TWO_FACTOR_ENCRYPTION_KEY (32 octets en base64) est requis en production.",
   );
 }
 

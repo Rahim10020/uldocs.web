@@ -10,6 +10,8 @@ export const endpoints = {
     twoFactorStatus: "/auth/2fa/status",
     twoFactorSetup: "/auth/2fa/setup",
     twoFactorVerify: "/auth/2fa/verify",
+    twoFactorChallenge: "/auth/2fa/challenge",
+    twoFactorDisable: "/auth/2fa/disable",
   },
   settings: "/settings",
   support: {

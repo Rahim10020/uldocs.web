@@ -1,4 +1,5 @@
 import type {
+  AdminTwoFactorDisablePayload,
   AdminTwoFactorSetup,
   AdminTwoFactorStatus,
   AdminTwoFactorVerifyPayload,
@@ -31,4 +32,13 @@ export function verifyAdminTwoFactorSetup(
 
 export function cancelAdminTwoFactorSetup(): Promise<void> {
   return apiFetch<void>(endpoints.auth.twoFactorSetup, { method: "DELETE" });
+}
+
+export function disableAdminTwoFactor(
+  payload: AdminTwoFactorDisablePayload,
+): Promise<void> {
+  return apiFetch<void>(endpoints.auth.twoFactorDisable, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

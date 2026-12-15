@@ -157,10 +157,19 @@ vide des formats partagés. La mise à jour fusionne les champs fournis et
 renvoie la configuration complète. L'état 2FA est propre à chaque compte
 administrateur et n'appartient pas à cette configuration globale.
 
-### Authentification à deux facteurs (compte administrateur)
+### Authentification à deux facteurs (comptes administrateurs uniquement)
+
+La double authentification (2FA, codes TOTP à six chiffres compatibles avec
+Google Authenticator, Authy, etc.) est **réservée aux comptes
+administrateurs**. Les étudiants et les modérateurs ne la voient pas et ne
+peuvent pas l'activer.
 
 ```ts
-export type AdminTwoFactorStatus = { enabled: boolean };
+export type AdminTwoFactorStatus = {
+  enabled: boolean;
+  /** Codes de secours encore utilisables (0 si la 2FA est inactive). */
+  recoveryCodesRemaining: number;
+};
 export type AdminTwoFactorSetup = {
   setupId: string;
   manualKey: string;
@@ -174,15 +183,68 @@ export type AdminTwoFactorVerifyResponse = {
   enabled: true;
   recoveryCodes: string[]; // exactement cinq, renvoyés une seule fois
 };
+
+/** Réponse de `POST /auth/login` quand un second facteur est attendu. */
+export type TwoFactorChallengeRequired = { twoFactorRequired: true };
+export type LoginResponse = Utilisateur | TwoFactorChallengeRequired;
+
+export type TwoFactorChallengePayload = {
+  /** Code TOTP à six chiffres, ou code de secours (`XXXX-XXXX-XXXX`). */
+  code: string;
+};
+
+export type AdminTwoFactorDisablePayload = {
+  motDePasse: string;
+  /** Code TOTP à six chiffres, ou code de secours. */
+  code: string;
+};
 ```
 
-Le serveur conserve la configuration provisoire côté session, avec une
-expiration de dix minutes. `qrCodeImageUrl` peut être une URL HTTP(S) ou une
-data URL d'image. La clé manuelle et le QR correspondent au même secret.
-`POST /auth/2fa/verify` active la 2FA uniquement après validation du TOTP et
-retourne les codes de secours en clair une seule fois; le serveur ne conserve
-que leurs empreintes. `DELETE /auth/2fa/setup` annule la configuration
-provisoire. Ces endpoints sont réservés à une session administrateur.
+**Activation** (session administrateur obligatoire, `403` sinon) :
+
+- `POST /auth/2fa/setup` crée une configuration provisoire, conservée côté
+  serveur et liée au compte, qui expire au bout de dix minutes. Un nouvel
+  appel remplace la précédente. `409 CONFLICT` si la 2FA est déjà active.
+- `qrCodeImageUrl` est une data URL d'image PNG. La clé manuelle (base32,
+  groupée par quatre caractères) et le QR correspondent au même secret.
+- `POST /auth/2fa/verify` active la 2FA uniquement après validation du TOTP et
+  retourne les cinq codes de secours en clair une seule fois ; le serveur ne
+  conserve que leurs empreintes. `409 CONFLICT` si la configuration
+  provisoire est absente, expirée ou ne correspond pas à `setupId` ;
+  `400 VALIDATION_ERROR` si le code est faux.
+- `DELETE /auth/2fa/setup` annule la configuration provisoire (`204`, même
+  s'il n'y en a pas). Il ne désactive pas une 2FA déjà active.
+- Le secret est chiffré en base (AES-256-GCM, clé
+  `TWO_FACTOR_ENCRYPTION_KEY` de l'API).
+
+**Connexion d'un compte dont la 2FA est active** :
+
+1. `POST /auth/login` vérifie l'email et le mot de passe comme d'habitude
+   (mêmes erreurs). Si la 2FA est active, aucune session n'est ouverte :
+   la réponse est `200 { twoFactorRequired: true }` et un cookie de
+   vérification HTTP-only `uldDocs_2fa` (5 minutes) est posé.
+2. `POST /auth/2fa/challenge` reçoit le code et, s'il est bon, ouvre la
+   session (cookie de session, `Utilisateur` en réponse), efface le cookie
+   de vérification et ferme la session précédente du navigateur, comme
+   `POST /auth/login`.
+
+Règles du second facteur :
+
+- Code TOTP sur 30 secondes, avec une tolérance d'une période avant et après.
+  Un code déjà accepté pour le compte ne peut pas être réutilisé.
+- Un code de secours est accepté sans tenir compte de la casse, des espaces
+  ni des tirets ; chacun ne sert qu'une fois.
+- Code faux : `400 VALIDATION_ERROR`. Le cinquième code faux annule la
+  vérification et répond `401 UNAUTHORIZED`.
+- Vérification absente, expirée ou annulée : `401 UNAUTHORIZED`. Dans tous les
+  cas de `401`, il faut se reconnecter avec le mot de passe.
+- Compte devenu inactif entre-temps : `403 FORBIDDEN`.
+
+**Désactivation** : `POST /auth/2fa/disable` (session administrateur) exige
+le mot de passe et un code valide (TOTP ou secours). `400 VALIDATION_ERROR`
+si l'un des deux est faux, `409 CONFLICT` si la 2FA n'est pas active. La
+configuration est supprimée ; les codes de secours deviennent inutilisables.
+Pour obtenir de nouveaux codes de secours, on désactive puis on réactive.
 
 ### Support
 
@@ -742,18 +804,20 @@ d'une action qu'il a faite lui-même.
 
 ### Authentification
 
-| Méthode  | Chemin                  | Entrée                        | Sortie                         |
-| -------- | ----------------------- | ----------------------------- | ------------------------------ |
-| `POST`   | `/auth/register`        | `RegisterPayload`             | `Utilisateur`                  |
-| `POST`   | `/auth/login`           | `LoginPayload`                | `Utilisateur`                  |
-| `POST`   | `/auth/logout`          | —                             | `204`                          |
-| `POST`   | `/auth/forgot-password` | `{ email }`                   | `204`                          |
-| `POST`   | `/auth/reset-password`  | `{ token, motDePasse }`       | `204`                          |
-| `POST`   | `/auth/change-password` | `ChangePasswordPayload`       | `204`                          |
-| `GET`    | `/auth/2fa/status`      | —                             | `AdminTwoFactorStatus`         |
-| `POST`   | `/auth/2fa/setup`       | —                             | `AdminTwoFactorSetup`          |
-| `POST`   | `/auth/2fa/verify`      | `AdminTwoFactorVerifyPayload` | `AdminTwoFactorVerifyResponse` |
-| `DELETE` | `/auth/2fa/setup`       | —                             | `204`                          |
+| Méthode  | Chemin                  | Entrée                         | Sortie                         |
+| -------- | ----------------------- | ------------------------------ | ------------------------------ |
+| `POST`   | `/auth/register`        | `RegisterPayload`              | `Utilisateur`                  |
+| `POST`   | `/auth/login`           | `LoginPayload`                 | `LoginResponse`                |
+| `POST`   | `/auth/logout`          | —                              | `204`                          |
+| `POST`   | `/auth/forgot-password` | `{ email }`                    | `204`                          |
+| `POST`   | `/auth/reset-password`  | `{ token, motDePasse }`        | `204`                          |
+| `POST`   | `/auth/change-password` | `ChangePasswordPayload`        | `204`                          |
+| `GET`    | `/auth/2fa/status`      | —                              | `AdminTwoFactorStatus`         |
+| `POST`   | `/auth/2fa/setup`       | —                              | `AdminTwoFactorSetup`          |
+| `POST`   | `/auth/2fa/verify`      | `AdminTwoFactorVerifyPayload`  | `AdminTwoFactorVerifyResponse` |
+| `DELETE` | `/auth/2fa/setup`       | —                              | `204`                          |
+| `POST`   | `/auth/2fa/challenge`   | `TwoFactorChallengePayload`    | `Utilisateur`                  |
+| `POST`   | `/auth/2fa/disable`     | `AdminTwoFactorDisablePayload` | `204`                          |
 
 La session courante se lit avec `GET /users/me` (`Utilisateur`, `401` sans
 session valide).
@@ -819,6 +883,8 @@ par IP seule restent larges.
 | `/auth/register`        | 30 / heure par IP                                  |
 | `/auth/forgot-password` | 5 / heure par IP + email, et 30 / heure par IP     |
 | `/auth/reset-password`  | 20 / 15 min par IP                                 |
+| `/auth/2fa/challenge`   | 30 / 15 min par IP                                 |
+| `/auth/2fa/disable`     | 10 / 15 min par IP                                 |
 
 Les compteurs sont en mémoire (une seule instance d'API en V1).
 

@@ -609,8 +609,11 @@ export type CopyrightReportPayload = {
   certification: true;
 };
 
+/** 2FA réservée aux comptes administrateurs. */
 export type AdminTwoFactorStatus = {
   enabled: boolean;
+  /** Codes de secours encore utilisables (0 si la 2FA est inactive). */
+  recoveryCodesRemaining: number;
 };
 
 export type AdminTwoFactorSetup = {
@@ -629,6 +632,22 @@ export type AdminTwoFactorVerifyResponse = {
   enabled: true;
   /** Exactement cinq codes en clair, renvoyés une seule fois. */
   recoveryCodes: string[];
+};
+
+/** Réponse de `POST /auth/login` quand un second facteur est attendu. */
+export type TwoFactorChallengeRequired = { twoFactorRequired: true };
+
+export type LoginResponse = Utilisateur | TwoFactorChallengeRequired;
+
+export type TwoFactorChallengePayload = {
+  /** Code TOTP à six chiffres, ou code de secours (`XXXX-XXXX-XXXX`). */
+  code: string;
+};
+
+export type AdminTwoFactorDisablePayload = {
+  motDePasse: string;
+  /** Code TOTP à six chiffres, ou code de secours. */
+  code: string;
 };
 
 export type ChangePasswordPayload = {

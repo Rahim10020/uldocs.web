@@ -58,7 +58,7 @@ describe("apiFetch : bascule mocks / API réelle", () => {
     const { apiFetch } = await loadClient("true");
 
     await apiFetch("/admin/copyright-reports?page=1");
-    await apiFetch("/auth/2fa/status");
+    await apiFetch("/support/problem-reports", { method: "POST" });
 
     expect(mockRequest).toHaveBeenCalledTimes(2);
     expect(fetchMock).not.toHaveBeenCalled();

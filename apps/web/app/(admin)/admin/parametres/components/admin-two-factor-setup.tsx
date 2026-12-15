@@ -20,8 +20,22 @@ import {
   useAdminTwoFactorMutations,
   useAdminTwoFactorStatus,
 } from "@/hooks/use-admin-two-factor";
+import { AdminTwoFactorDisable } from "./admin-two-factor-disable";
 
 type SetupStep = "qr" | "manual" | "success";
+
+export function recoveryCodesLabel(remaining: number): string {
+  if (remaining === 0) {
+    return "Plus aucun code de secours. Désactive puis réactive la double authentification pour en obtenir de nouveaux.";
+  }
+  const count =
+    remaining === 1
+      ? "1 code de secours restant"
+      : `${remaining} codes de secours restants`;
+  return remaining <= 2
+    ? `${count}. Pense à en régénérer en désactivant puis réactivant la double authentification.`
+    : `${count}.`;
+}
 
 export function AdminTwoFactorSetup() {
   const status = useAdminTwoFactorStatus();
@@ -99,9 +113,15 @@ export function AdminTwoFactorSetup() {
   return (
     <>
       {status.data?.enabled ? (
-        <p className="mt-3 text-sm font-semibold text-success">
-          Double authentification activée
-        </p>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold text-success">
+            Double authentification activée
+          </p>
+          <p className="text-sm text-black-60">
+            {recoveryCodesLabel(status.data.recoveryCodesRemaining)}
+          </p>
+          <AdminTwoFactorDisable />
+        </div>
       ) : (
         <Button onClick={beginSetup} disabled={status.isPending}>
           Activer la double authentification

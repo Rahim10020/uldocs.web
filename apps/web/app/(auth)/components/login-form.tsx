@@ -4,10 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { AuthLink } from "@/app/(auth)/components/auth-link";
+import { TwoFactorLoginStep } from "@/app/(auth)/components/two-factor-login-step";
 import { FloatingInput } from "@/components/ui/floating-input";
 import { LoadingDots } from "@/components/ui/loading-dots";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useLogin } from "@/hooks/use-login";
+import { isTwoFactorChallenge } from "@/lib/api/auth";
 import { hasApiErrorCode, RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 import { type LoginFormValues, loginSchema } from "@/lib/auth-schemas";
 import { withNextPath } from "@/lib/next-path";
@@ -41,6 +43,7 @@ export function LoginForm({
 }) {
   const loginMutation = useLogin();
   const [apiError, setApiError] = useState<string | null>(null);
+  const [twoFactorStep, setTwoFactorStep] = useState(false);
   const {
     register,
     handleSubmit,
@@ -60,11 +63,27 @@ export function LoginForm({
     setApiError(null);
 
     try {
-      await loginMutation.mutateAsync(values);
+      const result = await loginMutation.mutateAsync(values);
+      if (isTwoFactorChallenge(result)) {
+        setTwoFactorStep(true);
+        return;
+      }
       onSuccess();
     } catch (error) {
       setApiError(loginErrorMessage(error));
     }
+  }
+
+  if (twoFactorStep) {
+    return (
+      <TwoFactorLoginStep
+        onSuccess={onSuccess}
+        onRestart={(message) => {
+          setTwoFactorStep(false);
+          setApiError(message);
+        }}
+      />
+    );
   }
 
   return (

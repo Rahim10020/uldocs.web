@@ -37,6 +37,10 @@
 - **Images** : `sharp` (avatars : vérification du contenu, recadrage 256 × 256,
   réencodage WebP et suppression des métadonnées EXIF/GPS) ; `@types/multer`
   en développement
+- **2FA administrateur** : `qrcode` (image QR de configuration, générée côté
+  serveur en data URL) ; `@types/qrcode` en développement. Les codes TOTP
+  (RFC 6238) et le chiffrement du secret (AES-256-GCM) utilisent `node:crypto`
+  sans dépendance.
 
 ## Services externes
 

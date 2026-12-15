@@ -336,11 +336,36 @@ export function resetMockUserStatuses(): void {
   }
 }
 
-export function loginMock({ email, motDePasse }: LoginPayload): Utilisateur {
+/** Vérifie email et mot de passe sans ouvrir de session. */
+export function checkMockCredentials({
+  email,
+  motDePasse,
+}: LoginPayload): Utilisateur {
   const normalizedEmail = email.trim().toLowerCase();
   const user = MOCK_USERS.find((item) => item.email === normalizedEmail);
 
   if (!user || MOCK_PASSWORDS.get(normalizedEmail) !== motDePasse) {
+    throw new ApiError("Email ou mot de passe incorrect", 401, "UNAUTHORIZED");
+  }
+
+  return user;
+}
+
+/** Le mot de passe du compte connecté est-il celui-ci ? */
+export function isMockPassword(userId: number, motDePasse: string): boolean {
+  const user = MOCK_USERS.find((item) => item.id === userId);
+  return Boolean(user && MOCK_PASSWORDS.get(user.email) === motDePasse);
+}
+
+export function loginMock(payload: LoginPayload): Utilisateur {
+  return openMockSession(checkMockCredentials(payload).id);
+}
+
+/** Ouvre la session du compte (connexion réussie). */
+export function openMockSession(userId: number): Utilisateur {
+  const user = MOCK_USERS.find((item) => item.id === userId);
+
+  if (!user) {
     throw new ApiError("Email ou mot de passe incorrect", 401, "UNAUTHORIZED");
   }
 

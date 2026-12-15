@@ -180,6 +180,7 @@ export async function replacePassword(
       data: { motDePasseHash },
     }),
     prisma.session.deleteMany({ where: { utilisateurId } }),
+    prisma.twoFactorChallenge.deleteMany({ where: { utilisateurId } }),
   ]);
 }
 
@@ -241,6 +242,9 @@ export async function consumeResetToken(data: {
       data: { motDePasseHash: data.motDePasseHash },
     });
     await tx.session.deleteMany({
+      where: { utilisateurId: data.utilisateurId },
+    });
+    await tx.twoFactorChallenge.deleteMany({
       where: { utilisateurId: data.utilisateurId },
     });
 
@@ -367,6 +371,9 @@ export async function deleteAccount(data: AccountDeletion): Promise<boolean> {
       where: { utilisateurId: data.utilisateurId },
     });
     await tx.passwordResetToken.deleteMany({
+      where: { utilisateurId: data.utilisateurId },
+    });
+    await tx.twoFactorChallenge.deleteMany({
       where: { utilisateurId: data.utilisateurId },
     });
     await tx.twoFactorAccount.deleteMany({
