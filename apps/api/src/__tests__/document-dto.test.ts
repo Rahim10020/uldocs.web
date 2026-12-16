@@ -62,10 +62,15 @@ describe("toDocumentDetail — retrait", () => {
   });
 
   it("donne la raison et la date de la dernière action de retrait", () => {
-    const detail = toDocumentDetail(row({ statut: "retire" }), false, REACTION, {
-      raison: "Contenu protégé par le droit d'auteur.",
-      dateAction: new Date("2026-12-10T09:00:00.000Z"),
-    });
+    const detail = toDocumentDetail(
+      row({ statut: "retire" }),
+      false,
+      REACTION,
+      {
+        raison: "Contenu protégé par le droit d'auteur.",
+        dateAction: new Date("2026-12-10T09:00:00.000Z"),
+      },
+    );
 
     expect(detail.retrait).toEqual({
       raison: "Contenu protégé par le droit d'auteur.",

@@ -118,6 +118,15 @@ if (
   );
 }
 
+// Sans elle, l'API retomberait sur localhost:3000 et le CORS bloquerait le site.
+if (isProduction && !process.env.WEB_ORIGIN?.trim()) {
+  throw new Error("WEB_ORIGIN est requis en production.");
+}
+
+if (isProduction && !process.env.DATABASE_URL?.trim()) {
+  throw new Error("DATABASE_URL est requis en production.");
+}
+
 if (isProduction && !process.env.API_PUBLIC_URL?.trim()) {
   throw new Error("API_PUBLIC_URL est requis en production.");
 }

@@ -440,7 +440,8 @@ Corrigé pendant le passage :
 
 ## Ordre recommandé
 
-1. **Premier déploiement** : API dans la même région que la base, cookies de
+1. **Premier déploiement** (CI et liste des variables prêtes, voir
+   `docs/deploiement.md`) : API dans la même région que la base, cookies de
    session sur un même domaine (ex. `api.` sous-domaine du site), variables de
    production, migrations, CI (lint, types, tests, build).
 2. **Après la mise en ligne** : activer PostHog / Sentry, configurer

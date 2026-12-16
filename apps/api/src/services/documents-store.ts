@@ -200,7 +200,9 @@ export async function findDocumentDetail(
 const REMOVING_ACTIONS: ActionModeration[] = ["retirer", "suspendre", "bannir"];
 
 /** Raison et date de la dernière action de modération qui a retiré le document. */
-function findLatestRemoval(documentId: number): Promise<DocumentRemoval | null> {
+function findLatestRemoval(
+  documentId: number,
+): Promise<DocumentRemoval | null> {
   return getPrisma().moderationAction.findFirst({
     where: { documentId, action: { in: REMOVING_ACTIONS } },
     orderBy: [{ dateAction: "desc" }, { id: "desc" }],
